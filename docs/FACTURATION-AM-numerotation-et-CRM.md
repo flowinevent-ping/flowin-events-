@@ -1,5 +1,7 @@
 # Flowin, jeu d'animation : bons de commande, factures et préparation CRM
 
+> Mise à jour du 03/12/2026 : le sens du branchement à Jeffrey CRM est décidé (Jeffrey vient chercher les factures chaque soir et renvoie son numéro). Décision et état : `docs/claude/agents/facturation-crm/MEMOIRE.md`, section « Décision du 03/12/2026 ». Ce qui suit sur le CRM (§ CRM, SQL 08, questions ouvertes) est antérieur.
+
 État : préparation seulement. Aucune intégration CRM n'est codée (nom, API et règles non confirmés). Le SQL
 `sql/08-bon-commande-v2.sql` est écrit mais NON appliqué : à relire puis à appliquer à la main.
 
