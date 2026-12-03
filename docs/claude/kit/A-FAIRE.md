@@ -32,7 +32,8 @@ Lu au début de chaque session, filtré sur ton entrée. Une ligne par point. Pr
 | Jeux et tirages | Gains : 0 ligne en base ; chercher pourquoi | audit à faire |
 | Contenu | Écouter les 4 vidéos v10 et dire plan par plan ce qui ne va pas ; coupes 25 s ; 16:9 si voulu ; phrase « aimée » de la vidéo participants à redonner ; « 70 » peu lisible | `docs/EVALUATION-videos-v10-2026-11-26.md` |
 | Paiement | SQL 08 (export CRM) non appliqué ; prix non modifiables | décisions de Romain |
-| Paiement | Facturation automatique et Jeffrey CRM | feu vert attendu |
+| Paiement | Branchement Jeffrey CRM (export des factures + accusé du numéro) : en service côté Flowin Event depuis le 03/12 (PR fusionnée, SQL appliqué, empreinte de la clé posée, aucune variable Vercel) ; reste : Romain allume la synchronisation dans Jeffrey (mode essai), puis contrôle du premier passage du bot | fait par Claude à la demande de Romain ; détail : `agents/facturation-crm/MEMOIRE.md` |
+| Paiement | Numéro qui fait foi sur le PDF remis au client (référence Flowin ou numéro Jeffrey) ; reprise ou non des factures NDS 2026 dans Jeffrey | à trancher par Romain avec l'expert-comptable |
 | Prospection | Page « Annonces des commerces » vide ; historique d'envois NDS 2026 | définir avec Romain |
 | Données et sécurité | Factures, bons de commande et `comm_config` lisibles sans connexion | décision attendue (`CONTRATS-DONNEES.md`) |
 | Données et sécurité | Retrait des gains : 190 lignes avec date, 37 avec statut retiré ; gains et se_gains vides | à vérifier |

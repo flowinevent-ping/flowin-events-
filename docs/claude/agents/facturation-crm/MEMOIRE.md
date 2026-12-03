@@ -8,7 +8,18 @@ Le chat principal ne doit PAS reposer ces questions à Romain avant d'avoir lu c
 - Schéma lu le 18/09 (`admin/lib/roadmap.ts`) : tables contacts, devis, factures, frais, documents_contact, reglements_facture, toutes taguées par la colonne `espace` ; table `sequences` (compteur par espace pour les contacts, global pour devis / factures au 18/09). Espaces en production : Baïta Fenêtres & Vérandas (BAI), Opconsult (OPC), Worknfun.
 - Jeffrey a déjà sa présentation de facture (FA-2026-00001, décompte du dossier, suivi des règlements) : ne pas la recréer dans Flowin.
 
-## Schéma décidé par Romain
+## Décision du 03/12/2026 (REMPLACE celle du 18/09 sur le sens et le moment)
+- Romain, le 25/11, confirmé le 03/12 : Jeffrey VIENT CHERCHER chaque soir (bot, en fin de journée) les factures définitives de Flowin Event, crée le compte client, leur donne son numéro, puis RENVOIE ce numéro ici par un accusé. Ce n'est plus « numéro demandé à Jeffrey avant de générer le document » (18/09) ni « Flowin pousse » : Flowin Event ne fait qu'exposer deux routes.
+- Le contrat (format exact) vit dans le dépôt jeffrey-CRM, `docs/claude/CONTRAT-SYNC.md`. Ne pas le recopier ici.
+- Côté Flowin Event (PR du 03/12, branche `claude/jeffrey-crm-project-resume-2rv156`) : routes `admin/app/api/jeffrey/export` (GET) et `admin/app/api/jeffrey/accuse` (POST), outils `admin/lib/jeffrey.ts` (la route transmet la clé de l'en-tête `Authorization: Bearer` à la base, qui la compare à son empreinte, table `jeffrey_cle` : aucune variable Vercel, appel avec la clé publique) ; SQL `sql/2026-12-03-jeffrey-export.sql` (APPLIQUÉ en production le 03/12, vérifié identique au fichier) ; test local `sql/tests/lancer-jeffrey-export.sh`.
+- Ce qui sort : `factures_animation` (toutes, définitives par construction) et `factures` NDS (statut `emise` ou `payee`, type `facture`). Aucun devis, aucun bon de commande, aucun avoir (il n'en existe pas).
+- Le numéro Jeffrey est rangé dans la table À PART `jeffrey_accuses` : `factures_animation` reste immuable. Cette table remplace les colonnes `numero_externe` / `crm_id` / `crm_synchro_le`, la vue `export_crm_animation` et `admin_enregistrer_numero_crm` prévues par le SQL 08 (jamais appliqué) : ne pas construire les deux.
+- Valeur de `espace` dans Jeffrey : `FLWE`. Numéro Jeffrey pris dans la série OP Consult (`FA-OPC-AAAA-NNNNN`), compte client `C-FLWE-NNNNN` (décisions côté Jeffrey).
+- Pas de rattrapage : Jeffrey ne reprend rien d'antérieur à la date de branchement sans décision de Romain (les 5 factures NDS de 2026 ne partent donc pas d'elles-mêmes).
+- NON TRANCHÉ : le PDF Flowin porte toujours la référence FL-AM / FL-2026 ; le numéro Jeffrey arrive le soir. Quel numéro fait foi sur le document remis au client, et faut-il l'afficher sur le PDF : à valider avec l'expert-comptable (piège « numéro provisoire » ci-dessous). Rien n'est affiché à l'écran pour l'instant.
+- Une facture NDS reste modifiable par le SA après émission : si son montant change après le passage de Jeffrey, Jeffrey ne réécrit rien et lève une alerte dans son journal.
+
+## Schéma décidé par Romain (18/09 ; sens et moment remplacés le 03/12, voir ci-dessus)
 - Flowin Event émet la commande / la facture avec sa RÉFÉRENCE INTERNE : bon `AM-AAAAMMJJ-XXXXXXXX`, facture `FL-AM-AAAA-NNNNN` via `prochain_numero_facture_animation()` (SQL 08, seul endroit qui fabrique le numéro).
 - Il la pousse à Jeffrey CRM, qui attribue le NUMÉRO LÉGAL : `facturation_config.source_numerotation = 'crm'` ; colonnes `numero_externe`, `crm_id`, `crm_synchro_le` (commandes_animation et factures_animation) ; vue d'export `export_crm_animation` ; fonction SA `admin_enregistrer_numero_crm` (journalisée) ; la référence FL-AM reste interne, continue de s'incrémenter, sans trou.
 - Décisions du 18/09 (roadmap) : option B, une série continue par marque (préfixes : Flowin Event FL, Opconsult OPC, Worknfun WNF, Flowin Révision FLR, Ping PING, Baïta BT par défaut) ; câblage direct (les liens « Voir le bon / la facture » pointent vers les pages Jeffrey) ; le numéro légal est demandé à Jeffrey AVANT de générer le document (appel synchrone, incrémentation atomique), jamais poussé après coup.
@@ -16,7 +27,7 @@ Le chat principal ne doit PAS reposer ces questions à Romain avant d'avoir lu c
 - Défaut actuel : `source_numerotation = 'flowin'` (numéro légal = FL-AM).
 
 ## Ce qui N'EST PAS construit
-- Aucun code d'intégration Jeffrey CRM (pas d'appel, pas de synchronisation). Écriture dans Jeffrey bloquée tant que Romain ne donne pas le feu vert (18/09).
+- Au 03/12 (soir) : mis en service côté Flowin Event par Claude, à la demande de Romain (« c'est toi qui fais les branchements ») : PR fusionnée, SQL appliqué, empreinte de la clé posée, routes vérifiées en local contre la vraie base (200 avec la bonne clé : les 5 factures NDS ; 401 sinon). Rien ne bouge tant que Romain n'allume pas la synchronisation dans Jeffrey (mode essai d'abord). Flowin Event n'écrit jamais dans Jeffrey : c'est Jeffrey qui lit.
 - API / identifiants / environnement de test de Jeffrey CRM : inconnus dans le dépôt. Valeur exacte de `espace` pour Flowin Event : non confirmée.
 - Statut en production de `sql/08-bon-commande-v2.sql` : l'en-tête dit « NON APPLIQUÉ » ; non vérifié (à lire dans `list_migrations` / `pg_proc` avant de conclure). `sql/2026-11-10-lot-a.sql` (déclaration de virement, `emettre_facture_animation` nouvelle grille) : application non confirmée dans ce dépôt.
 - Accès externe aux pages Jeffrey pour un client : bloqué par le SSO Vercel (options : domaine personnalisé, désactiver le SSO, page à jeton). Plan Supabase gratuit de l'org 3opconsult : pause automatique, à passer en payant avant un rôle d'autorité de numérotation.
@@ -41,7 +52,7 @@ Le chat principal ne doit PAS reposer ces questions à Romain avant d'avoir lu c
 - Ne pas confondre avec les bons NDS (chaîne A) : deux chaînes existent (A NDS, B animation).
 
 ## Ouvert
-- Feu vert de Romain pour le projet « câblage facturation » ; valeur `espace` ; préfixe Baïta B ou BT ; mécanisme d'accès externe ; plan Supabase de Jeffrey.
+- Numéro qui fait foi sur le PDF (expert-comptable) ; reprise ou non des factures NDS 2026 ; préfixe Baïta B ou BT ; mécanisme d'accès externe ; plan Supabase de Jeffrey.
 - Vérifier en lecture seule l'état prod de SQL 08 et lot-a avant toute proposition.
 
 ## Historique 6 mois (Notion + git, importé le 24/11/2026). Sources : voir SOURCES.md (HUB, CGV)
