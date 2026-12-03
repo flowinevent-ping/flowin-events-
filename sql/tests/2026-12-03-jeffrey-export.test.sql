@@ -193,4 +193,41 @@ do $$ begin
   assert (select count(*) from public.factures_animation) = 5 and (select count(*) from public.factures) = 3, '4h. aucune facture touchée';
 end $$;
 
+-- 5. Entrée par clé : ce qu'appellent réellement les routes (clé publique + clé de Jeffrey) ----
+set role anon;
+do $$
+declare v jsonb;
+begin
+  v := public.jeffrey_export_cle('cle-jeffrey-de-test-0123456789abcdef0123', null, 200);
+  assert (v->>'ok')::boolean = false and v->>'erreur' = 'non_configure' and not (v ? 'documents'), '5a. empreinte absente : non configuré, aucun document';
+  v := public.jeffrey_accuser_cle('cle-jeffrey-de-test-0123456789abcdef0123', '[]'::jsonb);
+  assert v->>'erreur' = 'non_configure', '5b. accusé : non configuré';
+end $$;
+reset role;
+-- Pose de l'empreinte (ce que fait la mise en route) : jamais la clé elle-même.
+insert into public.jeffrey_cle (empreinte) values (encode(sha256(convert_to('cle-jeffrey-de-test-0123456789abcdef0123', 'UTF8')), 'hex'));
+set role anon;
+do $$
+declare v jsonb; v_ok boolean := false;
+begin
+  v := public.jeffrey_export_cle('mauvaise-cle-mauvaise-cle-mauvaise-cle-xx', null, 200);
+  assert (v->>'ok')::boolean = false and v->>'erreur' = 'refuse' and not (v ? 'documents'), '5c. mauvaise clé refusée, aucun document';
+  v := public.jeffrey_export_cle(null, null, 200);
+  assert v->>'erreur' = 'refuse', '5d. clé absente refusée';
+  v := public.jeffrey_export_cle('cle-jeffrey-de-test-0123456789abcdef0123', null, 200);
+  assert (v->>'contrat')::int = 1 and v->>'source' = 'FLWE' and jsonb_array_length(v->'documents') = 7, '5e. bonne clé : l''export complet — reçu : ' || left(v::text, 200);
+  v := public.jeffrey_accuser_cle('cle-jeffrey-de-test-0123456789abcdef0123',
+         jsonb_build_array(jsonb_build_object('type', 'facture', 'id_externe', v->'documents'->1->>'id_externe', 'numero_jeffrey', 'FA-OPC-2026-00006')));
+  assert (v->>'enregistres')::int = 1, '5f. bonne clé : accusé enregistré';
+  begin perform 1 from public.jeffrey_cle; exception when insufficient_privilege then v_ok := true; end;
+  assert v_ok, '5g. l''empreinte est illisible avec la clé publique';
+  v_ok := false;
+  begin perform public.jeffrey_export(null, 5); exception when insufficient_privilege then v_ok := true; end;
+  assert v_ok, '5h. la fonction sans clé reste fermée à la clé publique';
+  v_ok := false;
+  begin perform public._jeffrey_cle_etat('x'); exception when insufficient_privilege then v_ok := true; end;
+  assert v_ok, '5i. la vérification interne est fermée';
+end $$;
+reset role;
+
 \echo OK - export et accusé Jeffrey (Flowin Event) : tous les tests passent

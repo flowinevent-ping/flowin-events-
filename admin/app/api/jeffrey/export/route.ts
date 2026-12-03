@@ -1,6 +1,5 @@
 import { NextRequest } from 'next/server'
-import { rpc, supabaseServeurConfigure } from '@/lib/animationMagasin'
-import { dateIsoValide, refusJeffrey, reponseJeffrey } from '@/lib/jeffrey'
+import { cleJeffrey, dateIsoValide, refusBaseJeffrey, reponseJeffrey, rpcJeffrey } from '@/lib/jeffrey'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -9,17 +8,16 @@ export const dynamic = 'force-dynamic'
  * Export pour Jeffrey CRM : les factures définitives de Flowin Event.
  *
  *   GET /api/jeffrey/export?depuis=<date ISO>&limite=<1 à 500>
- *   En-tête : Authorization: Bearer <JEFFREY_SYNC_SECRET>
+ *   En-tête : Authorization: Bearer <clé de Jeffrey>
  *
  * Appelée chaque soir par le bot de Jeffrey. Lecture seule : tout le travail
- * est fait par la fonction SQL jeffrey_export (sql/2026-12-03-jeffrey-export.sql),
- * appelée avec la clé de service. Format : contrat du dépôt jeffrey-CRM.
- * 503 variable absente, 401 mauvais secret, 400 paramètre invalide, 502 base en erreur.
+ * est fait par la fonction SQL jeffrey_export_cle (sql/2026-12-03-jeffrey-export.sql),
+ * qui vérifie la clé contre son empreinte. Format : contrat du dépôt jeffrey-CRM.
+ * 503 empreinte pas encore posée, 401 clé absente ou fausse, 400 paramètre invalide, 502 base en erreur.
  */
 export async function GET(req: NextRequest) {
-  const refus = refusJeffrey(req)
-  if (refus) return refus
-  if (!supabaseServeurConfigure()) return reponseJeffrey({ erreur: 'base non configurée' }, 503)
+  const cle = cleJeffrey(req)
+  if (!cle) return reponseJeffrey({ erreur: 'non autorisé' }, 401)
 
   const sp = req.nextUrl.searchParams
   const depuisBrut = (sp.get('depuis') || '').trim()
@@ -36,7 +34,8 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const page = await rpc<unknown>('jeffrey_export', { p_depuis: depuisBrut || null, p_limite: limite })
+    const page = await rpcJeffrey<any>('jeffrey_export_cle', { p_cle: cle, p_depuis: depuisBrut || null, p_limite: limite })
+    if (!page || page.ok === false) return refusBaseJeffrey(page && page.erreur)
     return reponseJeffrey(page)
   } catch (e: any) {
     console.error('[jeffrey] export', e?.message)

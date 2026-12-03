@@ -11,7 +11,7 @@ Le chat principal ne doit PAS reposer ces questions à Romain avant d'avoir lu c
 ## Décision du 03/12/2026 (REMPLACE celle du 18/09 sur le sens et le moment)
 - Romain, le 25/11, confirmé le 03/12 : Jeffrey VIENT CHERCHER chaque soir (bot, en fin de journée) les factures définitives de Flowin Event, crée le compte client, leur donne son numéro, puis RENVOIE ce numéro ici par un accusé. Ce n'est plus « numéro demandé à Jeffrey avant de générer le document » (18/09) ni « Flowin pousse » : Flowin Event ne fait qu'exposer deux routes.
 - Le contrat (format exact) vit dans le dépôt jeffrey-CRM, `docs/claude/CONTRAT-SYNC.md`. Ne pas le recopier ici.
-- Côté Flowin Event (PR du 03/12, branche `claude/jeffrey-crm-project-resume-2rv156`) : routes `admin/app/api/jeffrey/export` (GET) et `admin/app/api/jeffrey/accuse` (POST), garde `admin/lib/jeffrey.ts` (en-tête `Authorization: Bearer`, variable Vercel `JEFFREY_SYNC_SECRET`, 24 caractères au moins) ; SQL `sql/2026-12-03-jeffrey-export.sql` (ÉCRIT, NON APPLIQUÉ : accord de Romain) ; test local `sql/tests/lancer-jeffrey-export.sh`.
+- Côté Flowin Event (PR du 03/12, branche `claude/jeffrey-crm-project-resume-2rv156`) : routes `admin/app/api/jeffrey/export` (GET) et `admin/app/api/jeffrey/accuse` (POST), outils `admin/lib/jeffrey.ts` (la route transmet la clé de l'en-tête `Authorization: Bearer` à la base, qui la compare à son empreinte, table `jeffrey_cle` : aucune variable Vercel, appel avec la clé publique) ; SQL `sql/2026-12-03-jeffrey-export.sql` (APPLIQUÉ en production le 03/12, vérifié identique au fichier) ; test local `sql/tests/lancer-jeffrey-export.sh`.
 - Ce qui sort : `factures_animation` (toutes, définitives par construction) et `factures` NDS (statut `emise` ou `payee`, type `facture`). Aucun devis, aucun bon de commande, aucun avoir (il n'en existe pas).
 - Le numéro Jeffrey est rangé dans la table À PART `jeffrey_accuses` : `factures_animation` reste immuable. Cette table remplace les colonnes `numero_externe` / `crm_id` / `crm_synchro_le`, la vue `export_crm_animation` et `admin_enregistrer_numero_crm` prévues par le SQL 08 (jamais appliqué) : ne pas construire les deux.
 - Valeur de `espace` dans Jeffrey : `FLWE`. Numéro Jeffrey pris dans la série OP Consult (`FA-OPC-AAAA-NNNNN`), compte client `C-FLWE-NNNNN` (décisions côté Jeffrey).
@@ -27,7 +27,7 @@ Le chat principal ne doit PAS reposer ces questions à Romain avant d'avoir lu c
 - Défaut actuel : `source_numerotation = 'flowin'` (numéro légal = FL-AM).
 
 ## Ce qui N'EST PAS construit
-- Au 03/12 : les deux routes et le SQL sont écrits (PR en brouillon) ; rien n'est appliqué en base ni activé (SQL, variable `JEFFREY_SYNC_SECRET`, activation dans Jeffrey : gestes de Romain). Flowin Event n'écrit jamais dans Jeffrey : c'est Jeffrey qui lit.
+- Au 03/12 (soir) : mis en service côté Flowin Event par Claude, à la demande de Romain (« c'est toi qui fais les branchements ») : PR fusionnée, SQL appliqué, empreinte de la clé posée, routes vérifiées en local contre la vraie base (200 avec la bonne clé : les 5 factures NDS ; 401 sinon). Rien ne bouge tant que Romain n'allume pas la synchronisation dans Jeffrey (mode essai d'abord). Flowin Event n'écrit jamais dans Jeffrey : c'est Jeffrey qui lit.
 - API / identifiants / environnement de test de Jeffrey CRM : inconnus dans le dépôt. Valeur exacte de `espace` pour Flowin Event : non confirmée.
 - Statut en production de `sql/08-bon-commande-v2.sql` : l'en-tête dit « NON APPLIQUÉ » ; non vérifié (à lire dans `list_migrations` / `pg_proc` avant de conclure). `sql/2026-11-10-lot-a.sql` (déclaration de virement, `emettre_facture_animation` nouvelle grille) : application non confirmée dans ce dépôt.
 - Accès externe aux pages Jeffrey pour un client : bloqué par le SSO Vercel (options : domaine personnalisé, désactiver le SSO, page à jeton). Plan Supabase gratuit de l'org 3opconsult : pause automatique, à passer en payant avant un rôle d'autorité de numérotation.
@@ -52,7 +52,7 @@ Le chat principal ne doit PAS reposer ces questions à Romain avant d'avoir lu c
 - Ne pas confondre avec les bons NDS (chaîne A) : deux chaînes existent (A NDS, B animation).
 
 ## Ouvert
-- Appliquer `sql/2026-12-03-jeffrey-export.sql` (accord de Romain) ; poser `JEFFREY_SYNC_SECRET` sur Vercel ; numéro qui fait foi sur le PDF (expert-comptable) ; reprise ou non des factures NDS 2026 ; préfixe Baïta B ou BT ; mécanisme d'accès externe ; plan Supabase de Jeffrey.
+- Numéro qui fait foi sur le PDF (expert-comptable) ; reprise ou non des factures NDS 2026 ; préfixe Baïta B ou BT ; mécanisme d'accès externe ; plan Supabase de Jeffrey.
 - Vérifier en lecture seule l'état prod de SQL 08 et lot-a avant toute proposition.
 
 ## Historique 6 mois (Notion + git, importé le 24/11/2026). Sources : voir SOURCES.md (HUB, CGV)

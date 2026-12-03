@@ -1,8 +1,8 @@
 -- sql/2026-12-03-jeffrey-export.sql
 -- BRANCHEMENT À JEFFREY CRM : export des factures et accusé du numéro Jeffrey.
 --
--- ÉTAT : ÉCRIT, NON APPLIQUÉ. À appliquer après accord de Romain (règle 6 de
--- docs/ESSENTIEL.md), à la main dans l'éditeur SQL du projet Flowin Event.
+-- ÉTAT : APPLIQUÉ en production le 03/12/2026, à la demande de Romain (« c'est
+-- toi qui fais les branchements »), et vérifié (fonctions identiques à ce fichier).
 --
 -- Décision de Romain (25/11, confirmée le 03/12) : chaque soir, Jeffrey vient
 -- chercher les factures définitives de Flowin Event, crée le compte client,
@@ -21,8 +21,10 @@
 --           type « facture » (seule valeur écrite par facture-nds.html).
 --   3. fonction jeffrey_accuser(p_accuses) : enregistre les numéros Jeffrey.
 --
--- Droits : les deux fonctions ne sont appelables qu'avec la clé de service
--- (routes serveur admin/app/api/jeffrey/*). Rien pour anon ni authenticated.
+-- Droits : jeffrey_export et jeffrey_accuser ne sont appelables qu'avec la clé
+-- de service. Les routes serveur admin/app/api/jeffrey/* passent par leurs
+-- jumelles à clé (jeffrey_export_cle, jeffrey_accuser_cle, en bas de fichier),
+-- qui exigent la clé de Jeffrey : la clé publique seule ne donne rien.
 -- Lecture seule sur les factures : aucune donnée existante n'est modifiée.
 -- Test local : sql/tests/2026-12-03-jeffrey-export.test.sql
 --
@@ -30,6 +32,10 @@
 --   drop function if exists public.jeffrey_export(timestamptz, integer);
 --   drop function if exists public.jeffrey_accuser(jsonb);
 --   drop function if exists public._jeffrey_documents();
+--   drop function if exists public.jeffrey_export_cle(text, timestamptz, integer);
+--   drop function if exists public.jeffrey_accuser_cle(text, jsonb);
+--   drop function if exists public._jeffrey_cle_etat(text);
+--   delete from public.jeffrey_cle;
 --   -- la table jeffrey_accuses peut rester (trace des numéros reçus)
 
 -- 1. ACCUSÉS ------------------------------------------------------------------
@@ -279,6 +285,70 @@ revoke all on function public.jeffrey_export(timestamptz, integer) from public, 
 revoke all on function public.jeffrey_accuser(jsonb) from public, anon, authenticated;
 grant execute on function public.jeffrey_export(timestamptz, integer) to service_role;
 grant execute on function public.jeffrey_accuser(jsonb) to service_role;
+
+-- ── Entrée par clé (03/12, mise en route) ─────────────────────────────────
+-- Les routes /api/jeffrey/* n'ont besoin d'aucune variable Vercel : elles
+-- transmettent la clé reçue de Jeffrey, et la base la compare à son empreinte
+-- (table jeffrey_cle, une seule ligne). Flowin Event ne connaît jamais la clé
+-- elle-même. Tant que l'empreinte n'est pas posée, tout appel est refusé.
+create table if not exists public.jeffrey_cle (
+  id boolean primary key default true check (id),
+  empreinte text not null,
+  posee_le timestamptz not null default now()
+);
+alter table public.jeffrey_cle enable row level security;   -- aucune règle : illisible par l'app
+revoke all on public.jeffrey_cle from public, anon, authenticated;
+
+-- Réponses : 'ok', 'refuse' (mauvaise clé) ou 'non_configure' (empreinte pas encore posée).
+create or replace function public._jeffrey_cle_etat(p_cle text)
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select case
+    when not exists (select 1 from public.jeffrey_cle) then 'non_configure'
+    when coalesce(length(p_cle), 0) >= 32
+     and exists (select 1 from public.jeffrey_cle c
+                  where c.empreinte = encode(sha256(convert_to(p_cle, 'UTF8')), 'hex')) then 'ok'
+    else 'refuse' end;
+$$;
+
+create or replace function public.jeffrey_export_cle(p_cle text, p_depuis timestamptz default null, p_limite integer default 200)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+begin
+  if public._jeffrey_cle_etat(p_cle) <> 'ok' then
+    return jsonb_build_object('ok', false, 'erreur', public._jeffrey_cle_etat(p_cle));
+  end if;
+  return public.jeffrey_export(p_depuis, p_limite);
+end;
+$$;
+
+create or replace function public.jeffrey_accuser_cle(p_cle text, p_accuses jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if public._jeffrey_cle_etat(p_cle) <> 'ok' then
+    return jsonb_build_object('ok', false, 'erreur', public._jeffrey_cle_etat(p_cle));
+  end if;
+  return public.jeffrey_accuser(p_accuses);
+end;
+$$;
+
+revoke all on function public._jeffrey_cle_etat(text) from public, anon, authenticated;
+revoke all on function public.jeffrey_export_cle(text, timestamptz, integer) from public, authenticated;
+revoke all on function public.jeffrey_accuser_cle(text, jsonb) from public, authenticated;
+grant execute on function public.jeffrey_export_cle(text, timestamptz, integer) to anon, service_role;
+grant execute on function public.jeffrey_accuser_cle(text, jsonb) to anon, service_role;
 
 -- Contrôles après application (lecture seule) :
 --   select public.jeffrey_export(null, 5);                 -- les 5 plus anciennes factures

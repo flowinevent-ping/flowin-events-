@@ -1,42 +1,48 @@
 /**
- * Branchement à Jeffrey CRM -- garde commune des routes admin/app/api/jeffrey/*.
+ * Branchement à Jeffrey CRM -- outils communs des routes admin/app/api/jeffrey/*.
  *
  * Le contrat (format des échanges) vit dans le dépôt jeffrey-CRM,
  * docs/claude/CONTRAT-SYNC.md : il n'est pas recopié ici.
  *
- * Aucun secret ici : JEFFREY_SYNC_SECRET est lu dans process.env (Vercel),
- * jamais envoyé au navigateur.
+ * Aucun secret ici et aucune variable à poser sur Vercel : la route transmet
+ * la clé reçue de Jeffrey (en-tête Authorization) à la base, qui la compare à
+ * son empreinte (table jeffrey_cle, sql/2026-12-03-jeffrey-export.sql).
+ * Flowin Event ne connaît jamais la clé elle-même. L'appel à la base se fait
+ * avec la clé publique du projet : sans la bonne clé de Jeffrey, elle ne
+ * renvoie rien.
  */
 
-import { createHash, timingSafeEqual } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 
-/** Un secret plus court n'est pas accepté : la route répond alors comme si elle n'était pas configurée. */
-const LONGUEUR_MINI_SECRET = 24
+const URL_BASE = process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'https://ywcqtupgoxfzkddqkztk.supabase.co'
+const CLE_PUBLIQUE = process.env.NEXT_PUBLIC_SUPABASE_ANON ?? 'sb_publishable_yQcGyoh4UdlUCwA96RKSwg_3jMJVVb1'
 
 export function reponseJeffrey(corps: unknown, status = 200): NextResponse {
   return NextResponse.json(corps, { status, headers: { 'Cache-Control': 'no-store' } })
 }
 
-/**
- * Vérifie l'en-tête « Authorization: Bearer <secret> ».
- * Renvoie null si l'appel est autorisé, sinon la réponse à renvoyer telle quelle :
- * 503 si la variable manque, 401 si le secret est faux.
- */
-export function refusJeffrey(req: NextRequest): NextResponse | null {
-  const secret = (process.env.JEFFREY_SYNC_SECRET || '').trim()
-  if (secret.length < LONGUEUR_MINI_SECRET) {
-    return reponseJeffrey({ erreur: 'branchement Jeffrey non configuré' }, 503)
-  }
-  const m = /^Bearer\s+(.+)$/i.exec(req.headers.get('authorization') || '')
-  const recu = m ? m[1].trim() : ''
-  // Comparaison en temps constant sur des empreintes (timingSafeEqual exige deux tampons de même longueur).
-  const a = createHash('sha256').update(recu, 'utf8').digest()
-  const b = createHash('sha256').update(secret, 'utf8').digest()
-  if (!recu || !timingSafeEqual(a, b)) {
-    return reponseJeffrey({ erreur: 'non autorisé' }, 401)
-  }
-  return null
+/** Clé envoyée par le bot de Jeffrey (« Authorization: Bearer <clé> »), ou null si l'en-tête manque. */
+export function cleJeffrey(req: NextRequest): string | null {
+  const m = /^Bearer\s+(\S+)$/i.exec((req.headers.get('authorization') || '').trim())
+  return m ? m[1] : null
+}
+
+/** Refus renvoyé par la base : 503 tant que l'empreinte n'est pas posée, 401 sinon. */
+export function refusBaseJeffrey(erreur: unknown): NextResponse {
+  if (erreur === 'non_configure') return reponseJeffrey({ erreur: 'branchement Jeffrey pas encore configuré' }, 503)
+  return reponseJeffrey({ erreur: 'non autorisé' }, 401)
+}
+
+/** Appelle une fonction SQL à clé (jeffrey_export_cle, jeffrey_accuser_cle) avec la clé publique du projet. */
+export async function rpcJeffrey<T>(fonction: string, params: Record<string, unknown>): Promise<T> {
+  const r = await fetch(`${URL_BASE}/rest/v1/rpc/${fonction}`, {
+    method: 'POST',
+    headers: { apikey: CLE_PUBLIQUE, Authorization: `Bearer ${CLE_PUBLIQUE}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+    cache: 'no-store',
+  })
+  if (!r.ok) throw new Error(`base ${r.status}`)
+  return (await r.json()) as T
 }
 
 /** Date ISO acceptée pour « depuis » : AAAA-MM-JJ, ou avec l'heure (fuseau Z ou +hh:mm conseillé). */
