@@ -18,3 +18,4 @@ Chemin · version · statut (statuts repris de `docs/claude/ETAT.md`). Ne rien s
 | Ergonomie « en quelques clics » | `docs/claude/VISION-ERGONOMIE.md` | 23/11 | document, rien appliqué |
 | Vidéos v9 : 4 films à personnages avec voix (Animation participants / commerçants, Super Event participants / organisateurs) | `admin/public/videos/v9/`, scènes `videos/scenes/films-v9.html`, sources `admin/scripts/videos-v9/`, script `docs/SCRIPT-v9-2026-11-25.md` | v9 | livrées 25/11, écoute de Romain à confirmer |
 | Vidéos v10 : commerces, participants Super Event, organisateurs (scénarios validés 26/11) | `admin/public/videos/v10/`, scènes `videos/scenes/films-v10.html`, script `docs/SCRIPT-v10-2026-11-26.md` | v10 | livrées 26/11, écoute de Romain à confirmer |
+| Maquettes jouables par profil (téléphone + liste des pages) : Pro fait ; Participant et Super Admin à faire | `docs/maquette/parcours/` (voir `LISEZMOI.md`) | 07/12 | Pro à valider par Romain, aucun code |

@@ -29,6 +29,7 @@ button{cursor:pointer}
 .entete h1 em{font-style:normal;color:var(--bleu)}
 .entete p{margin:0;color:var(--attenue);font-size:14px;font-weight:600}
 .plan{display:grid;grid-template-columns:390px minmax(0,1fr);gap:28px;align-items:start}
+.plan>*{min-width:0}
 .colt{position:sticky;top:16px}
 /* téléphone */
 .tel{position:relative;width:100%;height:780px;background:var(--papier);border-radius:30px;border:1px solid var(--trait);box-shadow:0 24px 50px -28px rgba(27,58,92,.55);overflow:hidden;display:flex;flex-direction:column}
@@ -118,7 +119,8 @@ button.carte{text-align:left;width:100%;min-height:44px}
 .etp{font-size:13px;font-weight:900;color:var(--attenue);text-transform:uppercase;letter-spacing:.05em}
 .cpt{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .cpt .v{font-size:22px;font-weight:900;min-width:44px;text-align:center}
-.pm{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--champ);background:#fff;font-size:22px;font-weight:800;line-height:1}
+.pm.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.pm{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--champ);background:#fff;font-size:22px;font-weight:800;line-height:1}
 .bar{height:8px;border-radius:5px;background:#E8EDF3;overflow:hidden}.bar i{display:block;height:100%;background:var(--bleu);border-radius:5px}
 .bar.c i{background:var(--com)}
 .qr{background:#fff;border:2px solid var(--trait);border-radius:14px;padding:8px;display:block}
@@ -128,6 +130,7 @@ button.carte{text-align:left;width:100%;min-height:44px}
 .map svg{position:absolute;inset:0;width:100%;height:100%}
 .pin{position:absolute;width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:var(--bleu);color:#fff;display:grid;place-items:center;box-shadow:0 4px 10px rgba(27,58,92,.4);font-weight:900;font-size:13px}
 .pin.or{background:var(--orange)}
+.pin.on{box-shadow:0 0 0 4px rgba(27,58,92,.35)}
 .info{background:var(--bleuclair);border-radius:14px;padding:10px 12px;font-size:14px;font-weight:600}
 .info.or{background:var(--orangefond);color:var(--orangetexte)}
 .info.al{background:var(--alertefond);color:#7A4A00}
@@ -146,7 +149,7 @@ button.carte{text-align:left;width:100%;min-height:44px}
 .pg.on{border-color:var(--encre);box-shadow:0 0 0 3px rgba(27,58,92,.16);background:#F8FAFC}
 :focus-visible{outline:3px solid var(--or);outline-offset:2px}
 @media (max-width:860px){
-  .plan{grid-template-columns:1fr;gap:18px}
+  .plan{grid-template-columns:minmax(0,1fr);gap:18px}
   .colt{position:static;max-width:430px;width:100%;margin:0 auto}
 }
 @media (max-width:520px){
@@ -318,11 +321,11 @@ var PAGES=[
 {id:'editeur',sec:'Flowin Animation · dans mon commerce',c:'b',t:'Éditeur de banque',d:'Fabriquer ses questions : intitulé, réponses, bonne réponse, récapitulatif.',tab:'profil',r:function(){
  var q=S.bq==='q',h=L('← Retour aux banques',{go:'banques'})+F('Nom de la banque',q?'Questions — Nook Café':'Nouveau sondage bonus')+'<p class="pt13">'+(q?'Questions quiz — une bonne réponse, une explication affichée en cas de mauvaise réponse.':'Questions sondage — pas de bonne réponse, elles servent à connaître votre clientèle.')+'</p>'+ong('bqv',['Q 1/3','Q 2/3','Q 3/3','Récapitulatif']);
  if(S.bqv==='Récapitulatif')return h+'<div class="carte"><b>1. Exemple à modifier — une question sur votre commerce</b><b class="sep">2. Exemple à modifier — une question sur votre ville</b><b class="sep">3. Exemple à modifier — une question sur vos produits</b></div><div class="rg">'+B('Une question',{set:'bqv=Q 1/3'},'pt b2')+B('Un bloc de 4',{toast:'Bloc de 4 questions ajouté.'},'pt b2')+B('Piocher dans les modèles',{sheet:'modeles'},'pt b2')+B('Générer avec l\'IA',{sheet:'ia'},'pt b2')+B('Importer',{sheet:'importq'},'pt b2')+'</div>'+B('Enregistrer en brouillon',{toast:'Banque enregistrée en brouillon.'},'b2')+B('Valider',{toast:'Banque validée.',go:'banques'});
- h+='<div class="carte">'+F('Intitulé de la question','Exemple à modifier — une question sur votre commerce')+(q?'<h4>Réponses — cochez la bonne</h4>'+[1,2,3].map(function(n){return '<div class="lig"><button class="pm" aria-label="Bonne réponse '+n+'" style="'+(S.bqrep==n?'background:var(--ok);color:#fff;border-color:var(--ok)':'')+'"'+at({set:'bqrep='+n})+'>'+(S.bqrep==n?'✓':'')+'</button><label class="ch g"><input type="text" value="Réponse à corriger" aria-label="Réponse '+n+'"></label></div>';}).join('')+B('+ Ajouter une réponse',{toast:'Réponse ajoutée.'},'pt b2')+F('En cas de mauvaise réponse',''):'<div class="rg">'+C('bqtype','unique','Choix unique')+C('bqtype','multiple','Choix multiple')+'</div>'+F('Réponse 1','Réponse à corriger')+F('Réponse 2','Réponse à corriger'))+'<h4>Difficulté</h4>'+chips('bqdiff',['Facile','Moyen','Difficile'])+F('Thème (optionnel)','')+'</div>';
+ h+='<div class="carte">'+F('Intitulé de la question','Exemple à modifier — une question sur votre commerce')+(q?'<h4>Réponses — cochez la bonne</h4>'+[1,2,3].map(function(n){return '<div class="lig"><button class="pm'+(S.bqrep==n?' on':'')+'" aria-label="Bonne réponse '+n+'"'+at({set:'bqrep='+n})+'>'+(S.bqrep==n?'✓':'')+'</button><label class="ch g"><input type="text" value="Réponse à corriger" aria-label="Réponse '+n+'"></label></div>';}).join('')+B('+ Ajouter une réponse',{toast:'Réponse ajoutée.'},'pt b2')+F('En cas de mauvaise réponse',''):'<div class="rg">'+C('bqtype','unique','Choix unique')+C('bqtype','multiple','Choix multiple')+'</div>'+F('Réponse 1','Réponse à corriger')+F('Réponse 2','Réponse à corriger'))+'<h4>Difficulté</h4>'+chips('bqdiff',['Facile','Moyen','Difficile'])+F('Thème (optionnel)','')+'</div>';
  var n=S.bqv==='Q 2/3'?2:S.bqv==='Q 3/3'?3:1;
  return h+'<div class="rg">'+(n>1?B('Précédente',{set:'bqv=Q '+(n-1)+'/3'},'b2'):'')+(n<3?B('Question suivante',{set:'bqv=Q '+(n+1)+'/3'}):B('Voir le récapitulatif',{set:'bqv=Récapitulatif'}))+'</div>';}},
 {id:'carte',sec:'Flowin Animation · dans mon commerce',c:'b',t:'Carte des commerces',d:'Comment mon commerce apparaît sur la carte publique.',tab:'animations',r:function(){
- var h='<div><h3 class="t">Où jouer ?</h3><p class="s">Flashez le QR en magasin, jouez, gagnez.</p></div><div class="rg">'+C('carte','Tous')+C('carte','Animation')+C('carte','Super Event','Super Event','or')+'</div><div class="map"><svg viewBox="0 0 358 210" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60h358M0 140h358M90 0v210M230 0v210" stroke="#fff" stroke-width="10"/><path d="M0 100l358 60" stroke="#fff" stroke-width="6"/></svg>'+(S.carte!=='Super Event'?'<button class="pin" style="left:22%;top:26%" aria-label="Nook Café"'+at({set:'fichec=1'})+'>N</button>':'')+(S.carte!=='Animation'?'<button class="pin or" style="left:62%;top:50%" aria-label="Nuits du Sud 2026"'+at({set:'fichec=2'})+'>S</button>':'')+'</div>'+B('Autour de moi',{toast:'Recherche…'},'b2');
+ var h='<div><h3 class="t">Où jouer ?</h3><p class="s">Flashez le QR en magasin, jouez, gagnez.</p></div><div class="rg">'+C('carte','Tous')+C('carte','Animation')+C('carte','Super Event','Super Event','or')+'</div><div class="map"><svg viewBox="0 0 358 210" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60h358M0 140h358M90 0v210M230 0v210" stroke="#fff" stroke-width="10"/><path d="M0 100l358 60" stroke="#fff" stroke-width="6"/></svg>'+(S.carte!=='Super Event'?'<button class="pin'+(S.fichec==1?' on':'')+'" style="left:22%;top:26%" aria-label="Nook Café"'+at({set:'fichec=1'})+'>N</button>':'')+(S.carte!=='Animation'?'<button class="pin or'+(S.fichec==2?' on':'')+'" style="left:62%;top:50%" aria-label="Nuits du Sud 2026"'+at({set:'fichec=2'})+'>S</button>':'')+'</div>'+B('Autour de moi',{toast:'Recherche…'},'b2');
  if(S.fichec==1)h+='<div class="carte"><div class="lig"><div class="g"><b>Nook Café</b><span class="pt13">Animation · à [distance] · [N] min à pied</span></div><span class="pill ok">En cours</span></div><p class="s">Lot du moment : Un café offert</p><p class="s">Roue</p><p class="pt13">Adresse reprise du profil '+EX+'</p><div class="rg">'+B('QR en magasin',{toast:'Le jeu s’ouvre en flashant le QR en magasin.'},'pt')+B('Itinéraire',{toast:'Itinéraire : ouvert dans l’application de cartes.'},'pt b2')+'</div></div>';
  if(S.fichec==2)h+='<div class="carte or"><div class="lig"><div class="g"><b>Nuits du Sud 2026</b><span class="pt13">Super Event · station : Nook Café</span></div><span class="pill or">À venir</span></div><div class="rg">'+B('Jouer',{toast:'Le jeu s’ouvre côté participant.'},'pt o')+B('Itinéraire',{toast:'Itinéraire : ouvert dans l’application de cartes.'},'pt b2')+'</div></div>';
  if(!S.fichec)h+='<p class="pt13">Touchez un repère : la fiche du commerce s’ouvre. Un commerce apparaît quand son adresse est trouvée et que son animation est « En cours » ou « À venir ».</p>';
@@ -446,11 +449,12 @@ document.addEventListener('click',function(ev){
  if(d.close)S.volet=null;
  if(d.set)poser(d.set);
  if(d.tog){var t=d.tog.split('.');if(t.length===2)S[t[0]][t[1]]=S[t[0]][t[1]]?0:1;else S[t[0]]=S[t[0]]?0:1;}
- if(d.inc){var a=d.inc.split(',');S[a[0]]=Math.max(+a[2],Math.min(+a[3],S[a[0]]+(+a[1])));}
+ if(d.inc){var a=d.inc.split(','),nv=Math.max(+a[2],Math.min(+a[3],S[a[0]]+(+a[1])));if(nv===S[a[0]])S.toast=(+a[1]<0?'Minimum : ':'Maximum : ')+nv;S[a[0]]=nv;}
  if(d.back){S.volet=null;if(S.hist.length){S.page=S.hist.pop();garde=false;}}
  if(d.go){S.volet=null;if(d.go!==avant){S.hist.push(avant);if(S.hist.length>40)S.hist.shift();}S.page=d.go;garde=false;if(el.classList.contains('pg'))S.hist=[];}
  if(d.sheet)S.volet=d.sheet;
- if(d.toast){S.toast=d.toast;clearTimeout(minuterie);minuterie=setTimeout(function(){S.toast='';rendre(true);},2600);}
+ if(d.toast)S.toast=d.toast;
+ if(S.toast){clearTimeout(minuterie);minuterie=setTimeout(function(){S.toast='';rendre(true);},2600);}
  rendre(garde&&S.page===avant);
  if(el.classList.contains('pg')&&window.matchMedia('(max-width:860px)').matches)$('tel').scrollIntoView({behavior:'smooth',block:'start'});
 });
