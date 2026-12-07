@@ -23,6 +23,7 @@ Lu au début de chaque session, filtré sur ton entrée. Une ligne par point. Pr
 | Pro | Scanner caméra iPhone et Android | non vérifié |
 | Super Admin | CRM vides : fusionner et vérifier la PR #99 | PR #99 en attente |
 | Super Admin | Hub installable `hub.html` : EN LIGNE le 25/11 (adresse à enregistrer sur le téléphone : https://flowin-events.vercel.app/hub.html). Reste : rubrique « Hub et démos » dans le dashboard, compte de test à créer avec l'accord de Romain | propriétaire : entrée Super Admin |
+| Super Admin | Hub de recette (refonte de `hub.html`) : vignette Admin = vrai compte de Romain ; vignette Pro = compte pro TEST de bout en bout (connexion, animation, jeu, lots, paiement, QR et affiche, rejoindre un Super Event, carte, suivi, scanner) ; vignette Participant = quiz + bonus, roulette, tombola, Super Event, ticket dans /moi, offrir, résultat du tirage ; chaque étape cochable « ça marche / ça bloque ». Option A validée le 07/12 : vrais comptes TEST en production, effaçables. Voir aussi Pro, Participant, Jeux et tirages, Organisateur, Données et sécurité | maquette https://claude.ai/artifact/NATQtjqQhDSHoczoRDUpig ; validation de Romain attendue avant code |
 | Super Admin | Page de visualisation et d'édition des bons de commande et factures | à construire |
 | Super Admin | Demandes de rappel : alerte, page, fiche pro | PR #94 (SQL 14 appliqué le 03/11) |
 | Organisateur | Phases avant / pendant à vérifier de bout en bout | non vérifié |
