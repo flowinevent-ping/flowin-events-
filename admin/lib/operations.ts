@@ -26,7 +26,7 @@
  * Aucun appel ne passe par `find(e => e.super_event_id)` : l operation est
  * toujours designee explicitement (famille D de l audit).
  */
-import { supabase, supabaseVivant } from './supabase'
+import { supabase, supabaseVivant, lectureDirectePossible } from './supabase'
 import { rpcAbsente } from './rpcRepli'
 import { lireFichePro } from './proFiche'
 import type { FlowinEvent } from './types'
@@ -349,7 +349,10 @@ export async function fetchOperationsPro(proId: string): Promise<OperationsPro> 
   /* Sécurité joueurs partie C (19/11) : rendu serveur sans session -> gagnants par RPC, SANS
      coordonnées ni jeton (les écrans clients rechargent la liste complète avec la session pro).
      Repli direct si la RPC est absente. Dans le navigateur : lecture directe (session pro). */
-  const serveur = typeof window === 'undefined'
+  /* « serveur » = pas de lecture directe possible : rendu serveur, OU navigateur sans session
+     (pro arrivé par lien). Avant, le navigateur sans session relisait les tables fermées et
+     remplaçait gagnants et parties par du vide. */
+  const serveur = !(await lectureDirectePossible())
   const tirRpc = serveur ? await db.rpc('pro_tirages_operation', { p_pro_id: proId }) : null
   const tirViaRpc = !!tirRpc && !rpcAbsente(tirRpc.error)
   const [partRes, lotsRes, tirSeRes, tirEvRes, stockRes, bonsRes] = await Promise.all([
