@@ -30,6 +30,12 @@ Ajout : seulement une règle écrite ou confirmée par Romain. Modification : su
 - Ne jamais faire jouer ni « tester le jeu » aux commerçants dans les plaquettes ou la démo | 08/11, 09/11 | DEC
 - Pas de logo à l'inscription ni au bon de commande (il se met dans « Mon profil ») | 10/11 | DEC | `components/pro/PremiereFois.tsx`
 
+- Voix off : « Flow in » (deux mots, prononciation anglaise) et « plug and play » validés ; gain cumulé dit « tickets » (pas « points ») | 26/11 | ARG | `admin/scripts/videos-v9/voix.py`
+- Signature participants des vidéos : « Flow in, suis le flow, découvre ce que tu gagnes. » | 26/11 | ARG | scénario `docs/SCENARIOS-videos-v10-2026-11-26.md` (à valider)
+
+- Vidéos : « Flow in » dit deux fois au plus par vidéo ; dans chaque vidéo participants « scanne le QR code et joue » et « gain immédiat, ou tirage au sort » ; « renforce votre image de marque » (pas « votre marque ») | 26/11 | ARG | `admin/scripts/videos-v9/scripts10.json`
+- Signature des vidéos pro : « Flow in, l'animation jeu plug and play » | 26/11 | ARG | `scripts10.json`
+
 ## Données et consentement
 - Jamais de donnée inventée (téléphone, e-mail, SIRET, TVA, coordonnées, handles) : placeholder `[… à compléter]` | 07/11 | CLA 5, DEC | tous supports
 - Genre : Homme / Femme / vide uniquement, jamais « Autre » | 07/11 | CLA 6 | `lib/masters/engine.ts`, `components/parcours/ParcoursChampsStandard.tsx`, RPC `joueur_inscrire` (Autre devient vide)
@@ -47,12 +53,22 @@ Ajout : seulement une règle écrite ou confirmée par Romain. Modification : su
 - Pas de campagne d'acquisition : on travaille sur l'existant et le flux capté, en local | 10/11 | DEC
 
 ## Prix et offres
-- Tester Flowin : 445 € HT la 1re année, présenté en premier ; ensuite 990 € HT/an ou 110 € HT/mois (3 mois minimum) | 10/11 | DEC | `lib/reglement.ts`, `lib/documentsAnimation.ts`
-- Quiz rédigé par Flowin : 145 € (72,50 € la 1re année) | 10/11 | DEC | `lib/reglement.ts`
+- (REMPLACÉ le 25/11, voir GRILLE DE PRIX) Tester Flowin : 445 € HT la 1re année, présenté en premier ; ensuite 990 € HT/an ou 110 € HT/mois (3 mois minimum) | 10/11 | DEC | `lib/reglement.ts`, `lib/documentsAnimation.ts`
+- (REMPLACÉ le 25/11, voir GRILLE DE PRIX) Quiz rédigé par Flowin : 145 € (72,50 € la 1re année) | 10/11 | DEC | `lib/reglement.ts`
 - Ne pas montrer ce qui sera payé l'année suivante à la commande | 10/11 | DEC
-- 2 QR inclus puis 10 € HT par QR de suivi (PROVISOIRE, à confirmer) | 17/11 | DEC | `lib/qrTraces.ts` (`QR_INCLUS`)
+- 2 QR inclus (1 physique, 1 digital) ; QR de suivi supplémentaire : 7 € HT en one-shot, 3,50 € HT en abonnement annuel (25/11, validé par Romain ; remplace 10 € provisoire) | 17/11 | DEC | `lib/qrTraces.ts` (`QR_INCLUS`)
 - Super Event organisateur : pas de prix public, sur étude | 08/11 | DEC
 - Paiement : virement SEPA (QR + IBAN copiable) ; `PAIEMENT_ACTIF=false` ; le jeu est visible avant paiement, paiement à la publication | 08/11, 10/11 | DEC | `lib/reglement.ts`
+- Stratégie commerciale : viser 4 à 8 animations par pro et par an ; le même jeu sert toute l'année, mais seulement avec l'abonnement annuel | 25/11 | conversation Pro
+- One-shot (sans abonnement) : une diffusion, statistiques et nombre de flashs par QR seulement ; pas de CRM récupérable après coup | 25/11 | conversation Pro
+- Abonnement annuel : CRM conservé (personnes qui acceptent), import de ses clients dans l'animation, diffusion du jeu à tout son CRM, rapport complet par QR (flashs, sexe, tranche d'âge) | 25/11 | conversation Pro
+- Paiement : virement codé mais coupé (`PAIEMENT_ACTIF=false`) ; préparer Wero (sans frais) ; facture à construire pour l'animation (première animation, premier abonnement) sur le modèle Nuits du Sud | 25/11 | conversation Pro | à faire par Paiement
+- GRILLE DE PRIX VALIDÉE PAR ROMAIN le 25/11 (tous prix HT ; peu d'études de marché, les prix pourront évoluer) : abonnement annuel 450 € la 1re année puis 990 € payés d'avance (plus de tarif mensuel) ; one-shot tombola ou roue 90 € ; one-shot quiz ou quiz + bonus 150 € ; 1re animation à -50 % ; l'option « questions rédigées par Flowin » ne s'ajoute pas en plus du quiz one-shot (lecture : 150 € = première animation avec quiz, soit la moitié de 300 € ; à confirmer par Romain) ; code `reglement.ts`, bon de commande, CGV et trigger SQL pas encore alignés (à faire par Paiement, SQL avec accord de Romain) | 25/11 | conversation Pro | `lib/reglement.ts`
+- One-shot inclut : période de jeu, traçabilité des passages, diffusion des lots, logo et couleurs du commerce, envoi des e-mails, stock et déstockage, interface pro (tirage, retrait), visuel des joueurs, 2 QR | 25/11 | conversation Pro
+- Abonnement annuel inclut : 1 animation par mois, 3 QR de suivi, rapport par QR, CRM (tableur, import de son fichier client, diffusion du jeu par notification à son CRM), 2 créations de quiz, 1 affichage Super Event sur la carte partenaire dans l'année | 25/11 | conversation Pro
+- Communication : Animation et Super Event sont deux produits séparés ; ne pas les mélanger ; possibilité de ne pas promouvoir le Super Event avec l'Animation pour l'instant | 25/11 | conversation Pro
+- Diffusion au CRM d'un pro : coût e-mail à étudier, à vendre avec marge ; consentement des contacts obligatoire | 25/11 | conversation Pro | à étudier
+- Banques de questions : thèmes proposés (ma ville, saison, culture générale) conservés | 25/11 | conversation Pro
 - Piste 99 € HT/an et 2e année 99 €/mois : non tranchées, ne pas annoncer | 10/11 | `docs/PRIX-animation-99-analyse-2026-11-10.md`
 
 ## Jeux, tickets, tirages
@@ -66,6 +82,14 @@ Ajout : seulement une règle écrite ou confirmée par Romain. Modification : su
 - Super Event en deux phases (avant : lots organisateur ; pendant : lots des commerces) ; exception Nuits du Sud : pas de phases | 19/11 | DEC | `lib/superEventPhases.ts` (`SE_SANS_PHASES`)
 - Nuits du Sud 2026 : pas de péremption ni de refus en caisse des tickets | 10/11 | DEC | SQL `date_limite_tirage` (null pour se-nds-2026)
 - Ticket gagnant : stocké dans le profil joueur et l'espace pro, déstocké du stock ; scanner caméra sur /pro/scanner (jsQR) | 10/11, 19/11 | DEC
+- Trois jeux seulement : Quiz + bonus, Roue de la fortune, Tombola (le quiz solo disparaît de l'offre) | 25/11 | conversation Pro | `components/creation/Configurateur.tsx` (pas encore modifié)
+- Roue : cases gain immédiat, perdu, ticket pour le tirage, parrainer un ami (= +1 ticket) ; répartition entièrement libre : le pro choisit ses cases et ses gains | 25/11 | conversation Pro
+- Lots : même fenêtre d'édition pour tous les jeux (intitulé, quantité, valeur, conditions d'utilisation rédigées librement) ; le pro voit lots restants et lots utilisés | 25/11 | conversation Pro | `components/creation/LotFormulaire.tsx`
+- Banques de questions : chacune est personnelle à son pro, jamais partagée entre pros (pas de banque commune où l'on pioche) ; les questions écrites pour un pro restent à lui | 25/11 | conversation Pro
+- Date de fin de l'animation réglable (curseur) | 25/11 | conversation Pro
+- Un ticket gagnant doit être attribué au joueur et apparaître comme distribué chez le pro | 25/11 | conversation Pro | à vérifier (table `gains` vide)
+- Demande de création de Super Event : l'organisateur crée son compte, décrit son événement (type : musique, commercial, etc.) ; elle arrive chez Super Admin comme demande de création ; la demande d'un pro pour une station arrive comme demande de participation | 25/11 | conversation Pro
+- Offre organisateur : station-jeu avec statistiques (passages, stations des partenaires), diffusion et tirage des lots, questions liées à l'événement, une personne sur place le jour J, mise en place auprès des exposants | 25/11 | conversation Pro
 - Une animation du commerce et sa station Super Event peuvent tourner en parallèle (gains et suivi séparés) | 17/11 | DEC
 
 ## Code et livraison (CLAUDE.md)
@@ -110,3 +134,6 @@ Ajout : seulement une règle écrite ou confirmée par Romain. Modification : su
 - 24/11/2026 · Style visuel souhaité pour quiz et roue (variante à part, maquette d'abord) : pixel art arcade années 90 (Donkey Kong, Minecraft), sons 8 bits, références dans docs/maquette/reference-retours/pixel-art/. Fond aubergine sombre, étiquettes à contour, sprites, révélation séquentielle.
 - 24/11/2026 · Méthode : plusieurs agents codent en parallèle chacun dans son périmètre de fichiers ; SQL en fichiers sql/ appliqués seulement par l'agent principal après relecture ; relecture croisée avant fusion ; retirer les worktrees fusionnés (disque).
 - Dashboard SA Next sur téléphone : aucune grille en colonnes fixes inline sans classe de repli ; utiliser `sa-cols3` (carrousel) ou le repli de globals.css (26/11).
+- 25/11/2026 · Pixel : MIS DE CÔTÉ (Romain : « je ne t'ai pas demandé une interface pixelisée », on en reparlera). Ne pas coder ni relancer. Maquettes lot 7 archivées.
+- 25/11/2026 · Modèle produit (Romain) : 4 espaces. (1) Super Admin : prospection, paiements, publication, vérification, fluidité ; quasi indépendant. (2) Pro : choisit un jeu, le rédige et le règle, publie, apparaît sur la carte, QR digitaux ou physiques ; peut AUSSI rejoindre des Super Events (même hors de sa ville : sponsoring, visibilité, trafic). (3) Super Event : univers distinct avec règles propres mais proches de l'animation. (4) Participant : joue, profil, billets, carte des commerces en ligne. CRM : un CRM propre à chaque pro + un CRM global Flowin ; source = les participants ; stats globales ET isolées par commerce ; buts : faire grandir le fichier client, prouver aux futurs pros, mesurer le trafic, cartographier la typologie des clients. Exigence : même simplicité pour créer/lancer une animation depuis le Super Admin (compte pro existant, à créer, ou sans animation) que depuis le compte pro ; trame commune pour corriger les bugs et améliorer le design une seule fois.
+- 25/11/2026 · CORRECTION DE MODÈLE (Romain) : le Super Event est créé UNIQUEMENT par Flowin Event (jeu, tirage au sort, distribution des lots, comme NDS 2026). Les pros le REJOIGNENT, ils ne l'organisent pas (annule la notion d'organisateur pro). Le Super Admin crée une animation avec LE MÊME parcours que le pro, avec un écran « Pour qui ? » (pro existant / nouveau pro à créer / pro sans animation) pour le démarchage téléphonique. Rien en production avant validation de l'architecture et maquette. Voir docs/flowin-event/EN-CLAIR.md.
