@@ -17,7 +17,7 @@
  */
 import { useMemo } from 'react'
 import { useRouter } from 'next/navigation'
-import { sansGabarit } from '@/lib/operations'
+import { operationsReelles } from '@/lib/operations'
 import { useDashboard } from '@/contexts/DashboardContext'
 import { Ico } from '@/lib/proicons'
 import AlerteLotsRetires from '@/components/dashboard/AlerteLotsRetires'
@@ -106,8 +106,8 @@ export default function DashboardPage() {
   const estDemo = (e: { pro_id: string | null; nom: string }) => e.pro_id === null && e.nom.startsWith('Démo')
   /* Compte 10/11 : animations = events sans super event (gabarit exclu) ;
      les stations d un super event sont des points de jeu, comptes a part. */
-  const reels = useMemo(() => sansGabarit(events).filter(e => !estDemo(e) && !e.super_event_id), [events])
-  const nbStations = useMemo(() => sansGabarit(events).filter(e => !!e.super_event_id).length, [events])
+  const reels = useMemo(() => operationsReelles(events).filter(e => !estDemo(e) && !e.super_event_id), [events])
+  const nbStations = useMemo(() => operationsReelles(events).filter(e => !!e.super_event_id).length, [events])
 
   const totalOptins = joueurs.filter(j => j.optin).length
   const totalGagnants = joueurs.filter(j => j.gains > 0).length

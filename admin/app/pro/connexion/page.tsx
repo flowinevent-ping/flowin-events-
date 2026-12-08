@@ -1,4 +1,5 @@
 'use client'
+import ChampMotDePasse from '@/components/ChampMotDePasse'
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -79,7 +80,7 @@ export default function ConnexionProPage() {
       <div style={pageWrap}>
         <div style={cardFloating}>
           <Field label="Email"><input style={fieldInput} type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} onKeyDown={e => e.key === 'Enter' && oubli && envoyerLien()} /></Field>
-          {!oubli && <Field label="Mot de passe"><input style={fieldInput} type="password" autoComplete="current-password" value={pwd} onChange={e => setPwd(e.target.value)} onKeyDown={e => e.key === 'Enter' && connecter()} /></Field>}
+          {!oubli && <Field label="Mot de passe"><ChampMotDePasse style={fieldInput} value={pwd} onChange={setPwd} onKeyDown={e => e.key === 'Enter' && connecter()} /></Field>}
 
           {erreur && <div role="alert" style={errorBox}>{erreur}</div>}
           {info && <div role="status" style={{ background: '#E6F7F4', color: '#0F766E', borderRadius: 12, padding: '12px 14px', fontSize: 13.5, fontWeight: 700, lineHeight: 1.5, marginBottom: 14 }}>{info}</div>}

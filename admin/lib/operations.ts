@@ -46,9 +46,22 @@ export function sansGabarit<T extends { super_event_id?: string | null }>(liste:
   return (liste ?? []).filter(e => !estGabarit(e))
 }
 
+/** Donnée de test (recette automatique E2E, audits) : jamais affichée comme une vraie opération
+ *  dans les vues Super Admin. Repère : identifiants `ev-test-*`, `se-test-*`, pros `pro-test-*`. */
+export function estTest(e: { id?: string | null; pro_id?: string | null; super_event_id?: string | null } | null | undefined): boolean {
+  if (!e) return false
+  const id = String(e.id ?? ''), pro = String(e.pro_id ?? ''), se = String(e.super_event_id ?? '')
+  return id.indexOf('ev-test-') === 0 || id.indexOf('se-test-') === 0 || pro.indexOf('pro-test-') === 0 || se.indexOf('se-test-') === 0
+}
+
+/** Vraies opérations seulement : ni gabarit, ni données de test. */
+export function operationsReelles<T extends { id?: string | null; pro_id?: string | null; super_event_id?: string | null }>(liste: T[] | null | undefined): T[] {
+  return (liste ?? []).filter(e => !estGabarit(e) && !estTest(e))
+}
+
 /** Retire le gabarit d une liste de super events. */
 export function superEventsReels<T extends { id: string }>(liste: T[] | null | undefined): T[] {
-  return (liste ?? []).filter(s => s.id !== GABARIT_SE_ID)
+  return (liste ?? []).filter(s => s.id !== GABARIT_SE_ID && s.id.indexOf('se-test-') !== 0)
 }
 
 /* ── Libelles des modules (famille A) ──────────────────────────────────────── */
