@@ -50,3 +50,11 @@ Déjà en ligne (PR #110, 08/12) : responsive téléphone, correctif CRM vides (
 ## PR ouvertes non fusionnées
 #117 hub de recette (docs), #116 maquettes jouables, #115 Jeffrey CRM, #114 vidéos commerces, #107 parcours vidéo,
 #99 (contenu déjà fusionné via #110, à fermer), #97, #96, #94 demandes de rappel, #75, #74, #72 émission des tickets, #63, #59, #57.
+
+## Ajouts du 08/12 au soir (retours de Romain sur la production)
+- Fiche Super Event : vrais chiffres calculés en base (NDS : 986 parties, 617 joueurs ; gagnants et opt-in réels avec la session SA) au lieu des compteurs figés (113, 0, 0).
+- Planning : vraies opérations seulement (ni démos, ni tests, ni archivées), parties réelles (NDS : 1023 sur 19 stations), titres entiers (la date passe en 2e ligne).
+- Menu « boutons inactifs » : avec une fiche ouverte, le voile couvrait le menu (le 1er clic fermait seulement la fiche) et la fiche restait par-dessus la nouvelle page. Le menu reste cliquable sur ordinateur et la fiche se ferme au changement de page. Vérifié en local (Playwright, session simulée).
+- Contrôle local des 39 pages du menu : toutes s'affichent, aucune erreur JavaScript.
+- Reste vu dans le Planning : « htghc » (à venir, pro-nds-2026) et un 2e « Nuits du Sud 2026 » isolé (`ev-nds-2026`, hors super event, 2 parties) : données en base, à trier par Romain.
+- CRM pro : code et droits en base cohérents (SA ou pro propriétaire) ; panne non reproduite sans vraie session. Capture demandée.
