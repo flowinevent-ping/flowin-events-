@@ -41,7 +41,7 @@ export default function ScannerBillet() {
   const [actif, setActif] = useState(false)
   const [message, setMessage] = useState('')
   const [code, setCode] = useState('')
-  const [recherche, setRecherche] = useState<'idle' | 'loading' | 'introuvable' | 'erreur'>('idle')
+  const [recherche, setRecherche] = useState<'idle' | 'loading' | 'introuvable' | 'erreur' | 'sans-session'>('idle')
 
   useEffect(() => {
     setCameraDispo(typeof window !== 'undefined' && !!navigator.mediaDevices?.getUserMedia)
@@ -121,6 +121,10 @@ export default function ScannerBillet() {
     if (estDemo()) { window.location.href = `/lot.html?t=${encodeURIComponent('demo-' + (c || 'DEMO'))}`; return }
     if (c.length < 4) { setRecherche('erreur'); return }
     setRecherche('loading')
+    /* La table des billets n'est lisible qu'avec une session pro : sans elle, la base renvoie vide
+       et l'écran disait à tort « aucun billet ». */
+    const { data: sess } = await supabase.auth.getSession()
+    if (!sess.session) { setRecherche('sans-session'); return }
     const { data, error } = await supabase.from('tirages').select('retrait_token').eq('ticket_code', c).limit(1).maybeSingle()
     if (error) { setRecherche('erreur'); return }
     if (!data?.retrait_token) { setRecherche('introuvable'); return }
@@ -162,6 +166,7 @@ export default function ScannerBillet() {
           <button style={{ ...BTN, padding: '12px 20px' }} onClick={chercherCode} disabled={recherche === 'loading'}>{recherche === 'loading' ? '…' : 'Ouvrir'}</button>
         </div>
         {recherche === 'introuvable' && <div style={{ fontSize: 13, color: '#B42318', fontWeight: 700, marginTop: 8 }}>Aucun billet ne porte ce code.</div>}
+        {recherche === 'sans-session' && <div style={{ fontSize: 13, color: '#B42318', fontWeight: 700, marginTop: 8 }}>Connectez-vous à votre espace pro pour chercher un code, ou scannez le QR du billet avec la caméra.</div>}
         {recherche === 'erreur' && <div style={{ fontSize: 13, color: '#B42318', fontWeight: 700, marginTop: 8 }}>Vérifiez le code et réessayez.</div>}
       </div>
     </div>

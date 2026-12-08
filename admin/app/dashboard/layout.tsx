@@ -7,6 +7,11 @@ import {
   fetchAllPros, fetchAllLots
 } from '@/lib/dashboard'
 
+/* Jamais de copie figée au build : chaque ouverture relit la base (les events créés ou supprimés
+   après le déploiement apparaissaient pas). Les listes fermées en anonyme sont relues dans le
+   navigateur par ChargeurDonneesSA. */
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: { default: 'Flowin Dashboard', template: '%s | Flowin' },
 }

@@ -56,7 +56,7 @@ export async function sessionSAFraiche(): Promise<SessionSABrute | null> {
   return rafraichissementEnCours
 }
 
-function surEcranAdmin(): boolean {
+export function surEcranAdmin(): boolean {
   return typeof window !== 'undefined' && /^\/dashboard(\/|$)/.test(window.location.pathname)
 }
 
@@ -121,4 +121,13 @@ export const LIEN_CONNEXION_SA = '/admin-connexion.html'
 /** Vrai pour une erreur de base qui veut dire « pas de droit / pas de session ». */
 export function erreurSessionSA(brut: string): boolean {
   return /permission denied|42501|acces refuse|jwt|not authorized|401|403/i.test(brut || '')
+}
+
+/** Vrai si la lecture directe des tables fermées est possible ici : écran admin (jeton SA injecté)
+ *  ou session pro ouverte. Sinon (serveur, ou pro arrivé par simple lien), il faut passer par les
+ *  fonctions sécurisées (RPC) : une lecture directe reviendrait vide et écraserait des données justes. */
+export async function lectureDirectePossible(): Promise<boolean> {
+  if (typeof window === 'undefined') return false
+  if (surEcranAdmin()) return !!(await sessionSAFraiche())
+  try { const { data } = await supabase.auth.getSession(); return !!data.session } catch { return false }
 }

@@ -18,13 +18,28 @@ const COLONNES_JOUEURS_ANON = 'id,ts,pseudo,prenom,nom,email,ecole,classe,genre,
 
 /* ── Joueurs ── */
 export async function fetchAllJoueurs(): Promise<FlowinJoueur[]> {
-  const { data, error } = await supabase
-    .from('joueurs')
-    .select(COLONNES_JOUEURS_ANON)
-    .order('updated_at', { ascending: false })
-    .limit(1000)
-  if (error) console.error('[fetchAllJoueurs]', error.message)
-  return (data ?? []) as unknown as FlowinJoueur[]
+  /* Lecture par pages de 1000 : au-delà, la base tronque et les fiches des joueurs suivants
+     s'affichaient « Joueur introuvable ». Sans session SA (serveur), la base répond 401 : liste vide. */
+  const tous: FlowinJoueur[] = []
+  for (let page = 0; page < 50; page++) {
+    const { data, error } = await supabase
+      .from('joueurs')
+      .select(COLONNES_JOUEURS_ANON)
+      .order('updated_at', { ascending: false })
+      .range(page * 1000, page * 1000 + 999)
+    if (error) { console.error('[fetchAllJoueurs]', error.message); break }
+    const lot = (data ?? []) as unknown as FlowinJoueur[]
+    tous.push(...lot)
+    if (lot.length < 1000) break
+  }
+  return tous
+}
+
+/** Une fiche joueur lue directement (navigateur, jeton SA) quand elle manque à la liste chargée. */
+export async function fetchJoueur(id: string): Promise<FlowinJoueur | null> {
+  const { data, error } = await supabase.from('joueurs').select(COLONNES_JOUEURS_ANON).eq('id', id).maybeSingle()
+  if (error) console.error('[fetchJoueur]', error.message)
+  return (data ?? null) as unknown as FlowinJoueur | null
 }
 
 /* Une ecriture refusee par la RLS ne renvoie pas d erreur : 0 ligne touchee.
@@ -101,11 +116,19 @@ export async function fetchEventLots(eventId: string): Promise<FlowinLot[]> {
 
 /* ── Pros ── */
 export async function fetchAllPros(): Promise<FlowinPro[]> {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('pros')
     .select('*')
     .order('nom')
+  if (error) console.error('[fetchAllPros]', error.message)
   return (data ?? []) as FlowinPro[]
+}
+
+/** Une fiche pro lue directement (navigateur, jeton SA) quand elle manque à la liste chargée. */
+export async function fetchPro(id: string): Promise<FlowinPro | null> {
+  const { data, error } = await supabase.from('pros').select('*').eq('id', id).maybeSingle()
+  if (error) console.error('[fetchPro]', error.message)
+  return (data ?? null) as FlowinPro | null
 }
 
 /* Ecritures SA sur `pros` : client sans session. Si le meme navigateur a une

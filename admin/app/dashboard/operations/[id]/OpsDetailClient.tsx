@@ -18,7 +18,7 @@
  * Dans les deux cas le clic ouvre la meme fiche event qu avant.
  */
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { useDashboard } from '@/contexts/DashboardContext'
@@ -41,7 +41,28 @@ const secteurDe = (c: Com) => (c.categorie && c.categorie.trim()) || 'Sans secte
 const n = (v: any) => (v == null ? 0 : v)
 const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 24)
 
-export default function OpsDetailClient({ se, commerces, parr, landing, fiches = [] }: { se: Se; commerces: Com[]; parr: Parr[]; landing: any; fiches?: Fiche[] }) {
+export default function OpsDetailClient({ se: seServeur, commerces: comServeur, parr: parrServeur, landing, fiches = [] }: { se: Se; commerces: Com[]; parr: Parr[]; landing: any; fiches?: Fiche[] }) {
+  /* La page serveur lit avec la clé publique : le parrainage revient vide et le nom des pros
+     manque (lecture des pros fermée). On relit ici avec la session Super Admin. */
+  const [se, setSe] = useState<Se>(seServeur)
+  const [commerces, setCommerces] = useState<Com[]>(comServeur)
+  const [parr, setParr] = useState<Parr[]>(parrServeur)
+  useEffect(() => {
+    const id = seServeur?.id
+    if (!id) return
+    let on = true
+    Promise.all([
+      supabase.from('v_se_dashboard').select('*').eq('id', id).maybeSingle(),
+      supabase.from('v_se_commerces').select('*').eq('super_event_id', id).order('nom'),
+      supabase.from('v_parrainage_commerce').select('*'),
+    ]).then(([a, b, c]) => {
+      if (!on) return
+      if (a.data) setSe(a.data as Se)
+      if (b.data && b.data.length > 0) setCommerces(b.data as Com[])
+      if (c.data && c.data.length > 0) setParr(c.data as Parr[])
+    })
+    return () => { on = false }
+  }, [seServeur?.id])
   const { openDrawer } = useDashboard()
   const [vue, setVue] = useState<'vignettes' | 'liste'>('vignettes')
 

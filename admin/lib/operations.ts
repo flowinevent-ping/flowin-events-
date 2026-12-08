@@ -26,7 +26,7 @@
  * Aucun appel ne passe par `find(e => e.super_event_id)` : l operation est
  * toujours designee explicitement (famille D de l audit).
  */
-import { supabase, supabaseVivant } from './supabase'
+import { supabase, supabaseVivant, lectureDirectePossible } from './supabase'
 import { rpcAbsente } from './rpcRepli'
 import { lireFichePro } from './proFiche'
 import type { FlowinEvent } from './types'
@@ -46,9 +46,22 @@ export function sansGabarit<T extends { super_event_id?: string | null }>(liste:
   return (liste ?? []).filter(e => !estGabarit(e))
 }
 
+/** Donnée de test (recette automatique E2E, audits) : jamais affichée comme une vraie opération
+ *  dans les vues Super Admin. Repère : identifiants `ev-test-*`, `se-test-*`, pros `pro-test-*`. */
+export function estTest(e: { id?: string | null; pro_id?: string | null; super_event_id?: string | null } | null | undefined): boolean {
+  if (!e) return false
+  const id = String(e.id ?? ''), pro = String(e.pro_id ?? ''), se = String(e.super_event_id ?? '')
+  return id.indexOf('ev-test-') === 0 || id.indexOf('se-test-') === 0 || pro.indexOf('pro-test-') === 0 || se.indexOf('se-test-') === 0
+}
+
+/** Vraies opérations seulement : ni gabarit, ni données de test. */
+export function operationsReelles<T extends { id?: string | null; pro_id?: string | null; super_event_id?: string | null }>(liste: T[] | null | undefined): T[] {
+  return (liste ?? []).filter(e => !estGabarit(e) && !estTest(e))
+}
+
 /** Retire le gabarit d une liste de super events. */
 export function superEventsReels<T extends { id: string }>(liste: T[] | null | undefined): T[] {
-  return (liste ?? []).filter(s => s.id !== GABARIT_SE_ID)
+  return (liste ?? []).filter(s => s.id !== GABARIT_SE_ID && s.id.indexOf('se-test-') !== 0)
 }
 
 /* ── Libelles des modules (famille A) ──────────────────────────────────────── */
@@ -336,7 +349,10 @@ export async function fetchOperationsPro(proId: string): Promise<OperationsPro> 
   /* Sécurité joueurs partie C (19/11) : rendu serveur sans session -> gagnants par RPC, SANS
      coordonnées ni jeton (les écrans clients rechargent la liste complète avec la session pro).
      Repli direct si la RPC est absente. Dans le navigateur : lecture directe (session pro). */
-  const serveur = typeof window === 'undefined'
+  /* « serveur » = pas de lecture directe possible : rendu serveur, OU navigateur sans session
+     (pro arrivé par lien). Avant, le navigateur sans session relisait les tables fermées et
+     remplaçait gagnants et parties par du vide. */
+  const serveur = !(await lectureDirectePossible())
   const tirRpc = serveur ? await db.rpc('pro_tirages_operation', { p_pro_id: proId }) : null
   const tirViaRpc = !!tirRpc && !rpcAbsente(tirRpc.error)
   const [partRes, lotsRes, tirSeRes, tirEvRes, stockRes, bonsRes] = await Promise.all([

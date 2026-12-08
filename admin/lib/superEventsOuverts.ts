@@ -17,13 +17,16 @@ export async function chargerSupersOuverts(opts: { geocoder?: boolean } = {}): P
   /* select('*') : tolere l'absence des colonnes lat / lng / lieu (SQL 11 pas encore applique). */
   const { data: ses } = await db.from('super_events').select('*')
     .neq('id', 'se-master-superevent').not('status', 'in', '("past","pending")').order('date_d', { ascending: false })
-  const lignes = (ses ?? []) as Ligne[]
+  /* Les super events de test (recette automatique, `se-test-*`) ne sont jamais proposés aux commerçants. */
+  const lignes = ((ses ?? []) as Ligne[]).filter(s => String(s.id).indexOf('se-test-') !== 0)
   const premieres = lignes.map(s => (s.events ?? [])[0]).filter(Boolean) as string[]
   const { data: stationsRes } = premieres.length
     ? await db.from('events').select('id,adresse,lat,lng').in('id', premieres)
     : { data: [] as { id: string; adresse: string | null; lat: number | null; lng: number | null }[] }
   const parId = new Map((stationsRes ?? []).map(e => [e.id, e]))
-  if (opts.geocoder) {
+  /* Écriture des coordonnées : seulement dans le navigateur (session) ; côté serveur la base la refuse
+     et le géocodage était relancé à chaque affichage. */
+  if (opts.geocoder && typeof window !== 'undefined') {
     for (const st of stationsRes ?? []) {
       if (st.lat == null && st.lng == null && st.adresse) {
         const coords = await geocoderAdresse(st.adresse, null, null)
