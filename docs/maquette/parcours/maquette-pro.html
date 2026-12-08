@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--CONTENU-->
+<title>Maquette Pro Flowin Event</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Mise en page : un téléphone jouable à gauche, la liste numérotée des pages du parcours à droite (dessous sur petit écran). */
+:root{
+  --encre:#1B3A5C; --attenue:#52647A; --papier:#F4F6F9; --carte:#FFFFFF; --trait:#DCE3EC; --champ:#C9D4E3;
+  --bleu:#3B5CC4; --bleu2:#2B47A8; --bleuclair:#E3E9F8; --bleufond:#EEF2FC;
+  --orange:#C2410C; --orange2:#FF8A14; --orangefond:#FFF1E8; --orangetrait:#F8D3BC; --orangetexte:#9A3412;
+  --com:#B5471E; --com2:#E8872F;
+  --ok:#15803D; --okfond:#DCFCE7; --ko:#C62F2F; --alerte:#B45309; --alertefond:#FFF4E0; --fuchsia:#E0368C; --or:#F5A100;
+  --page:#E4E7EC;
+  --police:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--page);color:var(--encre);font-family:var(--police);font-size:15px;line-height:1.35;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.page{max-width:1180px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.entete{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:14px}
+.entete h1{font-size:22px;font-weight:900;margin:0;letter-spacing:-.02em}
+.entete h1 em{font-style:normal;color:var(--bleu)}
+.entete p{margin:0;color:var(--attenue);font-size:14px;font-weight:600}
+.plan{display:grid;grid-template-columns:390px minmax(0,1fr);gap:28px;align-items:start}
+.plan>*{min-width:0}
+.colt{position:sticky;top:16px}
+/* téléphone */
+.tel{position:relative;width:100%;height:780px;background:var(--papier);border-radius:30px;border:1px solid var(--trait);box-shadow:0 24px 50px -28px rgba(27,58,92,.55);overflow:hidden;display:flex;flex-direction:column}
+.haut{flex:none;height:56px;background:#fff;border-bottom:1.5px solid var(--trait);display:flex;align-items:center;gap:2px;padding:0 6px}
+.haut h2{flex:1;min-width:0;margin:0;font-size:17px;font-weight:900;text-align:center;overflow-wrap:anywhere;line-height:1.15}
+.ic{flex:none;width:44px;height:44px;border:0;background:none;border-radius:50%;display:grid;place-items:center;color:var(--encre);position:relative}
+.ic[hidden]+h2{margin-left:44px}
+.ic svg{width:22px;height:22px}
+.ic .pt{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--fuchsia);border:2px solid #fff}
+.ecran{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:14px 16px 20px;display:flex;flex-direction:column;gap:12px}
+.dock{flex:none;display:flex;background:#fff;border-top:1.5px solid var(--trait)}
+.dock button{flex:1 1 0;min-width:0;min-height:58px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:800;color:#5a6b80;padding:4px 0}
+.dock button svg{width:21px;height:21px}
+.dock button.on{color:var(--bleu2)}.dock button.on svg{color:var(--bleu)}
+/* volets */
+.voile{position:absolute;inset:0;background:rgba(27,58,92,.45);z-index:20}
+.volet{position:absolute;left:0;right:0;bottom:0;max-height:86%;z-index:21;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -6px 20px rgba(27,58,92,.18);display:flex;flex-direction:column;animation:monte .22s ease-out}
+@keyframes monte{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.volet{animation:none}}
+.volet .vh{flex:none;display:flex;align-items:center;gap:6px;padding:8px 6px 4px 16px}
+.volet .vh::before{content:"";position:absolute;top:7px;left:50%;margin-left:-22px;width:44px;height:5px;border-radius:3px;background:#D1D5DB}
+.volet .vh h3{flex:1;min-width:0;margin:8px 0 0;font-size:18px;font-weight:900;overflow-wrap:anywhere}
+.volet .vc{overflow-y:auto;padding:6px 16px 20px;display:flex;flex-direction:column;gap:12px}
+.toast{position:absolute;left:16px;right:16px;bottom:74px;z-index:30;background:var(--encre);color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:700;text-align:center}
+/* composants */
+h3.t{margin:0;font-size:21px;font-weight:900;line-height:1.15;overflow-wrap:anywhere}
+h4{margin:0;font-size:15px;font-weight:900}
+p{margin:0}
+.s{color:var(--attenue);font-size:14px;font-weight:600}
+.pt13{font-size:13px;color:var(--attenue);font-weight:600}
+.kick{font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--bleu)}
+.carte{background:#fff;border:1px solid var(--trait);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.carte.sel{border:2px solid var(--bleu);background:var(--bleufond)}
+.carte.or{border-color:var(--orangetrait);background:var(--orangefond)}
+.carte.or.sel{border:2px solid var(--orange)}
+button.carte{text-align:left;width:100%;min-height:44px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:26px;border:0;background:linear-gradient(135deg,var(--bleu),var(--bleu2));color:#fff;font-size:16px;font-weight:800;padding:6px 16px;text-align:center}
+.btn.o{background:linear-gradient(135deg,var(--orange),var(--orange2))}
+.btn.c{background:linear-gradient(135deg,var(--com),var(--com2))}
+.btn.b2{background:#fff;color:var(--encre);border:1.5px solid var(--champ)}
+.btn.dg{background:#fff;color:var(--ko);border:1.5px solid #F1C4C4}
+.btn.pt{min-height:44px;font-size:14px;width:auto;padding:4px 14px}
+.lnk{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:0;background:none;color:var(--bleu2);font-weight:800;font-size:14px;padding:0 6px;text-decoration:underline;text-underline-offset:3px}
+.rg{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rg>.btn{flex:1 1 130px;width:auto}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duo>*{min-width:0}
+.chip{min-height:44px;border-radius:22px;border:1.5px solid var(--champ);background:#fff;font-size:14px;font-weight:800;padding:4px 14px;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+.chip.on.or{background:var(--orange);border-color:var(--orange)}
+.ong{display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:0 16px 2px;scrollbar-width:none}
+.ong::-webkit-scrollbar{display:none}
+.ong .chip{flex:none;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:800;background:#EEF1F5;color:var(--attenue);white-space:nowrap}
+.pill.ok{background:var(--okfond);color:var(--ok)}.pill.fu{background:#FCE4F0;color:#B01C68}.pill.al{background:var(--alertefond);color:#9A5B00}
+.pill.bl{background:var(--bleuclair);color:var(--bleu2)}.pill.or{background:var(--orangefond);color:var(--orangetexte)}.pill.ko{background:#FEECEC;color:#B42318}
+.tg{display:inline-block;border:1px dashed var(--champ);border-radius:99px;padding:0 8px;font-size:13px;font-weight:800;color:var(--attenue);background:#fff;white-space:nowrap;vertical-align:middle}
+.ch{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:800;color:var(--attenue);min-width:0}
+.ch input,.ch select,.ch textarea{width:100%;min-height:48px;border:1.5px solid var(--champ);border-radius:14px;background:#F8FAFC;padding:8px 12px;font-size:16px;font-weight:600;color:var(--encre)}
+.ch textarea{min-height:72px;resize:none}
+.lig{display:flex;align-items:center;gap:10px;min-width:0}
+.lig>.g{flex:1;min-width:0}
+.lig b{display:block;overflow-wrap:anywhere}
+.sep{border-top:1px solid var(--trait);padding-top:10px}
+.kpi{background:#fff;border:1px solid var(--trait);border-radius:16px;padding:10px 12px;min-width:0}
+.kpi b{display:block;font-size:26px;font-weight:900;line-height:1.1}
+.kpi span{font-size:13px;font-weight:700;color:var(--attenue);overflow-wrap:anywhere}
+.gros{font-size:54px;font-weight:900;line-height:1;color:var(--com)}
+.band{border-radius:18px;padding:14px;color:#fff;background:linear-gradient(135deg,var(--bleu),var(--bleu2));display:flex;flex-direction:column;gap:8px}
+.band.o{background:linear-gradient(135deg,var(--orange),#E05A0E 55%,var(--orange2))}
+.band.c{background:linear-gradient(135deg,var(--com),var(--com2))}
+.band h3{margin:0;font-size:19px;font-weight:900;overflow-wrap:anywhere}
+.band .pill{background:rgba(255,255,255,.92)}
+.band .s{color:#fff;opacity:.95}
+.car{display:flex;align-items:center;gap:8px}
+.car .ic{background:rgba(255,255,255,.22);color:#fff}
+.car .g{flex:1;min-width:0}
+.pico{flex:none;width:44px;height:44px;border-radius:13px;background:#fff;display:grid;place-items:center;color:var(--com)}
+.pico svg{width:24px;height:24px}
+.rond{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--bleu)}
+.rond.or{background:var(--orange)}.rond svg{width:20px;height:20px}
+.etapes{display:flex;gap:6px}
+.etapes button{flex:1 1 0;min-width:0;min-height:44px;border:0;background:none;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:800;color:var(--attenue);text-align:left}
+.etapes button i{display:block;height:6px;border-radius:3px;background:var(--champ)}
+.etapes button.fait i{background:var(--ok)}.etapes button.on i{background:var(--bleu)}.etapes button.on{color:var(--bleu2)}
+.etapes.or button.on i{background:var(--orange)}.etapes.or button.on{color:var(--orangetexte)}
+.etp{font-size:13px;font-weight:900;color:var(--attenue);text-transform:uppercase;letter-spacing:.05em}
+.cpt{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cpt .v{font-size:22px;font-weight:900;min-width:44px;text-align:center}
+.pm.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.pm{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--champ);background:#fff;font-size:22px;font-weight:800;line-height:1}
+.bar{height:8px;border-radius:5px;background:#E8EDF3;overflow:hidden}.bar i{display:block;height:100%;background:var(--bleu);border-radius:5px}
+.bar.c i{background:var(--com)}
+.qr{background:#fff;border:2px solid var(--trait);border-radius:14px;padding:8px;display:block}
+.ctr{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.tick{border:2px dashed var(--champ);border-radius:16px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:4px}
+.map{position:relative;height:210px;border-radius:16px;overflow:hidden;border:1px solid var(--trait);background:#E6ECF2}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:var(--bleu);color:#fff;display:grid;place-items:center;box-shadow:0 4px 10px rgba(27,58,92,.4);font-weight:900;font-size:13px}
+.pin.or{background:var(--orange)}
+.pin.on{box-shadow:0 0 0 4px rgba(27,58,92,.35)}
+.info{background:var(--bleuclair);border-radius:14px;padding:10px 12px;font-size:14px;font-weight:600}
+.info.or{background:var(--orangefond);color:var(--orangetexte)}
+.info.al{background:var(--alertefond);color:#7A4A00}
+.logo{font-size:22px;font-weight:800;letter-spacing:-.045em}.logo em{font-style:normal;color:var(--bleu)}.logo small{font-size:13px;color:var(--bleu);font-weight:900;letter-spacing:.04em;margin-left:6px}
+.cal{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px}
+.cal>*{flex:none}
+.prix{font-weight:900;color:var(--attenue)}
+/* navigation de la maquette */
+.nav h3{margin:18px 0 8px;font-size:13px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--attenue)}
+.nav h3:first-child{margin-top:0}
+.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.pg{display:flex;align-items:center;gap:10px;min-height:60px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--trait);border-radius:16px;padding:8px 12px}
+.pg .n{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:14px;background:var(--encre);font-variant-numeric:tabular-nums}
+.pg.b .n{background:var(--bleu)}.pg.o .n{background:var(--orange)}.pg.v .n{background:var(--ok)}.pg.c .n{background:var(--com)}
+.pg .g{flex:1;min-width:0}.pg b{display:block;font-size:15px;font-weight:800;overflow-wrap:anywhere}.pg span{display:block;font-size:13px;color:var(--attenue);font-weight:600;overflow-wrap:anywhere}
+.pg.on{border-color:var(--encre);box-shadow:0 0 0 3px rgba(27,58,92,.16);background:#F8FAFC}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (max-width:860px){
+  .plan{grid-template-columns:minmax(0,1fr);gap:18px}
+  .colt{position:static;max-width:430px;width:100%;margin:0 auto}
+}
+@media (max-width:520px){
+  .page{padding-left:0;padding-right:0}
+  .entete,.nav{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .tel{border-radius:0;border-left:0;border-right:0;height:740px}
+}
+</style>
+<!--/TETE-->
+</head>
+<body>
+<!--CORPS-->
+<div class="page">
+  <div class="entete">
+    <h1>Flow<em>in</em> Event · maquette du profil Pro</h1>
+    <p>Touchez une carte : la page s'ouvre dans le téléphone. Tout se joue dedans.</p>
+  </div>
+  <div class="plan">
+    <div class="colt">
+      <div class="tel" id="tel">
+        <div class="haut">
+          <button class="ic" id="retour" data-back="1" aria-label="Retour"></button>
+          <h2 id="titre"></h2>
+          <button class="ic" id="cloche" data-sheet="notifs" aria-label="Notifications"></button>
+        </div>
+        <div class="ecran" id="ecran"></div>
+        <div class="dock" id="dock"></div>
+        <div id="couche"></div>
+      </div>
+    </div>
+    <div class="nav" id="nav"></div>
+  </div>
+</div>
+<script>
+/* ---------- pictogrammes (trait, pas d'emoji) ---------- */
+var P={
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M4 12h16"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.6a3.5 3.5 0 010 6.8M18 14.5a6.5 6.5 0 013.5 5.5"/>',
+ shop:'<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9a2.7 2.7 0 005.3 0 2.7 2.7 0 005.4 0A2.7 2.7 0 0020 9M9.5 20v-6h5v6"/>',
+ bell:'<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 20a2 2 0 004 0"/>',
+ back:'<path d="M14.5 5l-7 7 7 7"/>',
+ close:'<path d="M6 6l12 12M18 6L6 18"/>',
+ gift:'<rect x="3.5" y="9" width="17" height="11" rx="2"/><path d="M3.5 13h17M12 9v11M12 9c-2-4-6-3-5-1s5 1 5 1zm0 0c2-4 6-3 5-1s-5 1-5 1z"/>',
+ chart:'<path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-8"/>',
+ pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',
+ game:'<rect x="2.500" y="7" width="19" height="11" rx="5.500"/><path d="M7 12.500h3M8.500 11v3"/><circle cx="16" cy="12.500" r="1.200"/>',
+ check:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',
+ ticket:'<path d="M3 8a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 000-4z"/><path d="M14 6v12" stroke-dasharray="2 2.500"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+ cam:'<rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.500" r="3.500"/><path d="M8.500 7l1.500-3h4l1.500 3"/>',
+ chev:'<path d="M9 5l7 7-7 7"/>'
+};
+function ico(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>';}
+/* faux QR dessiné (illustration) */
+function qr(seed,t){t=t||150;var n=21,c=t/n,o='',s=seed*7919+13;function r(){s=(s*1103515245+12345)%2147483648;return s/2147483648;}
+ function f(x,y){return (x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);}
+ for(var y=0;y<n;y++)for(var x=0;x<n;x++){var on;if(f(x,y)){var a=x>13?x-14:x,b=y>13?y-14:y;on=(a===0||a===6||b===0||b===6||(a>1&&a<5&&b>1&&b<5));}else on=r()>.5;
+  if(on)o+='<rect x="'+(x*c).toFixed(1)+'" y="'+(y*c).toFixed(1)+'" width="'+(c+.3).toFixed(1)+'" height="'+(c+.3).toFixed(1)+'"/>';}
+ return '<svg class="qr" width="'+(t+16)+'" height="'+(t+16)+'" viewBox="0 0 '+t+' '+t+'" fill="#1B3A5C" role="img" aria-label="QR (illustration)">'+o+'</svg>';}
+/* ---------- état ---------- */
+var S={page:'connexion',hist:[],volet:null,toast:'',
+ oubli:0,insc:1,acc:1,liste:'Toutes',cfg:0,jeu:'roue',gain:'immediat',qui:'',banque:'apres',theme:'Mon métier',ton:'Neutre',delai:'Sous 1 semaine',nq:30,nb:5,
+ lotv:'Quoi',cess:'Non',qte:10,valid:'Sans limite',perdues:2,tick:0,duree:30,sup:{'En magasin':1,'Instagram':1},kit:'digital',bout:1,
+ fiche:'Jeu',ftype:'anim',qrvue:'liste',qrsup:'Vitrine / comptoir',qrmode:'Physique',qrremp:0,affc:'Bleu',afft:'Jouez, gagnez',
+ bq:'q',bqdiff:'Moyen',bqrep:1,carte:'Tous',fichec:0,ap:'Parcours animation',
+ rej:1,pack:'Animation',stjour:'17 juil.',
+ cam:0,pin:'',billet:0,tir:'manuel',tirfait:0,don:'Contacts',crmvue:'Contacts',optin:0,ann:1,annok:0,imp:1,stat:1,per:'30 jours',histo:0,
+ prof:'Mon entreprise',rib:0,cmd:0,vir:0,sect:'Commerce & Négoce',qrsup2:'En magasin',bqv:'Q 1/3',bqtype:'unique',tirq:'Fin du mois',quand:'Au hasard'};
+var EX='<span class="tg">Exemple</span>';
+/* ---------- aides d'écriture ---------- */
+function at(o){var s='';for(var k in o)if(o[k]!==undefined&&o[k]!==null)s+=' data-'+k+'="'+String(o[k]).replace(/"/g,'&quot;')+'"';return s;}
+function B(l,o,c){return '<button class="btn '+(c||'')+'"'+at(o)+'>'+l+'</button>';}
+function L(l,o){return '<button class="lnk"'+at(o)+'>'+l+'</button>';}
+function C(k,v,l,c){return '<button class="chip '+(c||'')+(String(S[k])===String(v)?' on':'')+'"'+at({set:k+'='+v})+'>'+(l||v)+'</button>';}
+function chips(k,a,c){return '<div class="rg">'+a.map(function(v){return C(k,v,v,c);}).join('')+'</div>';}
+function ong(k,a,c){return '<div class="ong">'+a.map(function(v){return C(k,v,v,c);}).join('')+'</div>';}
+function F(l,v,t){return '<label class="ch">'+l+'<input type="'+(t||'text')+'" value="'+(v||'')+'"></label>';}
+function K(v,l){return '<div class="kpi"><b>'+v+'</b><span>'+l+'</span></div>';}
+function cpt(l,k,min,max,pas){return '<div class="cpt"><div class="g"><h4>'+l+'</h4></div><button class="pm" aria-label="Moins"'+at({inc:k+','+(-(pas||1))+','+min+','+max})+'>−</button><span class="v">'+S[k]+'</span><button class="pm" aria-label="Plus"'+at({inc:k+','+(pas||1)+','+min+','+max})+'>+</button></div>';}
+function nav2(prec,suiv,dernier,c){return '<div class="rg">'+(prec?B('← Précédent',prec,'b2'):'')+B(dernier||'Suivant →',suiv,c||'')+'</div>';}
+/* ---------- étapes du configurateur ---------- */
+function cfgSeq(){var s=['jeu'];if(S.jeu==='quiz'){s.push('questions');s.push(S.qui==='flowin'?'flowin':'banque');}s.push('lots','diffusion','validation');return s;}
+function cfgGroupe(e){return e==='lots'?2:e==='diffusion'?3:e==='validation'?4:1;}
+function nomJeu(){return S.jeu==='quiz'?'Quiz + bonus':S.jeu==='roue'?'Roue':'Tombola';}
+function tete4(g){var n=['Jeu','Lots','Diffusion','Validation'],seq=cfgSeq(),h='<div class="etapes">';
+ n.forEach(function(x,i){var cible=i===0?0:seq.indexOf(['','lots','diffusion','validation'][i]);h+='<button class="'+(i+1<g?'fait':i+1===g?'on':'')+'"'+at({set:'cfg='+cible})+'><i></i>'+(i+1<g?'✓ ':'')+x+'</button>';});
+ return h+'</div><div class="etp">Étape '+g+' sur 4 : '+n[g-1]+'</div>';}
+function tete3(n,a,c){var h='<div class="etapes '+(c||'')+'">';a.forEach(function(x,i){h+='<button class="'+(i+1<n?'fait':i+1===n?'on':'')+'"'+at({set:a.k+'='+(i+1)})+'><i></i>'+x+'</button>';});return h+'</div><div class="etp">Étape '+n+' sur '+a.length+' : '+a[n-1]+'</div>';}
+/* ---------- pages ---------- */
+var PAGES=[
+/* A. ARRIVÉE */
+{id:'connexion',sec:'Arrivée',c:'i',t:'Connexion',d:'Se connecter, ou demander un lien si le mot de passe est oublié.',pub:1,r:function(){
+ var h='<div class="logo">Flow<em>in</em> Event<small>PRO</small></div><div><div class="kick">Espace pro Flowin</div><h3 class="t">Connexion</h3><p class="s">Accédez à votre espace.</p></div><div class="carte">'+F('Email','contact@nookcafe.fr','email');
+ if(!S.oubli)h+=F('Mot de passe','motdepasse','password')+B('Se connecter',{go:'accueil'})+L('Mot de passe oublié ?',{set:'oubli=1'});
+ else if(S.oubli==1)h+=B('Recevoir un lien par email',{set:'oubli=2'})+L('← Retour à la connexion',{set:'oubli=0'});
+ else h+='<div class="info">Si un compte existe pour cette adresse, un email vient d\'être envoyé. Ouvrez-le et suivez le lien pour choisir un nouveau mot de passe.</div>'+B('Ouvrir le lien reçu',{go:'motdepasse'},'b2')+L('← Retour à la connexion',{set:'oubli=0'});
+ return h+'</div><div class="rg"><span class="s">Pas encore de compte ?</span>'+L('Ma première fois',{go:'inscription'})+'</div><p class="pt13">Adresse de démonstration '+EX+'</p>';}},
+{id:'motdepasse',sec:'Arrivée',c:'i',t:'Nouveau mot de passe',d:'Choisir un nouveau mot de passe depuis le lien reçu.',pub:1,r:function(){
+ return '<div><div class="kick">Espace pro Flowin</div><h3 class="t">Nouveau mot de passe</h3><p class="s">Choisissez un mot de passe pour votre espace.</p></div><div class="carte">'+F('Nouveau mot de passe','motdepasse','password')+F('Confirmation','motdepasse','password')+'<p class="pt13">8 caractères minimum.</p>'+B('Enregistrer mon mot de passe',{toast:'Mot de passe enregistré. Ouverture de votre espace…',go:'accueil'})+'</div>'+L('Connexion',{go:'connexion'});}},
+{id:'inscription',sec:'Arrivée',c:'i',t:'Ma première fois',d:'Créer son compte en 3 écrans : Vous, Activité, Compte.',pub:1,r:function(){
+ var n=S.insc,a=['Vous','Activité','Compte'];a.k='insc';
+ if(n==4)return '<div class="ctr"><div class="rond" style="width:64px;height:64px;background:var(--ok)">'+ico('check')+'</div><h3 class="t">Compte créé, Camille</h3><p class="s">Il reste à régler votre jeu. Flowin valide votre fiche en parallèle.</p></div>'+B('Configurer mon jeu',{set:'cfg=0',go:'nouvelle'})+B('Aller à mon espace pro',{go:'accueil'},'b2')+'<p class="pt13">Prénom de démonstration '+EX+'</p>';
+ var h='<div class="lig"><div class="g logo">Flow<em>in</em> Event</div><span class="pill bl">Espace pro</span></div>'+tete3(n,a);
+ if(n==1)h+='<h3 class="t">Vous et votre commerce</h3><div class="carte"><div class="duo">'+F('Prénom','Camille')+F('Nom','Durand')+'</div>'+F('E-mail','contact@nookcafe.fr','email')+F('SIRET · 14 chiffres','[… à compléter]')+'<div class="lig"><div class="rond" style="background:var(--ok)">'+ico('check')+'</div><div class="g"><b>Nook Café</b><span class="pt13">Nice · adresse reprise de l\'annuaire</span></div></div><p class="pt13">Secteur suggéré : Commerce &amp; Négoce '+EX+'</p></div>'+B('Continuer',{set:'insc=2'})+'<div class="rg">'+L('Pas de SIRET',{toast:'Saisissez vos informations à la main.'})+L('Ce n\'est pas mon entreprise',{toast:'Saisissez vos informations à la main.'})+'</div>';
+ if(n==2)h+='<h3 class="t">Votre activité</h3><div class="carte"><h4>Choisissez votre secteur</h4>'+chips('sect',['Commerce & Négoce','Collectivité','Collectivité / Festival','Association','Institution','Autre'])+'<p class="pt13">Produits et points de vente : à compléter plus tard dans Mon profil.</p></div>'+B('Continuer',{set:'insc=3'})+L('← Retour',{set:'insc=1'});
+ if(n==3)h+='<h3 class="t">Votre compte</h3><div class="carte">'+F('E-mail','contact@nookcafe.fr','email')+F('Mot de passe · 8 caractères minimum','motdepasse','password')+F('Téléphone · facultatif','')+'<span class="pill ok">2 étapes faites</span></div>'+B('Créer mon compte',{set:'insc=4'})+L('← Retour',{set:'insc=2'});
+ return h+L('Déjà un compte ?',{go:'connexion'});}},
+{id:'bloque',sec:'Arrivée',c:'i',t:'Accès en attente',d:'Compte créé, paiement attendu : ce que voit le pro.',tab:'profil',r:function(){
+ return '<div><div class="kick">Espace pro</div><h3 class="t">Votre espace s\'ouvre dès votre paiement</h3><p class="s">Votre compte est créé. Il reste à régler votre commande.</p></div><div class="carte"><div class="lig"><div class="g"><b>Commande CMD-0001 '+EX+'</b><span class="prix">[prix] TTC</span></div><span class="pill al">En attente de paiement</span></div></div>'+B('Valider mon bon de commande',{sheet:'bon'})+B('Mes commandes et factures',{go:'commandes'},'b2')+B('Changer de compte',{go:'connexion'},'b2');}},
+/* B. ACCUEIL */
+{id:'accueil',sec:'Accueil',c:'c',t:'Accueil',d:'4 écrans : aujourd\'hui, Super Event, lots à retirer, statistiques.',tab:'animations',r:function(){
+ var n=S.acc,T=[['shop','Bonjour, Nook Café','Aujourd\'hui'],['star','Super Event','Ma participation'],['gift','Lots à retirer','Tickets gagnés en attente'],['chart','Mes statistiques','30 derniers jours']][n-1];
+ var h='<div class="band c"><div class="car"><button class="ic" aria-label="Écran précédent"'+at({set:'acc='+(n>1?n-1:4)})+'>'+ico('back')+'</button><div class="pico">'+ico(T[0])+'</div><div class="g"><h3>'+T[1]+'</h3><span class="s">'+T[2]+'</span></div><b>'+n+'/4</b><button class="ic" aria-label="Écran suivant"'+at({set:'acc='+(n<4?n+1:1)})+'>'+ico('chev')+'</button></div></div>';
+ if(n==1)h+='<div class="carte"><span class="s">Flashs aujourd\'hui '+EX+'</span><div class="gros">24</div><span class="s">sur 1 animation</span></div><button class="carte"'+at({set:'ftype=anim;fiche=Jeu',go:'fiche'})+'><div class="lig"><div class="rond">'+ico('ticket')+'</div><div class="g"><b>Roue de Nook Café '+EX+'</b><span class="pt13">Roue</span></div><span class="pill ok">En ligne</span></div><span class="pt13">24 flashs</span></button>'+L('Toutes mes animations',{go:'animations'})+B('Créer une animation',{set:'cfg=0',go:'nouvelle'},'c');
+ if(n==2)h+='<div class="carte or"><div class="lig"><div class="g"><b>Nuits du Sud 2026</b><span class="pt13">[dates à compléter]</span></div><span class="pill or">Accepté</span></div><div class="etapes or"><button class="fait" data-go="participation"><i></i>Demandé</button><button class="on" data-go="participation"><i></i>Accepté</button><button data-go="participation"><i></i>En cours</button></div><span class="pt13">0 flashs de ma station aujourd\'hui '+EX+'</span>'+B('Voir ma participation',{go:'participation'},'pt b2')+'</div><div class="rg">'+B('Rejoindre',{set:'rej=1',go:'rejoindre'},'b2')+B('Créer une animation',{set:'cfg=0',go:'nouvelle'},'c')+'</div>';
+ if(n==3)h+='<div class="carte"><div class="gros">3</div><span class="s">tickets à retirer '+EX+'</span></div><div class="carte"><div class="lig"><div class="g"><b>Un café offert</b><span class="pt13">Julien · valable 5 j</span></div><code>NK-4821</code></div><div class="lig sep"><div class="g"><b>Un café offert</b><span class="pt13">Sarah · expire aujourd\'hui</span></div><code>NK-4777</code></div><div class="info">Stock : Un café offert, 7 restants sur 10.</div></div>'+B('Scanner un ticket',{go:'scanner'},'c');
+ if(n==4)h+='<div class="duo">'+K('312','Flashs · pages ouvertes en scannant un QR')+K('96','Contacts autorisés · 31 % des flashs')+'</div><div class="carte"><div class="lig"><span class="g s">Hommes 44 %</span><span class="s">Femmes 56 %</span></div><div class="bar c"><i style="width:44%"></i></div>'+EX+'</div>'+B('Voir tous mes chiffres',{set:'stat=1',go:'stats'},'c');
+ return h;}},
+{id:'animations',sec:'Accueil',c:'c',t:'Mes animations',d:'En cours, à venir, passées. Filtres et raccourcis.',tab:'animations',r:function(){
+ var h='<div><h3 class="t">Mes animations</h3><p class="s">En cours, à venir, passées.</p></div><div class="rg">'+B('+ Nouvelle animation',{set:'cfg=0',go:'nouvelle'},'pt')+B('Rejoindre un Super Event',{set:'rej=1',go:'rejoindre'},'pt b2')+B('Historique',{set:'histo=0',go:'historique'},'pt b2')+B('Aperçu mobile',{go:'apercu'},'pt b2')+B('Carte des commerces',{go:'carte'},'pt b2')+'</div>'+ong('liste',['Toutes','Mes animations','Super events']);
+ var an='<h4><span class="pill fu">En cours</span></h4><button class="carte"'+at({set:'ftype=anim;fiche=Jeu',go:'fiche'})+'><div class="lig"><div class="rond">'+ico('ticket')+'</div><div class="g"><b>Roue de Nook Café '+EX+'</b><span class="pt13">Animation · Roue</span></div></div><span class="pt13">58 parties · 6 gagnants · 3 à remettre</span></button>';
+ var se='<h4><span class="pill">À venir</span></h4><button class="carte"'+at({set:'ftype=se;fiche=Jeu',go:'fiche'})+'><div class="lig"><div class="rond or">'+ico('star')+'</div><div class="g"><b>Nuits du Sud 2026</b><span class="pt13">Super event · station : Nook Café</span></div></div><span class="pt13">0 parties · 0 gagnants · 0 à remettre '+EX+'</span></button>';
+ h+=(S.liste!=='Super events'?an:'')+(S.liste!=='Mes animations'?se:'');
+ return h+'<div class="rg">'+B('QR et diffusion',{set:'ftype=anim;fiche=Diffusion',go:'fiche'},'pt b2')+B('Rapport',{set:"ftype=anim;fiche=Rapport d'activité",go:'fiche'},'pt b2')+B('Gagnants',{set:'ftype=anim;fiche=Gagnants & tirage',go:'fiche'},'pt b2')+B('Lots',{set:'ftype=anim;fiche=Lots',go:'fiche'},'pt b2')+'</div>';}},
+/* C. FLOWIN ANIMATION */
+{id:'nouvelle',sec:'Flowin Animation · dans mon commerce',c:'b',t:'Nouvelle animation',d:'Configurer mon jeu : Jeu, Lots, Diffusion, Validation.',tab:'nouvelle',r:function(){
+ var seq=cfgSeq(),i=Math.min(S.cfg,seq.length-1),e=seq[i],g=cfgGroupe(e),h=tete4(g),pre=i>0?{set:'cfg='+(i-1)}:null,sui={set:'cfg='+(i+1)};
+ if(e==='jeu'){h+='<div><h3 class="t">Votre jeu</h3><p class="s">Choisi pour démarrer : touchez pour en changer.</p></div><div class="duo">'+[['quiz','Quiz + bonus','Animez, dynamisez et sondez votre clientèle'],['roue','Roue','Faites-les gagner tout de suite, faites-les revenir'],['tombola','Tombola','Animez et créez de l’engouement autour de votre offre']].map(function(j){return '<button class="carte'+(S.jeu===j[0]?' sel':'')+'"'+at({set:'jeu='+j[0]})+'><b>'+j[1]+'</b><span class="pt13">'+j[2]+'</span></button>';}).join('')+'</div>';
+  if(S.jeu==='quiz')h+='<div class="carte"><h4>Le gain</h4><div class="rg">'+C('gain','immediat','Gain immédiat')+C('gain','tirage','Tirage au sort')+'</div></div>';
+  h+=nav2(null,sui);}
+ if(e==='questions')h+='<div><h3 class="t">Vos questions</h3><p class="s">Comment avoir les questions ?</p></div><button class="carte'+(S.qui==='banque'?' sel':'')+'"'+at({set:'qui=banque;cfg='+(i+1)})+'><b>Choisir dans une banque</b><span class="pt13">Mes banques, ou j’écris après · inclus</span></button><button class="carte'+(S.qui==='flowin'?' sel':'')+'"'+at({set:'qui=flowin;cfg='+(i+1)})+'><b>Demander à Flowin de rédiger mes questions</b><span class="pt13">Quiz et questions bonus, prêts à jouer</span><span class="pill bl">Option Flowin · [prix] HT la 1re année</span></button>'+nav2(pre,sui);
+ if(e==='flowin')h+='<div><h3 class="t">Flowin rédige votre quiz</h3><p class="s">Quiz + questions bonus.</p></div><div class="carte"><h4>Thème</h4>'+chips('theme',['Mon métier','Ma ville','Saison','Culture générale'])+F('Ou votre thème','')+'</div><div class="carte">'+cpt('Questions du quiz','nq',10,60,5)+cpt('Questions bonus','nb',1,15,1)+'</div><div class="carte"><h4>Ton</h4>'+chips('ton',['Léger','Neutre','Sérieux'])+'<h4>Délai · à confirmer par Flowin</h4>'+chips('delai',['Sous 1 semaine','Urgent','À une date'])+F('Un mot pour Flowin (facultatif)','')+'</div>'+nav2(pre,sui);
+ if(e==='banque')h+='<div><h3 class="t">Vos questions</h3><p class="s">Vous les écrivez ou modifiez à tout moment dans Banques.</p></div><button class="carte'+(S.banque==='b1'?' sel':'')+'"'+at({set:'banque=b1'})+'><b>Questions — Nook Café '+EX+'</b><span class="pt13">12 questions · validée</span></button><button class="carte'+(S.banque==='apres'?' sel':'')+'"'+at({set:'banque=apres'})+'><b>J’écris mes questions après</b><span class="pt13">3 exemples à remplacer sont préparés.</span></button>'+L('Ouvrir mes banques de questions',{go:'banques'})+nav2(pre,sui);
+ if(e==='lots'){h+='<h3 class="t">'+(S.jeu==='roue'?'Lot de la roue':'Votre lot')+'</h3><div class="rg">'+B('Lot 1',{toast:'Lot 1 affiché.'},'pt')+B('+ Lot',{toast:'Jusqu’à 5 lots.'},'pt b2')+'</div><div class="tick"><span class="pt13">'+(S.jeu==='tombola'||(S.jeu==='quiz'&&S.gain==='tirage')?'Tirage au sort · date à préciser':'À retirer tout de suite')+'</span><b style="font-size:18px">Un café offert</b><span class="pt13">Un café offert pour un bagel acheté</span><div class="rg"><span class="pill">Valeur [prix]</span><span class="pill">'+(S.cess==='Oui'?'Cessible à un tiers':'Non cessible')+'</span><span class="pill">'+(S.valid==='Sans limite'?'Sans limite':S.valid==='En jours'?'30 j après le gain':'Dates à choisir')+'</span></div></div>'+ong('lotv',S.jeu==='roue'?['Quoi','Combien','La roue']:['Quoi','Combien']);
+  var v=(S.lotv==='La roue'&&S.jeu!=='roue')?'Quoi':S.lotv;
+  if(v==='Quoi')h+='<div class="carte">'+F('Intitulé du produit','Un café offert')+F('Conditions d’utilisation','Un café offert pour un bagel acheté')+'<div class="rg">'+B('Pour tout achat en magasin',{toast:'Condition ajoutée.'},'pt b2')+B('Non cumulable',{toast:'Condition ajoutée.'},'pt b2')+'</div><p class="pt13">Lot de démonstration '+EX+'</p></div>';
+  if(v==='Combien')h+='<div class="carte"><h4>Cessible à un tiers</h4>'+chips('cess',['Oui','Non'])+cpt('Quantité','qte',1,99,1)+F('Valeur (€), facultative','')+'<h4>Validité</h4>'+chips('valid',['Sans limite','En jours','Du … au …'])+'</div>';
+  if(v==='La roue')h+='<div class="carte"><p class="s"><b style="color:var(--bleu)">●</b> Lot à retirer tout de suite : 1<br><b style="color:#94A3B8">●</b> Perdu : '+S.perdues+'<br><b style="color:var(--or)">●</b> Ticket prochain tirage : '+S.tick+'</p>'+cpt('Cases perdues','perdues',1,12,1)+cpt('Tickets pour le prochain tirage','tick',0,12,1)+'</div>';
+  h+=nav2(pre,sui);}
+ if(e==='diffusion'){var sups=['En magasin','Instagram','Ticket de caisse','Affiche','Flyer','Bus / transport','Facebook','TikTok','Site web','Presse / magazine','Radio'],nbq=0;sups.forEach(function(s){if(S.sup[s])nbq++;});
+  h+='<div><h3 class="t">Où diffuser ?</h3><p class="s">Un QR par support : vous mesurez l’impact de chacun.</p></div><div class="carte">'+cpt('Durée de l’animation : '+S.duree+' jours','duree',7,180,1)+'<p class="pt13">Du [aujourd’hui] au [aujourd’hui + '+S.duree+' jours]</p></div><div class="rg">'+sups.map(function(s){return '<button class="chip'+(S.sup[s]?' on':'')+'"'+at({tog:'sup.'+s})+'>'+s+'</button>';}).join('')+'</div><div class="cal">'+sups.filter(function(s){return S.sup[s];}).map(function(s,k){return '<div class="ctr">'+qr(k+3,100)+'<span class="pt13">'+s+'</span></div>';}).join('')+'</div><p class="pt13">2 QR inclus'+(nbq>2?' · '+(nbq-2)+' QR supplémentaire(s) (option, prix à définir)':'')+'</p><button class="carte'+(S.kit==='digital'?' sel':'')+'"'+at({set:'kit=digital'})+'><b>Kit digital (inclus)</b><span class="pt13">Affiches et QR à imprimer vous-même.</span></button><button class="carte'+(S.kit==='imprime'?' sel':'')+'"'+at({set:'kit=imprime'})+'><b>Kit imprimé en option</b><span class="pt13">Support de caisse, 3 affiches, 3 macarons · [prix] HT par boutique</span></button>'+(S.kit==='imprime'?'<div class="carte">'+cpt('Nombre de boutiques','bout',1,50,1)+'</div>':'')+nav2(pre,sui);}
+ if(e==='validation'){var nq2=0;for(var s2 in S.sup)if(S.sup[s2])nq2++;
+  function bl(t,x,c){return '<div class="lig sep"><div class="g"><b>'+t+'</b><span class="pt13">'+x+'</span></div>'+L('Modifier',{set:'cfg='+c})+'</div>';}
+  h+='<h3 class="t">Tout est prêt</h3><div class="carte">'+bl('Jeu',nomJeu()+' · '+(S.jeu==='tombola'||(S.jeu==='quiz'&&S.gain==='tirage')?'tirage au sort':'gain immédiat')+(S.jeu==='quiz'&&S.qui==='flowin'?' · questions par Flowin ('+S.theme+')':''),0)+bl('Lots','Un café offert × '+S.qte,seq.indexOf('lots'))+bl('Diffusion',nq2+' QR · '+(S.kit==='digital'?'kit digital':'kit imprimé, '+S.bout+' boutique(s)'),seq.indexOf('diffusion'))+'<div class="lig sep"><div class="g"><b>Coordonnées</b><span class="pt13">Reprises de votre profil</span></div>'+L('Modifier',{set:'prof=Mon entreprise',go:'profil'})+'</div></div><div class="carte"><div class="lig"><span class="g">Animation, 1re année</span><span class="prix">[prix]</span></div>'+(S.jeu==='quiz'&&S.qui==='flowin'?'<div class="lig"><span class="g">Quiz rédigé par Flowin</span><span class="prix">[prix]</span></div>':'')+(S.kit==='imprime'?'<div class="lig"><span class="g">Kit imprimé × '+S.bout+'</span><span class="prix">[prix]</span></div>':'')+'<div class="lig sep"><b class="g">Total</b><span class="prix">[prix] HT</span></div></div>'+nav2(pre,{go:'enligne'},'Valider mon bon de commande');}
+ return h;}},
+{id:'enligne',sec:'Flowin Animation · dans mon commerce',c:'b',t:'C’est en ligne',d:'Le jeu est publié : QR, affiche A4, partage.',tab:'nouvelle',r:function(){
+ return '<div class="ctr"><div class="rond" style="width:64px;height:64px;background:var(--ok)">'+ico('check')+'</div><h3 class="t">C’est en ligne</h3><p class="s">Vos clients peuvent jouer.'+(S.jeu==='quiz'&&S.qui==='flowin'?' Votre quiz : retour sous 72 h.':'')+'</p>'+qr(3,170)+'</div>'+chips('qrsup2',['En magasin','Instagram'])+B('Imprimer l’affiche A4',{toast:'Affiche A4 : « Scannez pour jouer ».'})+B('Partager',{toast:'Lien copié.'},'b2')+B('Logo, couleur, texte de l’affiche',{sheet:'affiche'},'b2')+L('Mon espace pro',{set:'acc=1',go:'accueil'});}},
+{id:'fiche',sec:'Flowin Animation · dans mon commerce',c:'b',t:'Fiche de l’animation',d:'7 onglets : Jeu, Lots, Diffusion, Gagnants, Rapport, Contacts, Bons.',tab:'animations',r:function(){
+ var se=S.ftype==='se',o=S.fiche,tabs=['Jeu','Lots','Diffusion','Gagnants & tirage','Rapport d\'activité',se?'Participants':'Contacts','Bons de commande & factures'];
+ if(o==='Contacts'&&se)o='Participants';if(o==='Participants'&&!se)o='Contacts';
+ var h=L('← Mes animations',{go:'animations'})+'<div class="band '+(se?'o':'')+'"><div class="rg"><span class="pill '+(se?'or':'bl')+'">'+(se?'Super event':'Animation')+'</span><span class="pill '+(se?'':'fu')+'">'+(se?'À venir':'En cours')+'</span></div><h3>'+(se?'Nuits du Sud 2026':'Roue de Nook Café')+'</h3><span class="s">'+(se?'[dates à compléter] · station : Nook Café':'[dates] · Roue')+'</span></div><div class="duo">'+K(se?'0':'58',se?'parties sur votre station':'parties')+K(se?'0':'10','lots engagés')+K(se?'0':'6','gagnants')+K(se?'0':'3','lots à remettre')+'</div><p class="pt13">Chiffres de démonstration '+EX+'</p><div class="ong">'+tabs.map(function(t){return '<button class="chip'+(se?' or':'')+(o===t?' on':'')+'"'+at({set:'fiche='+t})+'>'+t+'</button>';}).join('')+'</div>';
+ if(o==='Jeu')h+='<p class="s">Le jeu de votre animation, tel que vos clients le voient.</p>'+(se?B('Carte et bilan du super event',{go:'participation'},'o'):B('Activité détaillée',{go:'station'},'b2'))+B('Aperçu du parcours',{go:'apercu'},'b2');
+ if(o==='Lots')h+='<div class="rg">'+B('Gérer les lots',{sheet:'lots'},se?'pt o':'pt')+B('Partenaires & logos',{toast:'Partenaires & logos : selon le droit accordé.'},'pt b2')+'</div><div class="duo">'+K('10','lots engagés')+K('7 / 10','stock disponible')+K('6','tirés')+K('3','remis')+'</div><div class="carte"><div class="lig"><div class="g"><b>Un café offert</b><span class="pt13">quantité 10</span></div><span class="pill bl">7 restants / 10</span></div><div class="lig sep"><div class="g"><b>Julien M.</b><span class="pt13">tiré le [date] · NK-4821</span></div><span class="pill al">À appeler</span></div><div class="rg">'+B('Billet',{sheet:'billet'},'pt b2')+B('Relancer',{toast:'Relance envoyée dans l’application.'},'pt b2')+B('Remercier',{toast:'Remerciement envoyé dans l’application.'},'pt b2')+'</div>'+EX+'</div>';
+ if(o==='Diffusion')h+='<div class="carte"><h4>Diffusion</h4><div class="lig"><div class="g"><b>Nook Café</b><span class="pt13">Texte, QR &amp; partage</span></div></div>'+B('Mes QR',{set:'qrvue=liste',go:'qr'},se?'o':'')+'<h4>Publier</h4><div class="rg">'+B('Email (Gmail)',{toast:'Rien ne part depuis la maquette.'},'pt b2')+B('WhatsApp',{toast:'Rien ne part depuis la maquette.'},'pt b2')+B('SMS',{toast:'Rien ne part depuis la maquette.'},'pt b2')+B('Instagram : copier le texte',{toast:'Texte copié.'},'pt b2')+'</div></div><div class="rg">'+B('Copier le lien',{toast:'Lien copié.'},'pt b2')+B('Affiche A4',{sheet:'affiche'},'pt b2')+B('Aperçu du parcours',{go:'apercu'},'pt b2')+'</div>';
+ if(o==='Gagnants & tirage')h+=(se?'<div class="info or">Super event : le tirage et les remplacements sont pilotés par Flowin. Vous validez ici les billets présentés en caisse.</div>':'')+B('Ouvrir Gagnants & tirage',{go:'gagnants'},se?'o':'');
+ if(o==='Rapport d\'activité')h+='<div class="duo">'+K('312','passages (flashs du QR)')+K('140','joueurs (personnes distinctes)')+K('58','parties jouées')+K('96','contacts autorisés')+'</div>'+EX+B('Voir tous mes chiffres',{set:'stat=1',go:'stats'},'b2')+(se?B('Réponses du quiz bonus',{go:'station'},'b2'):'');
+ if(o==='Contacts'||o==='Participants')h+=(se?'<div class="info or">Participants de vos stations dans ce super event.</div>':'')+B('Ouvrir mes contacts',{set:'don=Contacts',go:'contacts'},'b2');
+ if(o==='Bons de commande & factures')h+='<div class="carte"><div class="lig"><div class="g"><b>BC-0001 '+EX+'</b><span class="pill">Non facturé</span></div></div><div class="rg">'+B('Voir le bon',{sheet:'bon'},'pt b2')+B('Mes commandes et factures',{go:'commandes'},'pt b2')+'</div></div>';
+ return h;}},
+{id:'qr',sec:'Flowin Animation · dans mon commerce',c:'b',t:'Mes QR',d:'Un QR par support, flashs comptés, remplacement, affiche.',tab:'animations',r:function(){
+ if(S.qrvue==='detail')return L('← Mes QR',{set:'qrvue=liste;qrremp=0'})+'<div class="ctr">'+qr(S.qrremp?9:3,170)+(S.qrremp?'<h3 class="t">Nouveau QR prêt</h3><span class="pill ok">Actif</span><p class="pt13">Ancien QR : désactivé à [heure]. Un scan affiche « QR désactivé ». Vos flashs d’avant restent comptés.</p>':'<h3 class="t">Vitrine / comptoir</h3>')+'</div><div class="duo">'+K('24','flashs aujourd’hui')+K('212','en tout')+'</div>'+EX+B('Copier le lien',{toast:'Lien copié.'},'b2')+B('Imprimer',{toast:'Impression : à lancer depuis l’application.'},'b2')+B('Personnaliser l’affiche',{sheet:'affiche'},'b2')+B('Il a fuité ? Remplacer ce QR',{sheet:'remplacer'},'dg');
+ return '<div class="lig"><h3 class="t g">Mes QR</h3><span class="s">312 flashs au total</span></div>'+[['Vitrine / comptoir','En magasin',212,68],['Instagram','Instagram',100,32]].map(function(q){return '<button class="carte"'+at({set:'qrvue=detail;qrremp=0'})+'><div class="lig"><div class="rond">'+ico('shop')+'</div><div class="g"><b>'+q[0]+'</b><span class="pt13">'+q[1]+'</span></div><b>'+q[2]+' flashs</b></div><div class="bar"><i style="width:'+q[3]+'%"></i></div></button>';}).join('')+EX+B('Ajouter un support',{sheet:'support'})+'<p class="pt13">2 QR inclus · chaque flash est compté pour son support. Un support de plus : tarif à confirmer.</p><div class="carte"><h4>Jeu derrière les QR : Roue</h4>'+B('Changer le jeu',{sheet:'changerjeu'},'b2')+'</div>';}},
+{id:'banques',sec:'Flowin Animation · dans mon commerce',c:'b',t:'Mes banques de questions',d:'Quiz et sondage bonus : choisir ou créer une banque.',tab:'profil',r:function(){
+ function bq(n,x,p,k){return '<button class="carte"'+at({set:'bq='+k,go:'editeur'})+'><div class="lig"><div class="g"><b>'+n+'</b><span class="pt13">'+x+'</span></div><span class="pill '+(p==='VALIDÉE'?'ok':'')+'">'+p+'</span></div></button>';}
+ return '<div><h3 class="t">Mes banques de questions</h3><p class="s">Organisées par catégorie — une banque s\'enrichit à chaque modification, elle sert à toutes vos animations.</p></div><h4>Quiz</h4><p class="pt13">Questions à bonne réponse — culture générale, votre activité, votre marque.</p>'+bq('Questions — Nook Café','12 questions '+'· Exemple','VALIDÉE','q')+B('+ Nouvelle banque',{set:'bq=q',go:'editeur'},'b2')+'<h4>Sondage bonus</h4><p class="pt13">Questions sans bonne réponse — servent à connaître votre clientèle et améliorer votre service.</p>'+bq('Nouveau sondage bonus','3 questions · Exemple','BROUILLON','b')+B('+ Nouvelle banque',{set:'bq=b',go:'editeur'},'b2')+'<h4>Banques communes Flowin</h4><p class="pt13">Proposées et validées par Flowin, lecture seule…</p>'+bq('Culture générale','Exemple','VALIDÉE','q');}},
+{id:'editeur',sec:'Flowin Animation · dans mon commerce',c:'b',t:'Éditeur de banque',d:'Fabriquer ses questions : intitulé, réponses, bonne réponse, récapitulatif.',tab:'profil',r:function(){
+ var q=S.bq==='q',h=L('← Retour aux banques',{go:'banques'})+F('Nom de la banque',q?'Questions — Nook Café':'Nouveau sondage bonus')+'<p class="pt13">'+(q?'Questions quiz — une bonne réponse, une explication affichée en cas de mauvaise réponse.':'Questions sondage — pas de bonne réponse, elles servent à connaître votre clientèle.')+'</p>'+ong('bqv',['Q 1/3','Q 2/3','Q 3/3','Récapitulatif']);
+ if(S.bqv==='Récapitulatif')return h+'<div class="carte"><b>1. Exemple à modifier — une question sur votre commerce</b><b class="sep">2. Exemple à modifier — une question sur votre ville</b><b class="sep">3. Exemple à modifier — une question sur vos produits</b></div><div class="rg">'+B('Une question',{set:'bqv=Q 1/3'},'pt b2')+B('Un bloc de 4',{toast:'Bloc de 4 questions ajouté.'},'pt b2')+B('Piocher dans les modèles',{sheet:'modeles'},'pt b2')+B('Générer avec l\'IA',{sheet:'ia'},'pt b2')+B('Importer',{sheet:'importq'},'pt b2')+'</div>'+B('Enregistrer en brouillon',{toast:'Banque enregistrée en brouillon.'},'b2')+B('Valider',{toast:'Banque validée.',go:'banques'});
+ h+='<div class="carte">'+F('Intitulé de la question','Exemple à modifier — une question sur votre commerce')+(q?'<h4>Réponses — cochez la bonne</h4>'+[1,2,3].map(function(n){return '<div class="lig"><button class="pm'+(S.bqrep==n?' on':'')+'" aria-label="Bonne réponse '+n+'"'+at({set:'bqrep='+n})+'>'+(S.bqrep==n?'✓':'')+'</button><label class="ch g"><input type="text" value="Réponse à corriger" aria-label="Réponse '+n+'"></label></div>';}).join('')+B('+ Ajouter une réponse',{toast:'Réponse ajoutée.'},'pt b2')+F('En cas de mauvaise réponse',''):'<div class="rg">'+C('bqtype','unique','Choix unique')+C('bqtype','multiple','Choix multiple')+'</div>'+F('Réponse 1','Réponse à corriger')+F('Réponse 2','Réponse à corriger'))+'<h4>Difficulté</h4>'+chips('bqdiff',['Facile','Moyen','Difficile'])+F('Thème (optionnel)','')+'</div>';
+ var n=S.bqv==='Q 2/3'?2:S.bqv==='Q 3/3'?3:1;
+ return h+'<div class="rg">'+(n>1?B('Précédente',{set:'bqv=Q '+(n-1)+'/3'},'b2'):'')+(n<3?B('Question suivante',{set:'bqv=Q '+(n+1)+'/3'}):B('Voir le récapitulatif',{set:'bqv=Récapitulatif'}))+'</div>';}},
+{id:'carte',sec:'Flowin Animation · dans mon commerce',c:'b',t:'Carte des commerces',d:'Comment mon commerce apparaît sur la carte publique.',tab:'animations',r:function(){
+ var h='<div><h3 class="t">Où jouer ?</h3><p class="s">Flashez le QR en magasin, jouez, gagnez.</p></div><div class="rg">'+C('carte','Tous')+C('carte','Animation')+C('carte','Super Event','Super Event','or')+'</div><div class="map"><svg viewBox="0 0 358 210" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60h358M0 140h358M90 0v210M230 0v210" stroke="#fff" stroke-width="10"/><path d="M0 100l358 60" stroke="#fff" stroke-width="6"/></svg>'+(S.carte!=='Super Event'?'<button class="pin'+(S.fichec==1?' on':'')+'" style="left:22%;top:26%" aria-label="Nook Café"'+at({set:'fichec=1'})+'>N</button>':'')+(S.carte!=='Animation'?'<button class="pin or'+(S.fichec==2?' on':'')+'" style="left:62%;top:50%" aria-label="Nuits du Sud 2026"'+at({set:'fichec=2'})+'>S</button>':'')+'</div>'+B('Autour de moi',{toast:'Recherche…'},'b2');
+ if(S.fichec==1)h+='<div class="carte"><div class="lig"><div class="g"><b>Nook Café</b><span class="pt13">Animation · à [distance] · [N] min à pied</span></div><span class="pill ok">En cours</span></div><p class="s">Lot du moment : Un café offert</p><p class="s">Roue</p><p class="pt13">Adresse reprise du profil '+EX+'</p><div class="rg">'+B('QR en magasin',{toast:'Le jeu s’ouvre en flashant le QR en magasin.'},'pt')+B('Itinéraire',{toast:'Itinéraire : ouvert dans l’application de cartes.'},'pt b2')+'</div></div>';
+ if(S.fichec==2)h+='<div class="carte or"><div class="lig"><div class="g"><b>Nuits du Sud 2026</b><span class="pt13">Super Event · station : Nook Café</span></div><span class="pill or">À venir</span></div><div class="rg">'+B('Jouer',{toast:'Le jeu s’ouvre côté participant.'},'pt o')+B('Itinéraire',{toast:'Itinéraire : ouvert dans l’application de cartes.'},'pt b2')+'</div></div>';
+ if(!S.fichec)h+='<p class="pt13">Touchez un repère : la fiche du commerce s’ouvre. Un commerce apparaît quand son adresse est trouvée et que son animation est « En cours » ou « À venir ».</p>';
+ return h;}},
+{id:'apercu',sec:'Flowin Animation · dans mon commerce',c:'b',t:'Parcours mobil',d:'Voir le jeu tel que les clients le voient.',tab:'animations',r:function(){
+ return '<h3 class="t">Parcours mobil</h3>'+ong('ap',['Parcours animation','Parcours super event'])+'<label class="ch">Animation à prévisualiser<select><option>'+(S.ap==='Parcours animation'?'Roue de Nook Café':'Nuits du Sud 2026')+'</option></select></label><label class="ch">Écran<select><option>Accueil du jeu</option><option>Jeu</option><option>Résultat</option></select></label><div class="carte ctr" style="min-height:200px;justify-content:center;border-style:dashed"><div class="rond '+(S.ap==='Parcours animation'?'':'or')+'">'+ico('game')+'</div><b>'+(S.ap==='Parcours animation'?'Roue':'Quiz')+'</b><span class="pt13">L’écran du joueur s’affiche ici. Il est détaillé dans la maquette du profil Participant.</span></div>'+B('Ouvrir en plein écran ↗',{toast:'Plein écran : voir la maquette Participant.'},'b2');}},
+/* D. SUPER EVENT */
+{id:'rejoindre',sec:'Super Event · je deviens une station jeu',c:'o',t:'Rejoindre un Super Event',d:'3 écrans : Station, Pack, Envoi de la demande.',tab:'animations',r:function(){
+ var n=S.rej,a=['Station','Pack','Envoi'];a.k='rej';
+ var h='<div class="band o"><div class="lig"><span class="pill or">Rejoindre</span><b class="g">Super event</b><b style="font-size:24px">'+n+'/3</b></div></div>'+tete3(n,a,'or');
+ if(n==1)h+='<div class="carte or"><div class="lig"><div class="g"><b>Nuits du Sud 2026</b><span class="pt13">[dates à compléter]</span></div>'+L('Changer',{toast:'Un seul super event ouvert : il est choisi d’office.'})+'</div></div><div class="map" style="height:150px"><svg viewBox="0 0 358 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50h358M120 0v150M250 0v150" stroke="#fff" stroke-width="10"/></svg><span class="pin or" style="left:55%;top:20%">S</span><span class="pin" style="left:22%;top:52%">N</span></div><p class="pt13">Le super event en orange, « Votre station » en bleu.</p><div class="carte"><div class="lig"><div class="g"><b>Nook Café</b><span class="pt13">Nice · repris de votre profil</span></div>'+L('Modifier',{set:'prof=Mon entreprise',go:'profil'})+'</div></div>'+B('Suivant',{set:'rej=2'},'o');
+ if(n==2)h+='<h3 class="t">Votre pack</h3>'+[['Visibilité',''],['Animation','Le plus choisi'],['Sponsor',''],['Simplement visible','']].map(function(p){var on=S.pack===p[0];return '<button class="carte or'+(on?' sel':'')+'"'+at({set:'pack='+p[0]})+'><div class="lig"><b class="g">'+p[0]+'</b>'+(p[1]?'<span class="pill or">'+p[1]+'</span>':'')+'<span class="prix">'+(p[0]==='Simplement visible'?'À définir':'[prix]')+'</span></div>'+(on&&p[0]!=='Simplement visible'?'<span class="pt13">Lot en jeu : [prix]</span>':'')+'</button>';}).join('')+'<p class="pt13">Tarif à confirmer par Flowin.</p><div class="info or">Pack '+S.pack+' choisi</div>'+B('Envoyer ma demande',{set:'rej=3'},'o')+L('← Retour',{set:'rej=1'});
+ if(n==3)h+='<div class="ctr"><div class="rond" style="width:64px;height:64px;background:var(--ok)">'+ico('check')+'</div><h3 class="t">Demande envoyée</h3>'+qr(5,140)+'<span class="pt13">QR de Nuits du Sud 2026</span><div class="rg"><b>Statut</b><span class="pill or">Demandé</span></div><p class="s">Votre station sera active à la validation, sous 24–48 h</p></div>'+B('Règlement par virement, après validation',{sheet:'virementse'},'b2')+B('Suivre ma demande',{set:'acc=2',go:'accueil'},'o');
+ return h;}},
+{id:'participation',sec:'Super Event · je deviens une station jeu',c:'o',t:'Ma participation',d:'Bilan de mes stations dans le Super Event.',tab:'animations',r:function(){
+ return '<div><h3 class="t">Ma participation — Nuits du Sud 2026</h3><p class="s">Vous ne voyez ici que vos propres stations. Le bilan global du super event est suivi par Flowin…</p></div><div class="band o"><b>MA PARTICIPATION · BILAN</b></div><div class="duo">'+K('0','mes joueurs')+K('0','parties')+K('0','flashs QR')+K('1','mes stations actives')+'</div>'+EX+'<div class="carte"><h4>Mes stations</h4><button class="carte or"'+at({go:'station'})+'><div class="lig"><div class="g"><b>Nook Café</b><span class="pt13">Joueurs 0 · Parties 0 · Flashs QR 0</span></div>'+ico('chev').replace('<svg','<svg width="20" height="20"')+'</div></button></div><div class="carte"><h4>Gagnants &amp; tirage</h4><p class="s">Tirage global mutualisé.</p>'+B('Ouvrir le tirage →',{set:'ftype=se',go:'gagnants'},'o')+'</div><div class="rg">'+B('QR de ma station',{set:'ftype=se;fiche=Diffusion',go:'fiche'},'pt b2')+B('Carte des commerces',{set:'carte=Super Event;fichec=2',go:'carte'},'pt b2')+'</div>';}},
+{id:'station',sec:'Super Event · je deviens une station jeu',c:'o',t:'Ma station',d:'Activité par jour, tickets et gains, réponses bonus.',tab:'animations',r:function(){
+ return L('← Mes stations',{go:'participation'})+'<p class="s">Activité par jour — sélectionnez une date.</p>'+ong('stjour',['16 juil.','17 juil.','18 juil.'],'or')+'<p class="pt13">Dates de démonstration '+EX+'</p><div class="duo">'+K('0','joueurs ce jour')+K('0','parties commencées')+K('0','parties terminées')+K('0','flashs QR')+'</div><div class="carte"><h4>Tickets &amp; gains émis sur cette station</h4><div class="duo">'+K('0','tickets émis')+K('0','gains émis')+'</div></div><div class="carte"><h4>Réponses aux questions bonus</h4><p class="pt13">Les réponses apparaîtront dès les premières parties.</p></div>'+B('Aperçu du parcours joueur',{set:'ap=Parcours super event',go:'apercu'},'b2');}},
+/* E. AU QUOTIDIEN */
+{id:'scanner',sec:'Au quotidien',c:'v',t:'Scanner un billet',d:'Le client présente son billet : scanner, vérifier, valider la remise.',tab:'scanner',r:function(){
+ return '<div><h3 class="t">Scanner un billet gagnant</h3><p class="s">Le client présente son billet : scannez-le, vérifiez, validez la remise. Le stock se met à jour tout seul.</p></div><div class="carte"><h4>Avec la caméra</h4>'+(S.cam?'<button class="carte ctr" style="min-height:150px;justify-content:center;border:3px solid var(--bleu);background:#0F1D2E;color:#fff"'+at({sheet:'billet'})+'>'+ico('scan').replace('<svg','<svg width="44" height="44"')+'<span>Touchez pour simuler un billet scanné</span></button>'+B('Arrêter',{set:'cam=0'},'b2'):B('Ouvrir la caméra',{set:'cam=1'}))+'</div><div class="carte"><h4>Avec le code du billet</h4><p class="pt13">Le code est imprimé sous le QR du billet.</p>'+F('Code du billet','NK-4821')+B('Ouvrir',{sheet:'billet'})+'</div>';}},
+{id:'gagnants',sec:'Au quotidien',c:'v',t:'Gagnants & tirage',d:'Régler le tirage, le lancer, relancer et valider les lots.',tab:'contacts',r:function(){
+ var se=S.ftype==='se',h='<div class="duo">'+K('6','gagnants')+K('3','lots à remettre')+K('3','lots déjà remis')+'</div>'+EX+B('Relancer des lots (3)',{toast:'Relance envoyée dans l’application.'},'b2')+'<p class="pt13">Lots non utilisés · dans l\'application, l\'e-mail en relance.</p>';
+ if(se)h+='<div class="info or">Super event : le tirage et les remplacements sont pilotés par Flowin. Vous validez ici les billets présentés en caisse.</div>';
+ else h+='<div class="carte"><h4>Mode de tirage</h4><div class="rg">'+C('tir','manuel','Tirage manuel (un clic)')+C('tir','auto','Tirage automatique')+'</div>'+(S.tir==='auto'?chips('tirq',['Fin du mois','Fin du trimestre','Fin de l\'animation','Date personnalisée']):'')+B('Enregistrer',{toast:'Réglage du tirage enregistré.'},'b2')+'</div><div class="carte"><h4>Tirage au sort</h4><p class="s">140 joueurs ayant joué '+EX+'</p>'+(S.tirfait?'<div class="carte sel"><span class="pt13">Gagnant proposé</span><b>Sarah L.</b>'+B('Confirmer et envoyer le billet',{set:'tirfait=0',toast:'Billet envoyé dans l’application.'})+B('Injoignable — retirer au sort',{toast:'Nouveau gagnant tiré au sort.'},'b2')+'</div>':B('Lancer le tirage',{set:'tirfait=1'}))+'</div>';
+ return h+'<div class="carte"><div class="lig"><div class="g"><b>Julien M.</b><span class="pt13">Un café offert · billet NK-4821</span></div><span class="pill al">À retirer</span></div><div class="rg">'+B('Relancer',{toast:'Relance envoyée dans l’application.'},'pt b2')+B('Remercier',{toast:'Remerciement envoyé dans l’application.'},'pt b2')+B('Valider',{sheet:'caisse'},'pt')+'</div></div>';}},
+{id:'contacts',sec:'Au quotidien',c:'v',t:'Mes contacts & stats',d:'Fichier client, annonce aux contacts, gagnants, rapports.',tab:'contacts',r:function(){
+ var h='<div><h3 class="t">Mes contacts &amp; stats</h3><p class="s">Contacts, gagnants et rapports d\'activité.</p></div>'+B('Importer votre fichier client',{set:'imp=1',go:'import'},'b2')+ong('don',['Contacts','Gagnants & tirage','Rapports d\'activité']);
+ if(S.don==='Gagnants & tirage')return h+B('Ouvrir Gagnants & tirage',{set:'ftype=anim',go:'gagnants'});
+ if(S.don==='Rapports d\'activité')return h+'<div class="duo">'+K('312','passages (flashs du QR)')+K('140','joueurs (personnes distinctes)')+'</div>'+EX+B('Voir tous mes chiffres',{set:'stat=1',go:'stats'});
+ h+='<div class="carte"><h4>Annonce à mes contacts</h4><p class="s">96 contacts ont accepté vos messages. Dans l\'application, jamais par e-mail.</p>'+B('Nouvelle annonce',{set:'ann=1;annok=0',sheet:'annonce'})+'</div><div class="duo">'+K('140','contacts')+K('96','opt-in (relançables)')+K('6','gagnants')+K('58','participations')+'</div>'+EX+ong('crmvue',['Contacts','Par origine','Par animation','Statistiques'])+F('Rechercher : nom, email, ville…','')+'<button class="chip'+(S.optin?' on':'')+'"'+at({tog:'optin'})+'>Opt-in seulement</button>';
+ if(S.crmvue==='Contacts')h+='<button class="carte"'+at({go:'contact'})+'><div class="lig"><div class="rond">JM</div><div class="g"><b>Julien M.</b><span class="pt13">Homme · 2 parties · 1 lot · Opt-in : Oui</span></div></div></button>'+(S.optin?'':'<div class="carte"><div class="lig"><div class="rond" style="background:#94A3B8">?</div><div class="g"><b>Contact non partagé</b><span class="pt13">1 partie · Opt-in : Non</span></div></div></div>')+'<p class="pt13">Coordonnées visibles uniquement pour les joueurs qui ont coché la case de consentement.</p>';
+ else if(S.crmvue==='Statistiques')h+=B('Voir tous mes chiffres',{set:'stat=2',go:'stats'},'b2');
+ else h+='<div class="carte"><div class="lig"><b class="g">'+(S.crmvue==='Par origine'?'Vitrine / comptoir':'Roue de Nook Café')+'</b><span class="s">Contacts 96 · Parties 58</span></div><p class="pt13">Clique une ligne pour voir ses contacts.</p></div>';
+ return h+'<div class="rg">'+B('Copier les emails',{toast:'Emails copiés.'},'pt b2')+B('Export CSV (contact autorisé)',{toast:'Export préparé.'},'pt b2')+'</div>';}},
+{id:'contact',sec:'Au quotidien',c:'v',t:'Fiche contact',d:'Coordonnées autorisées, animations jouées, lots gagnés.',tab:'contacts',r:function(){
+ return L('← Retour au CRM',{set:'don=Contacts',go:'contacts'})+'<div class="carte"><div class="lig"><div class="rond" style="width:52px;height:52px">JM</div><div class="g"><b style="font-size:18px">Julien M. '+EX+'</b><span class="pt13">Contact autorisé · 2 parties · 1 lots gagnés</span></div></div><div class="duo">'+B('Email',{toast:'Rien ne part depuis la maquette.'},'pt b2')+B('Appeler',{toast:'Rien ne part depuis la maquette.'},'pt b2')+B('SMS',{toast:'Rien ne part depuis la maquette.'},'pt b2')+B('WhatsApp',{toast:'Rien ne part depuis la maquette.'},'pt b2')+'</div></div><div class="carte"><h4>Coordonnées</h4><p class="s">Email : [… à compléter]<br>Téléphone : [… à compléter]<br>Code postal : 06000 · Ville : Nice<br>Genre : Homme · Origine : Vitrine / comptoir</p></div><div class="carte"><h4>Animations (1)</h4>'+L('Roue de Nook Café',{set:'ftype=anim;fiche=Jeu',go:'fiche'})+'</div><div class="carte"><h4>Lots gagnés (1)</h4><div class="lig"><b class="g">Un café offert</b><span class="pill al">À remettre</span></div></div>';}},
+{id:'import',sec:'Au quotidien',c:'v',t:'Importer votre fichier client',d:'4 étapes : Fichier, Colonnes, Aperçu, Import.',tab:'contacts',r:function(){
+ var n=S.imp,a=['Fichier','Colonnes','Aperçu','Import'];a.k='imp';var h=tete3(n,a);
+ if(n==1)h+='<div class="carte"><h4>Choisissez votre fichier</h4><p class="s">CSV, Excel (.xlsx, .xls) ou tableur (.ods). Une ligne par contact.</p>'+B('Choisir un fichier',{set:'imp=2'})+'<p class="pt13">Seuls les contacts qui ont donné leur consentement pourront être recontactés.</p></div>';
+ if(n==2)h+='<div class="carte"><h4>Vos colonnes</h4><p class="s">clients.csv · 120 lignes. Corrigez si besoin. '+EX+'</p>'+['Prénom','Nom','Email','Téléphone','Genre','Ville','Code postal','Consentement'].map(function(c){return '<label class="ch">'+c+'<select><option>'+c+'</option><option>Aucune</option></select></label>';}).join('')+'</div>'+nav2(null,{set:'imp=3'},'Continuer')+L('Retour',{set:'imp=1'});
+ if(n==3)h+='<h4>Aperçu</h4><div class="duo">'+K('112','à importer')+K('80','avec consentement')+K('6','doublons retirés')+K('2','sans email ni tél.')+'</div>'+EX+B('Importer 112 contacts',{set:'imp=4'})+L('Retour',{set:'imp=2'});
+ if(n==4)h+='<div class="ctr"><div class="rond" style="width:64px;height:64px;background:var(--ok)">'+ico('check')+'</div><h3 class="t">Fichier importé</h3></div><div class="duo">'+K('100','nouveaux contacts')+K('12','déjà connus, ajoutés')+'</div>'+EX+B('Voir mes contacts',{set:'don=Contacts',go:'contacts'});
+ return h;}},
+{id:'stats',sec:'Au quotidien',c:'v',t:'Statistiques',d:'5 écrans : chiffres, hommes et femmes, âges, origine, zone.',tab:'animations',r:function(){
+ var n=S.stat,T=[['chart','Mes statistiques','Nook Café'],['users','Hommes et femmes',''],['calendar','Âges','Tranches déclarées'],['globe','D\'où viennent-ils ?','Code postal'],['pin','Ma zone de chalandise','Distance au scan']][n-1];
+ var h='<div class="band c"><div class="car"><button class="ic" aria-label="Écran précédent"'+at({set:'stat='+(n>1?n-1:5)})+'>'+ico('back')+'</button><div class="pico">'+ico(T[0])+'</div><div class="g"><h3>'+T[1]+'</h3><span class="s">'+T[2]+'</span></div><b>'+n+'/5</b><button class="ic" aria-label="Écran suivant"'+at({set:'stat='+(n<5?n+1:1)})+'>'+ico('chev')+'</button></div></div>'+EX;
+ function br(l,p){return '<div><div class="lig"><span class="g s">'+l+'</span><b>'+p+' %</b></div><div class="bar c"><i style="width:'+p+'%"></i></div></div>';}
+ if(n==1)h+=chips('per',['30 jours','7 jours','Tout'])+K('312','Flashs · Pages ouvertes en scannant un QR')+K('96','Contacts autorisés · 31 % des flashs · ont coché « rester en contact avec ce commerce »');
+ if(n==2)h+='<div class="carte"><b>96 personnes</b>'+br('Femmes',56)+br('Hommes',44)+br('Non renseigné',0)+'</div>';
+ if(n==3)h+='<div class="carte">'+br('Moins de 18 ans',4)+br('18 à 25 ans',22)+br('26 à 35 ans',34)+br('36 à 50 ans',26)+br('51 à 65 ans',10)+br('Plus de 65 ans',4)+'<p class="pt13">La tranche la plus présente : 26 à 35 ans</p></div>';
+ if(n==4)h+='<div class="carte">'+br('06000',48)+br('06300',27)+br('06100',15)+br('Autres',10)+'</div>';
+ if(n==5)h+='<div class="duo">'+K('52 %','Moins de 500 m')+K('28 %','500 m à 1 km')+K('14 %','1 à 3 km')+K('6 %','Plus loin')+'</div>'+B('Retour à l\'accueil',{set:'acc=1',go:'accueil'},'c');
+ return h;}},
+{id:'historique',sec:'Au quotidien',c:'v',t:'Historique',d:'Par animation : QR et PIN, stock des lots, gagnants et relances.',tab:'animations',r:function(){
+ if(S.histo)return L('← Toutes mes animations',{set:'histo=0'})+'<h3 class="t">Roue de Nook Café</h3>'+L('Jeu, diffusion, trafic, CRM, contrat →',{set:'ftype=anim;fiche=Jeu',go:'fiche'})+'<div class="carte"><h4>QR &amp; PIN</h4><div class="lig">'+qr(3,80)+'<div class="g"><span class="pt13">PIN du commerce · validation en caisse</span><b style="font-size:22px">••••</b></div></div>'+B('Copier',{toast:'PIN copié.'},'pt b2')+'</div><div class="carte"><h4>Stock des lots</h4><div class="lig"><b class="g">Un café offert</b><span class="pill bl">7 restants / 10</span></div></div><div class="carte"><h4>Gagnants &amp; retraits</h4>'+B('Ouvrir Gagnants & tirage',{set:'ftype=anim',go:'gagnants'},'b2')+'</div>';
+ return '<div><h3 class="t">Historique</h3><p class="s">QR et PIN à télécharger ou imprimer, stock de vos lots, vos gagnants et vos relances — par animation.</p></div><button class="carte"'+at({set:'histo=1'})+'><div class="lig"><div class="rond">'+ico('ticket')+'</div><div class="g"><b>Roue de Nook Café</b><span class="pt13">140 participants · 3 lots à remettre '+'</span></div></div></button>'+EX;}},
+/* F. PROFIL */
+{id:'profil',sec:'Mon profil',c:'i',t:'Mon profil',d:'Entreprise, RIB, bons et factures, lots et stock, banques.',tab:'profil',r:function(){
+ var o=S.prof,h='<div><h3 class="t">Mon profil</h3><p class="s">Entreprise, RIB, factures, lots et questions.</p></div>'+ong('prof',['Mon entreprise','Coordonnées bancaires','Bons de commande & factures','Lots & stock','Banques de questions'])+L('Commandes et factures',{go:'commandes'});
+ if(o==='Mon entreprise')h+='<div class="carte"><h4>Logo de l\'établissement</h4>'+B('Choisir un fichier',{toast:'Logo : PNG, JPG, WebP ou SVG — 5 Mo max.'},'b2')+'<p class="pt13">PNG, JPG, WebP ou SVG — 5 Mo max. Affiché sur vos jeux, la carte et les billets.</p></div><div class="carte">'+F('Établissement *','Nook Café')+F('Adresse','[… à compléter]')+'<div class="duo">'+F('Code postal','06000')+F('Ville','Nice')+'</div>'+F('SIRET','[… à compléter]')+'</div><div class="carte">'+F('Contact','Camille Durand')+F('Email','contact@nookcafe.fr','email')+F('Téléphone','')+F('Site web','')+F('Instagram','@votrecompte')+'</div>'+B('Enregistrer',{toast:'Coordonnées enregistrées.'})+'<p class="pt13">Fiche de démonstration '+EX+'</p>';
+ if(o==='Coordonnées bancaires')h+='<div class="carte"><h4>Coordonnées bancaires</h4><p class="s">Visibles uniquement par vous et par l\'équipe Flowin.</p><div class="info">Pour vos remboursements, pas pour le prélèvement. …</div>'+(S.rib?F('Titulaire du compte','')+F('IBAN','FR76 …')+F('BIC','')+'<div class="rg">'+B('Enregistrer',{set:'rib=0',toast:'Coordonnées enregistrées.'})+B('Annuler',{set:'rib=0'},'b2')+'</div>':'<p class="s">Titulaire : [… à compléter]<br>IBAN : FR76 •••• ••••<br>BIC : [… à compléter]</p>'+B('Modifier mon RIB',{set:'rib=1'},'b2'))+'</div>';
+ if(o==='Bons de commande & factures')h+='<div class="duo">'+K('1','bons / opérations')+K('0','facturés')+K('0','payés')+K('[prix]','montant total')+'</div>'+EX+'<div class="carte"><div class="lig"><div class="g"><b>Roue de Nook Café</b><span class="pt13">Bon BC-0001 · Facture : Non émise</span></div><span class="pill al">En attente</span></div>'+B('Voir le bon',{sheet:'bon'},'pt b2')+'</div>';
+ if(o==='Lots & stock')h+='<div class="carte"><div class="lig"><span class="pill bl">Animation</span><b class="g">Roue de Nook Café</b><span class="pill fu">En cours</span></div><div class="lig sep"><div class="g"><b>Un café offert</b><span class="pt13">7 restants / 10 · 3 remis '+'</span></div></div>'+EX+'<div class="rg">'+B('Gérer les lots',{sheet:'lots'},'pt')+B('Partenaires & logos',{toast:'Partenaires & logos : selon le droit accordé.'},'pt b2')+'</div></div>';
+ if(o==='Banques de questions')h+='<button class="carte"'+at({set:'bq=q',go:'editeur'})+'><b>Questions — Nook Café · 12 questions · validée →</b></button>'+EX+B('+ Créer une banque',{set:'bq=q',go:'editeur'},'b2')+L('Mes banques de questions',{go:'banques'});
+ return h;}},
+{id:'commandes',sec:'Mon profil',c:'i',t:'Mes commandes et factures',d:'Commandes, bons de commande, factures et état de paiement.',tab:'profil',r:function(){
+ var h='<div><h3 class="t">Mes commandes et factures</h3><p class="s">Vos commandes, vos bons de commande et vos factures, avec leur état de paiement.</p></div><div class="info al"><b>Une commande attend son paiement</b><br>Votre espace pro s\'ouvre dès que l\'équipe Flowin a validé votre paiement. …</div><button class="carte"'+at({tog:'cmd'})+'><div class="lig"><div class="g"><b>CMD-0001 '+EX+'</b><span class="pt13">Formule annuelle · kit digital</span></div><span class="pill al">En attente de paiement</span></div><span class="prix">[prix] TTC · [prix] HT</span></button>';
+ if(S.cmd)h+='<div class="carte"><h4>Détail de la commande</h4><div class="lig"><span class="g">Total HT</span><span class="prix">[prix]</span></div><div class="lig"><span class="g">TVA 20 %</span><span class="prix">[prix]</span></div><div class="lig sep"><b class="g">Total TTC</b><span class="prix">[prix]</span></div></div><div class="carte"><h4>Paiement et documents</h4><p class="s">Mode de paiement : Virement bancaire<br>Souscription : Première souscription</p>'+B('Bon de commande (PDF)',{sheet:'bon'},'b2')+'<p class="pt13">La facture acquittée est disponible dès que votre paiement est validé.</p></div><div class="carte"><h4>Régler par virement : [prix] TTC</h4><div class="lig">'+qr(11,90)+'<div class="g"><b>Scannez avec l\'application de votre banque</b><span class="pt13">Bénéficiaire, IBAN, montant et référence se remplissent seuls.</span></div></div><div class="rg">'+B('IBAN · BAITA EURL',{toast:'Copié'},'pt b2')+B('Montant TTC',{toast:'Copié'},'pt b2')+B('Référence',{toast:'Copié'},'pt b2')+'</div>'+(S.vir?'<span class="pill ok">Flowin est prévenu</span>':B('J\'ai fait le virement : prévenir Flowin',{set:'vir=1'}))+'</div>';
+ return h;}},
+{id:'option',sec:'Mon profil',c:'i',t:'Option non activée',d:'Ce que voit le pro quand un droit lui a été retiré.',tab:'nouvelle',r:function(){
+ return '<div class="carte"><h3 class="t">Cette option n\'est pas activée sur votre compte — contactez Flowin.</h3><p class="s">Écrivez-nous à flowinevent@gmail.com ou appelez le 04 93 59 91 37 : nous activons l\'option pour vous.</p>'+B('Retour à mes animations',{go:'animations'})+'</div>';}}
+];
+/* ---------- volets ---------- */
+var VOLETS={
+ notifs:{t:'Notifications',r:function(){return '<button class="carte"'+at({set:'acc=3',go:'accueil'})+'><b>1 lot retiré récemment</b><span class="pt13">Sarah a retiré Un café offert · il y a 2 h '+'</span></button><button class="carte"'+at({go:'commandes'})+'><b>Une commande attend son paiement</b><span class="pt13">Mes commandes et factures</span></button><button class="carte or"'+at({set:'acc=2',go:'accueil'})+'><b>Nuits du Sud 2026</b><span class="pt13">Statut de ma demande : Accepté</span></button>'+EX;}},
+ bon:{t:'Bon de commande',r:function(){return '<div class="carte"><div class="lig"><span class="g">Animation, 1re année</span><span class="prix">[prix]</span></div><div class="lig sep"><b class="g">Total</b><span class="prix">[prix] HT</span></div></div><p class="pt13">Aperçu du bon de commande. Aucun prix n’est écrit dans cette maquette.</p>'+B('Valider mon bon de commande',{close:1,toast:'Bon de commande validé (maquette).'});}},
+ affiche:{t:'Mon affiche',r:function(){var col={Bleu:'#3B5CC4',Orange:'#C2410C',Vert:'#15803D',Marine:'#1B3A5C',Brique:'#9A3412',Or:'#B7791F'};return '<div class="ctr" style="background:'+col[S.affc]+';border-radius:16px;padding:14px;color:#fff"><b style="font-size:20px">'+S.afft+'</b>'+qr(3,110)+'<span>Scannez et jouez</span></div><h4>COULEUR</h4>'+chips('affc',['Bleu','Orange','Vert','Marine','Brique','Or'])+'<h4>TEXTE COURT</h4>'+chips('afft',['Jouez, gagnez','Tentez votre chance','Scannez et gagnez'])+F('Ou écrivez le vôtre','')+B('Imprimer',{close:1,toast:'Impression : à lancer depuis l’application.'});}},
+ support:{t:'Ajouter un support',r:function(){return F('Intitulé — ex. Arrière de bus · campagne salle de sport','')+chips('qrsup',['Bus / transport','Instagram','Facebook','TikTok','Affiche','Flyer','Ticket de caisse','Vitrine / comptoir','Site web','Presse / magazine','Radio','Autre'])+chips('qrmode',['Physique','Digital'])+'<p class="pt13">'+(S.qrmode==='Physique'?'1 participation par jour et par joueur sur ce QR.':'Une seule participation par compte : ensuite, le joueur est invité à venir en magasin.')+'</p>'+B('Créer le QR',{close:1,set:'qrvue=detail;qrremp=0',toast:'QR créé.'});}},
+ remplacer:{t:'Remplacer ce QR ?',r:function(){return '<p class="s">L’ancien QR s’arrête tout de suite.<br>Un nouveau QR est créé, même support.<br>Vos flashs restent comptés.</p><div class="rg">'+B('Annuler',{close:1},'b2')+B('Remplacer',{close:1,set:'qrremp=1'},'dg')+'</div>';}},
+ changerjeu:{t:'Changer le jeu',r:function(){return '<p class="s">Jeu derrière les QR : '+nomJeu()+'</p>'+['quiz','roue','tombola'].map(function(j){return C('jeu',j,j==='quiz'?'Quiz + bonus':j==='roue'?'Roue':'Tombola');}).join(' ')+B('Changer le jeu',{close:1,toast:'Jeu changé.'});}},
+ lots:{t:'Gérer les lots',r:function(){return '<h4>Paramètres</h4><div class="rg">'+C('gain','tirage','Tirage au sort')+C('gain','immediat','Gain immédiat')+'</div>'+(S.gain==='immediat'?'<p class="s">Gain immédiat : quand le joueur gagne-t-il ?</p>'+chips('quand',['Au hasard','Tous les X joueurs']):'')+F('Conditions','Valable sur présentation du billet, non cumulable')+'<h4>Stock</h4>'+cpt('Un café offert','qte',1,99,1)+'<div class="rg">'+B('+ Réapprovisionner',{inc:'qte,1,1,99'},'pt b2')+B('− Retirer (perte/casse)',{inc:'qte,-1,1,99'},'pt b2')+'</div><div class="rg">'+B('✓ Enregistrer',{close:1,toast:'Lots enregistrés.'})+B('Fermer',{close:1},'b2')+'</div>';}},
+ billet:{t:'Billet gagnant',r:function(){return '<div class="tick"><span class="pt13">À retirer tout de suite</span><b style="font-size:18px">Un café offert</b><span class="pt13">Julien M. · billet NK-4821 · Valable jusqu\'au [date] '+'</span></div>'+EX+B('Valider la remise',{sheet:'caisse'});}},
+ caisse:{t:'Validation en caisse',r:function(){return '<p class="s">Saisissez votre code PIN à 4 chiffres — celui de votre fiche de retrait. Le lot est alors décompté de votre stock.</p>'+F('Code PIN','••••')+B('Valider le billet',{close:1,toast:'Billet validé. Le lot est décompté du stock.'})+B('Marquer remis sans PIN',{close:1,toast:'Billet marqué remis.'},'b2');}},
+ annonce:{t:'Nouvelle annonce',r:function(){var n=S.ann,a=['Texte','Lien','Aperçu'];a.k='ann';
+  if(S.annok)return '<div class="ctr"><div class="rond" style="width:64px;height:64px;background:var(--ok)">'+ico('check')+'</div><h3 class="t">Annonce envoyée</h3><p class="s">96 contacts la verront dans leur profil.</p></div>'+B('Fermer',{close:1});
+  var h=tete3(n,a);
+  if(n==1)h+=F('Titre','Nouveau jeu ce week-end')+'<label class="ch">Message<textarea>Venez jouer et tenter de gagner un lot.</textarea></label>';
+  if(n==2)h+='<label class="ch">Lien vers mon animation (facultatif)<select><option>Sans lien</option><option>Roue de Nook Café</option></select></label>'+F('Visible jusqu\'au (facultatif)','','date');
+  if(n==3)h+='<p class="pt13">Aperçu dans le profil du participant</p><div class="carte"><span class="pt13">Nook Café</span><b>Nouveau jeu ce week-end</b><span class="s">Venez jouer et tenter de gagner un lot.</span></div><p class="pt13">2 annonces par semaine au plus. Reste : 2.</p>';
+  return h+'<div class="rg">'+(n>1?B('← Précédent',{set:'ann='+(n-1)},'b2'):'')+(n<3?B('Suivant →',{set:'ann='+(n+1)}):B('Envoyer à 96 contacts',{set:'annok=1'}))+'</div>'+L('Annuler',{close:1});}},
+ modeles:{t:'Piocher dans les modèles',r:function(){return '<button class="carte"'+at({close:1,toast:'Question ajoutée à la banque.'})+'><b>Exemple à modifier — une question sur votre ville</b></button><button class="carte"'+at({close:1,toast:'Question ajoutée à la banque.'})+'><b>Exemple à modifier — une question sur vos produits</b></button>';}},
+ ia:{t:'Générer avec l\'IA',r:function(){return F('Thème','')+F('Nombre','5','number')+F('Contexte (optionnel)','')+B('Générer',{close:1,toast:'Questions proposées : à relire avant de valider.'});}},
+ importq:{t:'Importer des questions',r:function(){return '<p class="s">Préfixez la bonne réponse par « * ».</p><label class="ch">Questions<textarea></textarea></label>'+B('Importer',{close:1,toast:'Questions importées.'});}},
+ virementse:{t:'Règlement par virement, après validation',r:function(){return '<p class="s">Pack '+S.pack+' · [prix] (tarif à confirmer par flowin)<br>Bénéficiaire : BAITA EURL<br>IBAN : [… à compléter]<br>BIC : [… à compléter]<br>Référence à indiquer : SE-XXXXXX</p>'+B('Fermer',{close:1},'b2');}}
+};
+/* ---------- moteur ---------- */
+var DOCK=[['animations','Animations','calendar','accueil'],['nouvelle','Nouvelle','plus','nouvelle'],['scanner','Scanner','scan','scanner'],['contacts','Contacts','users','contacts'],['profil','Profil','shop','profil']];
+function page(id){for(var i=0;i<PAGES.length;i++)if(PAGES[i].id===id)return PAGES[i];return PAGES[0];}
+function $(i){return document.getElementById(i);}
+function rendre(garde){
+ var p=page(S.page),e=$('ecran'),sc=e.scrollTop;
+ $('titre').textContent=p.t;
+ $('retour').innerHTML=ico('back');$('retour').hidden=!S.hist.length;
+ $('cloche').innerHTML=ico('bell')+'<span class="pt"></span>';$('cloche').hidden=!!p.pub;
+ e.innerHTML=p.r();e.scrollTop=garde?sc:0;
+ $('dock').hidden=!!p.pub;
+ $('dock').innerHTML=DOCK.map(function(d){return '<button class="'+(p.tab===d[0]?'on':'')+'"'+at({go:d[3],set:d[3]==='nouvelle'?'cfg=0':d[3]==='accueil'?'acc=1':undefined})+'>'+ico(d[2])+d[1]+'</button>';}).join('');
+ var c='';
+ if(S.volet&&VOLETS[S.volet]){var v=VOLETS[S.volet];c+='<div class="voile" data-close="1"></div><div class="volet" role="dialog" aria-label="'+v.t+'"><div class="vh"><h3>'+v.t+'</h3><button class="ic" data-close="1" aria-label="Fermer">'+ico('close')+'</button></div><div class="vc">'+v.r()+'</div></div>';}
+ if(S.toast)c+='<div class="toast" role="status">'+S.toast+'</div>';
+ $('couche').innerHTML=c;
+ var n=document.querySelectorAll('.pg');for(var i=0;i<n.length;i++)n[i].classList.toggle('on',n[i].getAttribute('data-go')===S.page);
+}
+function poser(txt){txt.split(';').forEach(function(kv){var i=kv.indexOf('=');if(i<0)return;var k=kv.slice(0,i),v=kv.slice(i+1);S[k]=/^-?\d+$/.test(v)?+v:v;});}
+var minuterie;
+document.addEventListener('click',function(ev){
+ var el=ev.target.closest('[data-go],[data-set],[data-sheet],[data-toast],[data-close],[data-back],[data-inc],[data-tog]');if(!el)return;
+ var d=el.dataset,garde=true,avant=S.page;
+ S.toast='';
+ if(d.close)S.volet=null;
+ if(d.set)poser(d.set);
+ if(d.tog){var t=d.tog.split('.');if(t.length===2)S[t[0]][t[1]]=S[t[0]][t[1]]?0:1;else S[t[0]]=S[t[0]]?0:1;}
+ if(d.inc){var a=d.inc.split(','),nv=Math.max(+a[2],Math.min(+a[3],S[a[0]]+(+a[1])));if(nv===S[a[0]])S.toast=(+a[1]<0?'Minimum : ':'Maximum : ')+nv;S[a[0]]=nv;}
+ if(d.back){S.volet=null;if(S.hist.length){S.page=S.hist.pop();garde=false;}}
+ if(d.go){S.volet=null;if(d.go!==avant){S.hist.push(avant);if(S.hist.length>40)S.hist.shift();}S.page=d.go;garde=false;if(el.classList.contains('pg'))S.hist=[];}
+ if(d.sheet)S.volet=d.sheet;
+ if(d.toast)S.toast=d.toast;
+ if(S.toast){clearTimeout(minuterie);minuterie=setTimeout(function(){S.toast='';rendre(true);},2600);}
+ rendre(garde&&S.page===avant);
+ if(el.classList.contains('pg')&&window.matchMedia('(max-width:860px)').matches)$('tel').scrollIntoView({behavior:'smooth',block:'start'});
+});
+/* navigation de la maquette */
+(function(){var h='',sec='',n=0;PAGES.forEach(function(p){if(p.sec!==sec){if(sec)h+='</div>';sec=p.sec;h+='<h3>'+sec+'</h3><div class="liste">';}n++;h+='<button class="pg '+p.c+'" data-go="'+p.id+'"><span class="n">'+n+'</span><span class="g"><b>'+p.t+'</b><span>'+p.d+'</span></span></button>';});$('nav').innerHTML=h+'</div>';})();
+window.__maquette={S:S,PAGES:PAGES,VOLETS:VOLETS,rendre:rendre};
+rendre();
+</script>
+<!--/CORPS-->
+</body>
+</html>
