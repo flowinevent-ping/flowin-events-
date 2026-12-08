@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react'
 import { useDashboard } from '@/contexts/DashboardContext'
-import { upsertPro, deletePro } from '@/lib/dashboard'
+import { fetchPro, upsertPro, deletePro } from '@/lib/dashboard'
 import { DrawerTabs, FieldRow, SectionHeader } from './DashboardUI'
 import { fetchSuperEvents, type SuperEvent } from '@/lib/nds'
 import { grouperOperations } from '@/lib/operations'
@@ -23,12 +23,24 @@ export default function ProDrawer() {
   const [supers, setSupers] = useState<SuperEvent[]>([])
   useEffect(() => { fetchSuperEvents().then(setSupers) }, [])
 
-  const p = useMemo(() => pros.find(x => x.id === drawer.id), [pros, drawer.id])
+  const pListe = useMemo(() => pros.find(x => x.id === drawer.id), [pros, drawer.id])
+  /* Pro absent de la liste chargée : lecture directe avec le jeton SA. */
+  const [pDirect, setPDirect] = useState<FlowinPro | null>(null)
+  const [pRecherche, setPRecherche] = useState(false)
+  useEffect(() => {
+    setPDirect(null)
+    if (!drawer.id || pListe) return
+    let on = true
+    setPRecherche(true)
+    fetchPro(drawer.id).then(r => { if (on) { setPDirect(r); setPRecherche(false) } })
+    return () => { on = false }
+  }, [drawer.id, pListe])
+  const p = pListe ?? pDirect ?? undefined
 
   if (!p) return (
     <div className="sa-drawer-empty">
       <button className="sa-drawer-close" onClick={closeDrawer}>×</button>
-      <div>Pro introuvable</div>
+      <div>{pRecherche ? 'Chargement de la fiche…' : 'Pro introuvable'}</div>
     </div>
   )
 
