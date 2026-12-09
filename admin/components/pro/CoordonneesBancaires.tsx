@@ -14,7 +14,7 @@
  */
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { supabase } from '@/lib/supabase'
+import { supabase, sessionOuverte } from '@/lib/supabase'
 import { CHARTE_PRO as C } from '@/lib/charte'
 import { CARD, CHAMP, LABEL, BTN, BTN2, MUTED } from '@/lib/proui'
 import { bicCoherent, compacterIban, erreurBic, erreurIban, formaterIban, masquerIban } from '@/lib/rib'
@@ -40,8 +40,7 @@ export default function CoordonneesBancaires({ proId, titulaireParDefaut }: { pr
   useEffect(() => {
     let fini = false
     ;(async () => {
-      const { data } = await supabase.auth.getSession()
-      if (!data.session) { if (!fini) setEtat('sans-session'); return }
+      if (!(await sessionOuverte())) { if (!fini) setEtat('sans-session'); return }
       const { data: ligne, error } = await supabase.from('pros_rib')
         .select('titulaire,iban_masque,bic,updated_at').eq('pro_id', proId).maybeSingle()
       if (fini) return
