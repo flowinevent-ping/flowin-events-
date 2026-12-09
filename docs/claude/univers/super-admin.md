@@ -22,5 +22,6 @@ Offres et prix affichés dans « Offres et prix » : lecture seule de `paiement.
 | Outils commerciaux, annonces | `prospection.md` |
 
 ## À faire et notes
-CRM vides (cause trouvée) : PR #99. Hub installable : en ligne (/hub.html), il appartient à cette rubrique. SQL 08 (export CRM) non appliqué. Page de visualisation des factures et bons à construire. Détail : `kit/A-FAIRE.md`.
-Contrat de données (conservé, isolé, tracé) : `kit/CONTRATS-DONNEES.md`, section Super Admin.
+État au 08/12 : `docs/claude/SITUATION-2026-12-08.md` (cause des régressions = lectures publiques fermées en base ; réparé par PR #110 et #118, fusionnées le 08/12, non vérifié connecté).
+Règle : le dashboard lit tout dans le navigateur avec la session SA (ChargeurDonneesSA) ; filtre unique des vraies opérations : `operationsReelles` (lib/operations.ts).
+Reste : vérif connecté (Pros, Planning, fiche NDS, CRM pro : capture demandée) ; SQL à accorder (stock des lots, recherche billet par code) ; sécurité `?pro=` et PIN lisible ; hub de recette (comptes TEST, accord) ; PR #99 à fermer (contenu fusionné). Détail : `kit/A-FAIRE.md`.
