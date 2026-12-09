@@ -217,7 +217,8 @@
   "duree": 40,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "doublonDe": "/nds/kit-digital/nds/nds-insta-9x16.mp4"
  },
  {
   "chemin": "/nds/kit-digital/nds/nds-spot-9x16.mp4",
@@ -227,7 +228,8 @@
   "duree": 40,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "doublonDe": "/nds/kit-digital/nds/nds-insta-9x16.mp4"
  },
  {
   "chemin": "/nds/kit-digital/nds/parcours-jeu-flowin-nds.mp4",
@@ -287,7 +289,8 @@
   "duree": 41,
   "son": true,
   "largeur": 512,
-  "hauteur": 768
+  "hauteur": 768,
+  "doublonDe": "/nds/kit-digital/nds/video-nds-9x16.mp4"
  },
  {
   "chemin": "/nds/kit-digital/nds/clips/1-flash-joue-gagne.mp4",
@@ -437,7 +440,8 @@
   "duree": 41,
   "son": true,
   "largeur": 512,
-  "hauteur": 768
+  "hauteur": 768,
+  "doublonDe": "/nds/kit-digital/nds/refs-romain/LANCEMENT_capcut_montage-son_REF.mp4"
  },
  {
   "chemin": "/nds/kit-digital/nds/refs-romain/VIDEO_ECRAN_ref.mp4",
@@ -497,7 +501,8 @@
   "duree": 40,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "doublonDe": "/nds/kit-digital/nds/clips/base-40s-complete.mp4"
  },
  {
   "chemin": "/nds/visuels/nds-jeu-video-16x9.mp4",
@@ -517,7 +522,8 @@
   "duree": 34,
   "son": false,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "doublonDe": "/nds/kit-digital/nds/nds-partenaire-16x9.mp4"
  },
  {
   "chemin": "/nds/visuels/nds-presentation-kinetic40-16x9.mp4",
@@ -657,7 +663,8 @@
   "duree": 37,
   "son": false,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "doublonDe": "/nds/spot-nds2026-16x9.mp4"
  },
  {
   "chemin": "/nds/visuels-src/sources-video/bergerie-capcut-source-40s.mp4",

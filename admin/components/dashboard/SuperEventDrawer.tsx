@@ -196,7 +196,7 @@ export default function SuperEventDrawer() {
 
         {ong.id === 'apercu' && sActif === 'chiffres' && (
           <>
-            <div className="sa-kpi-grid" style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--sa-border)' }}>
+            <div className="sa-kpi-grid" style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--sa-border)', gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))' }}>
               <div className="sa-kpi"><div className="sa-kpi-val">{evs.length}</div><div className="sa-kpi-lbl">Stations</div></div>
               <div className="sa-kpi"><div className="sa-kpi-val">{totalParticipants}</div><div className="sa-kpi-lbl">Parties</div></div>
               <div className="sa-kpi"><div className="sa-kpi-val">{vrais ? vrais.joueurs : '…'}</div><div className="sa-kpi-lbl">Joueurs</div></div>

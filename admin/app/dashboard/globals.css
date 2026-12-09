@@ -63,6 +63,9 @@
   /* Audit 17/11 (expert 5) : zones de toucher >= 44 px sur telephone (boutons, listes, champs, menu). */
   .sa-main button,.sa-main select,.sa-main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),.sa-sb button,.sa-sb a{min-height:44px}
   .sa-main input[type=checkbox],.sa-main input[type=radio]{width:20px;height:20px}
+  /* Grilles de chiffres clés (fiches, pages) : 2 par ligne sur téléphone ; à 4 colonnes le 4e chiffre était coupé (09/12). */
+  .sa-kpi-grid{grid-template-columns:repeat(2,1fr)!important}
+  .sa-kpi-grid>:last-child:nth-child(odd){grid-column:span 2}
   /* Telephone : plus rien ne depasse de l'ecran (retour Romain 26/11 : page Animations coupee a gauche et a droite). */
   .sa-shell,.sa-main,.sa-content,.sa-page{max-width:100%;min-width:0}
   .sa-main{overflow-x:hidden}

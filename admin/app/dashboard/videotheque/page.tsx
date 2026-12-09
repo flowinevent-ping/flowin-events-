@@ -12,7 +12,7 @@ import { PageHeader } from '@/components/dashboard/DashboardUI'
 import { supabase } from '@/lib/supabase'
 import VIDEOS from '@/lib/videotheque.json'
 
-type Video = { chemin: string; dossier: string; nom: string; taille: number; duree: number | null; son: boolean; largeur: number | null; hauteur: number | null }
+type Video = { doublonDe?: string; chemin: string; dossier: string; nom: string; taille: number; duree: number | null; son: boolean; largeur: number | null; hauteur: number | null }
 const LISTE = VIDEOS as Video[]
 const CLE_LOCALE = 'flowin_videos_retirees'
 
@@ -29,6 +29,7 @@ export default function Page() {
   const [dossier, setDossier] = useState<string>('')
   const [vue, setVue] = useState<'liste' | 'corbeille'>('liste')
   const [sonSeul, setSonSeul] = useState(false)
+  const [doublonsSeuls, setDoublonsSeuls] = useState(false)
 
   useEffect(() => {
     supabase.from('videos_retirees').select('chemin').then(r => {
@@ -55,6 +56,7 @@ export default function Page() {
   const visibles = LISTE.filter(v => (vue === 'corbeille') === retirees.has(v.chemin))
     .filter(v => !dossier || v.dossier === dossier)
     .filter(v => !sonSeul || v.son)
+    .filter(v => !doublonsSeuls || !!v.doublonDe)
   const nbCorbeille = LISTE.filter(v => retirees.has(v.chemin)).length
 
   const puce = (actif: boolean): React.CSSProperties => ({ border: '1px solid var(--sa-border)', background: actif ? '#3B5CC4' : '#fff', color: actif ? '#fff' : 'var(--sa-text)', borderRadius: 99, padding: '8px 14px', fontSize: 13, fontWeight: 700, cursor: 'pointer', minHeight: 40, whiteSpace: 'nowrap' })
@@ -70,6 +72,7 @@ export default function Page() {
           <button style={puce(vue === 'liste')} onClick={() => setVue('liste')}>Vidéos</button>
           <button style={puce(vue === 'corbeille')} onClick={() => setVue('corbeille')}>Corbeille ({nbCorbeille})</button>
           <button style={puce(sonSeul)} onClick={() => setSonSeul(s => !s)}>Avec son seulement</button>
+          <button style={puce(doublonsSeuls)} onClick={() => setDoublonsSeuls(s => !s)}>Doublons ({LISTE.filter(v => v.doublonDe).length})</button>
         </div>
         <div style={{ padding: '10px 16px', display: 'flex', gap: 8, overflowX: 'auto' }}>
           <button style={puce(!dossier)} onClick={() => setDossier('')}>Toutes</button>
@@ -91,6 +94,7 @@ export default function Page() {
               <div style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>
                 <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--sa-text)', wordBreak: 'break-word' }}>{v.nom.replace(/\.mp4$/i, '')}</div>
                 <div style={{ fontSize: 12.5, color: 'var(--sa-muted)' }}>{nomDossier(v.dossier)}</div>
+                {v.doublonDe && <div style={{ fontSize: 12.5, fontWeight: 800, color: '#B54708', background: '#FEF3C7', borderRadius: 8, padding: '4px 8px' }}>Doublon exact de {v.doublonDe.split('/').pop()}</div>}
                 <div style={{ fontSize: 12.5, color: 'var(--sa-muted)' }}>
                   {mmss(v.duree)} · {v.son ? 'avec son' : 'muette'} · {v.largeur && v.hauteur ? (v.hauteur > v.largeur ? 'vertical' : 'paysage') : '—'} · {mo(v.taille)}
                 </div>
