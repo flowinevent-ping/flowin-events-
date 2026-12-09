@@ -63,6 +63,10 @@
   /* Audit 17/11 (expert 5) : zones de toucher >= 44 px sur telephone (boutons, listes, champs, menu). */
   .sa-main button,.sa-main select,.sa-main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),.sa-sb button,.sa-sb a{min-height:44px}
   .sa-main input[type=checkbox],.sa-main input[type=radio]{width:20px;height:20px}
+  /* Zones tactiles 44 px (09/12, contrôle à 390 px en production) : boutons et liens d'action dont le style
+     fixe une hauteur plus petite (sa-btn, puces des cartes, Copier / WhatsApp / Email / Aperçu des outils). */
+  .sa-main button,.sa-main a.sa-btn,.sa-main a.sa-kb-chip,.sa-main a[data-wa],.sa-main a[data-mail],.sa-main a[data-courte]{min-height:44px!important}
+  .sa-main a.sa-btn,.sa-main a.sa-kb-chip,.sa-main a[data-wa],.sa-main a[data-mail],.sa-main a[data-courte]{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
   /* Telephone : plus rien ne depasse de l'ecran (retour Romain 26/11 : page Animations coupee a gauche et a droite). */
   .sa-shell,.sa-main,.sa-content,.sa-page{max-width:100%;min-width:0}
   .sa-main{overflow-x:hidden}
