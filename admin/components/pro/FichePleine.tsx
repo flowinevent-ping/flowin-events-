@@ -9,7 +9,7 @@
  */
 import { useEffect, useState, type ComponentProps } from 'react'
 import Link from 'next/link'
-import { supabase } from '@/lib/supabase'
+import { supabase, sessionOuverte } from '@/lib/supabase'
 import { CARD } from '@/lib/proui'
 import EntrepriseForm from '@/components/pro/EntrepriseForm'
 import ParcoursCreation from '@/components/creation/ParcoursCreation'
@@ -26,8 +26,7 @@ function useFichePleine<T extends { id: string }>(initial: T): Etat<T> {
       let session = false
       let fiche = initial
       try {
-        const { data: s } = await supabase.auth.getSession()
-        session = !!s.session?.user?.id
+        session = await sessionOuverte()
         if (session) {
           const { data } = await supabase.from('pros').select('*').eq('id', initial.id).maybeSingle()
           if (data) fiche = { ...initial, ...(data as object) } as T

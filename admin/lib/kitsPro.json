@@ -1,0 +1,505 @@
+{
+ "bergerie": [
+  {
+   "type": "doc",
+   "libelle": "Affiche 32x45",
+   "chemin": "/nds/kit-digital/bergerie/affiche-partenaire_32x45_bergerie.pdf"
+  },
+  {
+   "type": "zip",
+   "libelle": "Tout le kit (zip)",
+   "chemin": "/nds/kit-digital/bergerie/bergerie-kit.zip"
+  },
+  {
+   "type": "texte",
+   "libelle": "E-mail à vos clients",
+   "chemin": "/nds/kit-digital/bergerie/email-client.md"
+  },
+  {
+   "type": "doc",
+   "libelle": "Affiche A3",
+   "chemin": "/nds/kit-digital/bergerie/nds_a3_bergerie.pdf"
+  },
+  {
+   "type": "doc",
+   "libelle": "A4 modifiable",
+   "chemin": "/nds/kit-digital/bergerie/nds_a4_bergerie-editable.pptx"
+  },
+  {
+   "type": "doc",
+   "libelle": "Affiche A4",
+   "chemin": "/nds/kit-digital/bergerie/nds_a4_bergerie.pdf"
+  },
+  {
+   "type": "doc",
+   "libelle": "Flyer A5",
+   "chemin": "/nds/kit-digital/bergerie/nds_a5_bergerie.pdf"
+  },
+  {
+   "type": "qr",
+   "libelle": "QR réseaux sociaux",
+   "chemin": "/nds/kit-digital/bergerie/qr-reseaux-bergerie.png"
+  },
+  {
+   "type": "qr",
+   "libelle": "QR station de jeu",
+   "chemin": "/nds/kit-digital/bergerie/qr-station-bergerie.png"
+  },
+  {
+   "type": "texte",
+   "libelle": "Texte réseaux",
+   "chemin": "/nds/kit-digital/bergerie/reseaux-texte.md"
+  },
+  {
+   "type": "video",
+   "libelle": "Vidéo",
+   "chemin": "/nds/kit-digital/bergerie/video-bergerie-9x16.mp4"
+  }
+ ],
+ "carrosserie-gp": [
+  {
+   "type": "doc",
+   "libelle": "Affiche 32x45",
+   "chemin": "/nds/kit-digital/carrosserie-gp/affiche-partenaire_32x45_carrosserie-gp.pdf"
+  },
+  {
+   "type": "zip",
+   "libelle": "Tout le kit (zip)",
+   "chemin": "/nds/kit-digital/carrosserie-gp/carrosserie-gp-kit.zip"
+  },
+  {
+   "type": "texte",
+   "libelle": "E-mail à vos clients",
+   "chemin": "/nds/kit-digital/carrosserie-gp/email-client.md"
+  },
+  {
+   "type": "doc",
+   "libelle": "Affiche A3",
+   "chemin": "/nds/kit-digital/carrosserie-gp/nds_a3_carrosserie-gp.pdf"
+  },
+  {
+   "type": "doc",
+   "libelle": "A4 modifiable",
+   "chemin": "/nds/kit-digital/carrosserie-gp/nds_a4_carrosserie-gp-editable.pptx"
+  },
+  {
+   "type": "doc",
+   "libelle": "Affiche A4",
+   "chemin": "/nds/kit-digital/carrosserie-gp/nds_a4_carrosserie-gp.pdf"
+  },
+  {
+   "type": "doc",
+   "libelle": "Flyer A5",
+   "chemin": "/nds/kit-digital/carrosserie-gp/nds_a5_carrosserie-gp.pdf"
+  },
+  {
+   "type": "qr",
+   "libelle": "QR réseaux sociaux",
+   "chemin": "/nds/kit-digital/carrosserie-gp/qr-reseaux-carrosserie-gp.png"
+  },
+  {
+   "type": "qr",
+   "libelle": "QR station de jeu",
+   "chemin": "/nds/kit-digital/carrosserie-gp/qr-station-carrosserie-gp.png"
+  },
+  {
+   "type": "texte",
+   "libelle": "Texte réseaux",
+   "chemin": "/nds/kit-digital/carrosserie-gp/reseaux-texte.md"
+  },
+  {
+   "type": "video",
+   "libelle": "Vidéo",
+   "chemin": "/nds/kit-digital/carrosserie-gp/video-carrosserie-gp-9x16.mp4"
+  }
+ ],
+ "charvolin": [
+  {
+   "type": "doc",
+   "libelle": "Affiche 32x45",
+   "chemin": "/nds/kit-digital/charvolin/affiche-partenaire_32x45_charvolin.pdf"
+  },
+  {
+   "type": "zip",
+   "libelle": "Tout le kit (zip)",
+   "chemin": "/nds/kit-digital/charvolin/charvolin-kit.zip"
+  },
+  {
+   "type": "texte",
+   "libelle": "E-mail à vos clients",
+   "chemin": "/nds/kit-digital/charvolin/email-client.md"
+  },
+  {
+   "type": "doc",
+   "libelle": "Affiche A3",
+   "chemin": "/nds/kit-digital/charvolin/nds_a3_charvolin.pdf"
+  },
+  {
+   "type": "doc",
+   "libelle": "A4 modifiable",
+   "chemin": "/nds/kit-digital/charvolin/nds_a4_charvolin-editable.pptx"
+  },
+  {
+   "type": "doc",
+   "libelle": "Affiche A4",
+   "chemin": "/nds/kit-digital/charvolin/nds_a4_charvolin.pdf"
+  },
+  {
+   "type": "doc",
+   "libelle": "Flyer A5",
+   "chemin": "/nds/kit-digital/charvolin/nds_a5_charvolin.pdf"
+  },
+  {
+   "type": "qr",
+   "libelle": "QR réseaux sociaux",
+   "chemin": "/nds/kit-digital/charvolin/qr-reseaux-charvolin.png"
+  },
+  {
+   "type": "qr",
+   "libelle": "QR station de jeu",
+   "chemin": "/nds/kit-digital/charvolin/qr-station-charvolin.png"
+  },
+  {
+   "type": "texte",
+   "libelle": "Texte réseaux",
+   "chemin": "/nds/kit-digital/charvolin/reseaux-texte.md"
+  },
+  {
+   "type": "video",
+   "libelle": "Vidéo",
+   "chemin": "/nds/kit-digital/charvolin/video-charvolin-9x16.mp4"
+  }
+ ],
+ "giordano": [
+  {
+   "type": "doc",
+   "libelle": "Affiche 32x45",
+   "chemin": "/nds/kit-digital/giordano/affiche-partenaire_32x45_giordano.pdf"
+  },
+  {
+   "type": "texte",
+   "libelle": "E-mail à vos clients",
+   "chemin": "/nds/kit-digital/giordano/email-client.md"
+  },
+  {
+   "type": "zip",
+   "libelle": "Tout le kit (zip)",
+   "chemin": "/nds/kit-digital/giordano/giordano-kit.zip"
+  },
+  {
+   "type": "doc",
+   "libelle": "Affiche A3",
+   "chemin": "/nds/kit-digital/giordano/nds_a3_giordano.pdf"
+  },
+  {
+   "type": "doc",
+   "libelle": "A4 modifiable",
+   "chemin": "/nds/kit-digital/giordano/nds_a4_giordano-editable.pptx"
+  },
+  {
+   "type": "doc",
+   "libelle": "Affiche A4",
+   "chemin": "/nds/kit-digital/giordano/nds_a4_giordano.pdf"
+  },
+  {
+   "type": "doc",
+   "libelle": "Flyer A5",
+   "chemin": "/nds/kit-digital/giordano/nds_a5_giordano.pdf"
+  },
+  {
+   "type": "qr",
+   "libelle": "QR réseaux sociaux",
+   "chemin": "/nds/kit-digital/giordano/qr-reseaux-giordano.png"
+  },
+  {
+   "type": "qr",
+   "libelle": "QR station de jeu",
+   "chemin": "/nds/kit-digital/giordano/qr-station-giordano.png"
+  },
+  {
+   "type": "texte",
+   "libelle": "Texte réseaux",
+   "chemin": "/nds/kit-digital/giordano/reseaux-texte.md"
+  },
+  {
+   "type": "video",
+   "libelle": "Vidéo",
+   "chemin": "/nds/kit-digital/giordano/video-giordano-9x16.mp4"
+  }
+ ],
+ "nds": [
+  {
+   "type": "zip",
+   "libelle": "Clips écrans (zip)",
+   "chemin": "/nds/kit-digital/nds/clips-ecran-nds2026.zip"
+  },
+  {
+   "type": "zip",
+   "libelle": "Tout le kit (zip)",
+   "chemin": "/nds/kit-digital/nds/kit-nds.zip"
+  },
+  {
+   "type": "zip",
+   "libelle": "Montage écrans (zip)",
+   "chemin": "/nds/kit-digital/nds/montage-ecran-nds2026.zip"
+  },
+  {
+   "type": "zip",
+   "libelle": "Dossier festival (zip)",
+   "chemin": "/nds/kit-digital/nds/nds-dossier-festival.zip"
+  },
+  {
+   "type": "video",
+   "libelle": "Vidéo écrans",
+   "chemin": "/nds/kit-digital/nds/nds-ecrans-9x16.mp4"
+  },
+  {
+   "type": "video",
+   "libelle": "Vidéo Facebook",
+   "chemin": "/nds/kit-digital/nds/nds-fb-16x9.mp4"
+  },
+  {
+   "type": "video",
+   "libelle": "Vidéo Instagram",
+   "chemin": "/nds/kit-digital/nds/nds-insta-9x16.mp4"
+  },
+  {
+   "type": "video",
+   "libelle": "Lancement des jeux",
+   "chemin": "/nds/kit-digital/nds/nds-lancement-jeux-9x16.mp4"
+  },
+  {
+   "type": "video",
+   "libelle": "Partenaires (paysage)",
+   "chemin": "/nds/kit-digital/nds/nds-partenaire-16x9.mp4"
+  },
+  {
+   "type": "video",
+   "libelle": "Partenaires (portrait)",
+   "chemin": "/nds/kit-digital/nds/nds-partenaire-9x16.mp4"
+  },
+  {
+   "type": "video",
+   "libelle": "Spot",
+   "chemin": "/nds/kit-digital/nds/nds-spot-9x16.mp4"
+  },
+  {
+   "type": "qr",
+   "libelle": "QR réseaux sociaux",
+   "chemin": "/nds/kit-digital/nds/qr-reseaux-nds.png"
+  },
+  {
+   "type": "texte",
+   "libelle": "Texte réseaux",
+   "chemin": "/nds/kit-digital/nds/reseaux-texte-nds.md"
+  },
+  {
+   "type": "video",
+   "libelle": "Écran 8 partenaires",
+   "chemin": "/nds/kit-digital/nds/video-ecran-8-partenaires.mp4"
+  },
+  {
+   "type": "video",
+   "libelle": "Écran partenaires (à jour)",
+   "chemin": "/nds/kit-digital/nds/video-ecran-partenaires-maj.mp4"
+  },
+  {
+   "type": "video",
+   "libelle": "Vidéo Nuits du Sud",
+   "chemin": "/nds/kit-digital/nds/video-nds-9x16.mp4"
+  },
+  {
+   "type": "video",
+   "libelle": "Vidéo réseaux",
+   "chemin": "/nds/kit-digital/nds/video-reseaux-nds.mp4"
+  }
+ ],
+ "nds-digital": [
+  {
+   "type": "qr",
+   "libelle": "QR réseaux sociaux",
+   "chemin": "/nds/kit-digital/nds-digital/qr-reseaux-nds-digital.png"
+  },
+  {
+   "type": "qr",
+   "libelle": "QR station de jeu",
+   "chemin": "/nds/kit-digital/nds-digital/qr-station-nds-digital.png"
+  },
+  {
+   "type": "texte",
+   "libelle": "Texte réseaux",
+   "chemin": "/nds/kit-digital/nds-digital/reseaux-texte.md"
+  },
+  {
+   "type": "video",
+   "libelle": "Vidéo",
+   "chemin": "/nds/kit-digital/nds-digital/video-nds-digital-9x16.mp4"
+  }
+ ],
+ "nook": [
+  {
+   "type": "doc",
+   "libelle": "Affiche 32x45",
+   "chemin": "/nds/kit-digital/nook/affiche-partenaire_32x45_nook.pdf"
+  },
+  {
+   "type": "texte",
+   "libelle": "E-mail à vos clients",
+   "chemin": "/nds/kit-digital/nook/email-client.md"
+  },
+  {
+   "type": "doc",
+   "libelle": "Affiche A3",
+   "chemin": "/nds/kit-digital/nook/nds_a3_nook.pdf"
+  },
+  {
+   "type": "doc",
+   "libelle": "Affiche A4",
+   "chemin": "/nds/kit-digital/nook/nds_a4_nook.pdf"
+  },
+  {
+   "type": "doc",
+   "libelle": "Flyer A5",
+   "chemin": "/nds/kit-digital/nook/nds_a5_nook.pdf"
+  },
+  {
+   "type": "zip",
+   "libelle": "Tout le kit (zip)",
+   "chemin": "/nds/kit-digital/nook/nook-kit.zip"
+  },
+  {
+   "type": "qr",
+   "libelle": "QR réseaux sociaux",
+   "chemin": "/nds/kit-digital/nook/qr-reseaux-nook.png"
+  },
+  {
+   "type": "qr",
+   "libelle": "QR station de jeu",
+   "chemin": "/nds/kit-digital/nook/qr-station-nook.png"
+  },
+  {
+   "type": "texte",
+   "libelle": "Texte réseaux",
+   "chemin": "/nds/kit-digital/nook/reseaux-texte.md"
+  },
+  {
+   "type": "video",
+   "libelle": "Vidéo",
+   "chemin": "/nds/kit-digital/nook/video-nook-9x16.mp4"
+  }
+ ],
+ "pegase": [
+  {
+   "type": "doc",
+   "libelle": "Affiche 32x45",
+   "chemin": "/nds/kit-digital/pegase/affiche-partenaire_32x45_pegase.pdf"
+  },
+  {
+   "type": "texte",
+   "libelle": "E-mail à vos clients",
+   "chemin": "/nds/kit-digital/pegase/email-client.md"
+  },
+  {
+   "type": "doc",
+   "libelle": "Affiche A3",
+   "chemin": "/nds/kit-digital/pegase/nds_a3_pegase.pdf"
+  },
+  {
+   "type": "doc",
+   "libelle": "A4 modifiable",
+   "chemin": "/nds/kit-digital/pegase/nds_a4_pegase-editable.pptx"
+  },
+  {
+   "type": "doc",
+   "libelle": "Affiche A4",
+   "chemin": "/nds/kit-digital/pegase/nds_a4_pegase.pdf"
+  },
+  {
+   "type": "doc",
+   "libelle": "Flyer A5",
+   "chemin": "/nds/kit-digital/pegase/nds_a5_pegase.pdf"
+  },
+  {
+   "type": "zip",
+   "libelle": "Tout le kit (zip)",
+   "chemin": "/nds/kit-digital/pegase/pegase-kit.zip"
+  },
+  {
+   "type": "qr",
+   "libelle": "QR réseaux sociaux",
+   "chemin": "/nds/kit-digital/pegase/qr-reseaux-pegase.png"
+  },
+  {
+   "type": "qr",
+   "libelle": "QR station de jeu",
+   "chemin": "/nds/kit-digital/pegase/qr-station-pegase.png"
+  },
+  {
+   "type": "texte",
+   "libelle": "Texte réseaux",
+   "chemin": "/nds/kit-digital/pegase/reseaux-texte.md"
+  },
+  {
+   "type": "video",
+   "libelle": "Vidéo",
+   "chemin": "/nds/kit-digital/pegase/video-pegase-9x16.mp4"
+  }
+ ],
+ "utile": [
+  {
+   "type": "doc",
+   "libelle": "Affiche 32x45",
+   "chemin": "/nds/kit-digital/utile/affiche-partenaire_32x45_utile.pdf"
+  },
+  {
+   "type": "texte",
+   "libelle": "E-mail à vos clients",
+   "chemin": "/nds/kit-digital/utile/email-client.md"
+  },
+  {
+   "type": "doc",
+   "libelle": "Affiche A3",
+   "chemin": "/nds/kit-digital/utile/nds_a3_utile.pdf"
+  },
+  {
+   "type": "doc",
+   "libelle": "A4 modifiable",
+   "chemin": "/nds/kit-digital/utile/nds_a4_utile-editable.pptx"
+  },
+  {
+   "type": "doc",
+   "libelle": "Affiche A4",
+   "chemin": "/nds/kit-digital/utile/nds_a4_utile.pdf"
+  },
+  {
+   "type": "doc",
+   "libelle": "Flyer A5",
+   "chemin": "/nds/kit-digital/utile/nds_a5_utile.pdf"
+  },
+  {
+   "type": "qr",
+   "libelle": "QR réseaux sociaux",
+   "chemin": "/nds/kit-digital/utile/qr-reseaux-utile.png"
+  },
+  {
+   "type": "qr",
+   "libelle": "QR station de jeu",
+   "chemin": "/nds/kit-digital/utile/qr-station-utile.png"
+  },
+  {
+   "type": "texte",
+   "libelle": "Texte réseaux",
+   "chemin": "/nds/kit-digital/utile/reseaux-texte.md"
+  },
+  {
+   "type": "zip",
+   "libelle": "Tout le kit (zip)",
+   "chemin": "/nds/kit-digital/utile/utile-kit.zip"
+  },
+  {
+   "type": "video",
+   "libelle": "Vidéo",
+   "chemin": "/nds/kit-digital/utile/video-utile-9x16.mp4"
+  }
+ ]
+}

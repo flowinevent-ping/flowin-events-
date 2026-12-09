@@ -13,6 +13,7 @@ import { lireDroitsPro, peutOuvrirNouvelle } from '@/lib/droitsPro'
 import { RapportProAvecContacts } from '@/components/pro/CrmProCharge'
 import { BASE_CANONIQUE } from '@/lib/qrPermalien'
 import AccueilCommerce from '@/components/pro/AccueilCommerce'
+import MonMateriel from '@/components/pro/MonMateriel'
 
 export const metadata: Metadata = { title: 'Mes animations — Flowin Pro' }
 export const dynamic = 'force-dynamic'
@@ -91,9 +92,11 @@ export default async function ProAccueilPage({ searchParams }: Props) {
       {!vueListe && (
         <AccueilCommerce proId={proId} proNom={proName} operations={ops.operations} peutCreer={peutCreer} peutRejoindre={peutRejoindre} />
       )}
+      {!vueListe && <MonMateriel proId={proId} />}
       {vueListe && <>
       <AlerteLotsRetires partenaireId={ops.partenaire?.id ?? null} />
       <CompteurMensuel proId={proId} />
+      <MonMateriel proId={proId} />
       {idsGlobal.length > 0 && (
         <div data-resume-pro style={{ ...CARD, marginBottom: 14 }}>
           <RapportProAvecContacts proId={proId} eventIds={idsGlobal} lien={lienJeu} nom="Résumé de vos animations" />

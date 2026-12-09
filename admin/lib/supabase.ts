@@ -60,12 +60,29 @@ export function surEcranAdmin(): boolean {
   return typeof window !== 'undefined' && /^\/dashboard(\/|$)/.test(window.location.pathname)
 }
 
+/* 09/12/2026 (Romain : « que je puisse naviguer dans leur profil depuis l'admin ») : le Super Admin qui ouvre
+   l'espace d'un pro (/pro?pro=...) depuis l'admin voit ses donnees avec SON jeton admin. Seulement s'il n'y a
+   AUCUNE session pro sur l'appareil (le pro connecte garde toujours la main, et ne recoit jamais le jeton admin). */
+const CLE_SESSION_PRO = 'sb-' + SUPABASE_URL.replace(/^https?:\/\//, '').split('.')[0] + '-auth-token'
+function sessionProStockee(): boolean {
+  try { return !!window.localStorage.getItem(CLE_SESSION_PRO) } catch { return false }
+}
+export function saDansEspacePro(): boolean {
+  return typeof window !== 'undefined' && /^\/pro(\/|$)/.test(window.location.pathname) && !sessionProStockee() && !!lireSessionSABrute()
+}
+/** Une session part-elle avec les lectures ? Session pro du navigateur, ou Super Admin dans l'espace d'un pro. */
+export async function sessionOuverte(): Promise<boolean> {
+  if (typeof window === 'undefined') return false
+  if (saDansEspacePro()) return !!(await sessionSAFraiche())
+  try { const { data } = await supabase.auth.getSession(); return !!data.session } catch { return false }
+}
+
 const fetchAvecJetonSA: typeof fetch = async (input, init) => {
   /* Mode demo (lib/demo.ts) : les ecritures sont court-circuitees dans le navigateur, rien ne part. */
   const fd = fetchDemo()
   const methode = String((init && init.method) || (input instanceof Request ? input.method : 'GET')).toUpperCase()
   if (fd && methode !== 'GET' && methode !== 'HEAD') return fd(input, init)
-  if (!surEcranAdmin()) return fetch(input, init)
+  if (!surEcranAdmin() && !saDansEspacePro()) return fetch(input, init)
   const s = await sessionSAFraiche()
   if (!s) return fetch(input, init)
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
@@ -128,6 +145,6 @@ export function erreurSessionSA(brut: string): boolean {
  *  fonctions sécurisées (RPC) : une lecture directe reviendrait vide et écraserait des données justes. */
 export async function lectureDirectePossible(): Promise<boolean> {
   if (typeof window === 'undefined') return false
-  if (surEcranAdmin()) return !!(await sessionSAFraiche())
+  if (surEcranAdmin() || saDansEspacePro()) return !!(await sessionSAFraiche())
   try { const { data } = await supabase.auth.getSession(); return !!data.session } catch { return false }
 }
