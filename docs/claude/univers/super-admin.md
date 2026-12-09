@@ -22,11 +22,11 @@ Offres et prix affichés dans « Offres et prix » : lecture seule de `paiement.
 | Outils commerciaux, annonces | `prospection.md` |
 
 ## À faire et notes
-État au 09/12 (fusionnées : #123 hub, #124 vidéothèque, #125 pros existants).
-- Espace d'un pro vu depuis l'admin (`/pro?pro=`) : jeton SA envoyé si aucune session pro sur l'appareil (`saDansEspacePro`, `sessionOuverte` dans `lib/supabase.ts`).
-- Pros NDS existants (Nook, Bergerie, Utile, Giordano, Charvolin, Carrosserie GP, Pégase) : bouton « Lien de création du compte » sur la fiche pro, rattache le mot de passe à la fiche existante. SQL `sql/2026-12-09-invitation-pro.sql` + `videotheque.sql` : NON appliqués (confirmation Supabase sans réponse) ; à rejouer avec Romain présent.
-- « Mon matériel » (kit NDS par pro, `lib/kitsPro.json`, `scripts/kitsPro.mjs`) ; Vence et compte NDS = kit festival. `se-nds-2026.pro_id = pro-vence` posé en base le 09/12.
-- Vidéothèque : 69 vidéos Flowin, onglets Animation / Super Event ; vidéos NDS exclues (dans les comptes).
-- Deux comptes ville : `pro-vence` (organisateur, Pâques) et `pro-nds-2026` (stations du festival, 2 537 flashs) : fusion à décider par Romain.
-- Croix-Rouge : à retirer ? (Romain : « n'existe pas ») ; Cycles 963 jamais validé, vide.
-Règle : le dashboard lit tout dans le navigateur avec la session SA (ChargeurDonneesSA) ; filtre des vraies opérations : `operationsReelles`. Détail : `kit/A-FAIRE.md`.
+État au 09/12 soir (fusionnées : #123 à #128 ; SQL appliqués : invitation pros, vidéothèque, compte Vence unifié, CRM organisateur, joueurs/gagnants par station).
+Architecture NDS (Romain, 09/12) : pro `pro-vence` « Ville de Vence — Service événementiel » = organisateur de `se-nds-2026` ; stations du festival (bar, caisses, écrans, tablettes, digitale) sur ce pro ; 7 pros stations de jeu (Nook, Bergerie, Utile, Giordano, Carrosserie GP, Pégase, SAFER) ; Charvolin = sponsor (`partenaires.offre = 'sponsor'`) ; `pro-nds-2026` = gabarit technique caché.
+- Admin dans l'espace d'un pro (`/pro?pro=`) : jeton SA si aucune session pro (`saDansEspacePro`).
+- `/pro/super` organisateur : bilan global, pros participants, sponsors, stations cliquables ; station : joueurs et gagnants (`joueurs_station`, `gagnants_station`).
+- Pro station : participation, camemberts, carte, Mon matériel, ses joueurs et gagnants.
+- Lien de création du compte (fiche pro SA) : rattache le mot de passe à la fiche existante.
+Reste : vérification connecté par Romain (listes joueurs/gagnants, lien d'invitation pour Nook) ; « Brigade verte » et « Entrée A/B » n'existent pas comme stations en base ; Croix-Rouge et Cycles 963 laissés tels quels.
+Règle : le dashboard lit tout dans le navigateur avec la session SA ; filtre des vraies opérations : `operationsReelles`. Détail : `kit/A-FAIRE.md`.
