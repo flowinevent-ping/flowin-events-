@@ -8,13 +8,23 @@ import ProShell from '@/components/pro/ProShell'
 import ParcoursMobil from '@/components/pro/ParcoursMobil'
 import { CARD, TH, TD, MUTED, H1, SUB, ACC } from '@/lib/proui'
 import { grouperParTheme } from '@/lib/themesBonus'
+import JoueursGagnantsStation from '@/components/pro/JoueursGagnantsStation'
 
 const fr = (d: string) => { const p = d.split('-'); return p.length === 3 ? `${p[2]}/${p[1]}` : d }
 
 export default async function ProStationPage({ params, searchParams }: { params: { event: string }, searchParams: { pro?: string; jour?: string } }) {
   const proId = searchParams.pro ?? ''
   const data = await fetchProDashboard(proId)
-  const ev = data.events.find(e => e.id === params.event)
+  let ev = data.events.find(e => e.id === params.event)
+  /* 09/12 : l'organisateur du super event (Ville de Vence) ouvre aussi les stations des pros rattaches. */
+  if (!ev && proId) {
+    const { data: evx } = await supabase.from('events').select('*').eq('id', params.event).maybeSingle()
+    const seIdx = (evx as { super_event_id?: string | null } | null)?.super_event_id
+    if (evx && seIdx) {
+      const { data: sex } = await supabase.from('super_events').select('pro_id').eq('id', seIdx).maybeSingle()
+      if ((sex as { pro_id?: string | null } | null)?.pro_id === proId) ev = evx as typeof data.events[number]
+    }
+  }
   const q = proId ? `&pro=${encodeURIComponent(proId)}` : ''
 
   if (!ev) {
@@ -127,10 +137,12 @@ export default async function ProStationPage({ params, searchParams }: { params:
             {kpi(pointStation.heure_pic != null ? `${pointStation.heure_pic}h` : '—', 'heure de pic')}
           </div>
           <div style={{ fontSize: 12, color: '#94A3B8', marginTop: 8 }}>
-            Borné aux dates du super event — mêmes chiffres que le bilan suivi par Flowin.
+            Borné aux dates du super event — mêmes chiffres que le bilan de l’organisateur.
           </div>
         </div>
       )}
+
+      <JoueursGagnantsStation eventId={ev.id} titre="Joueurs et gagnants de cette station" />
 
       <div style={{ ...CARD, marginBottom: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.05em', color: '#8a7e93', marginBottom: 10 }}>

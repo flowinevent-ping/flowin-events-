@@ -24,6 +24,8 @@ import { BlocOperation } from '@/components/operations/BlocsOperations'
  * Avec un seul : son bilan directement.
  */
 import PhasesOrganisateur from '@/components/pro/PhasesOrganisateur'
+import JoueursGagnantsStation from '@/components/pro/JoueursGagnantsStation'
+import MonMateriel from '@/components/pro/MonMateriel'
 import { lirePhases, compterParPhase } from '@/lib/superEventPhases'
 
 export default async function ProSuperPage({ searchParams }: { searchParams: { pro?: string; se?: string } }) {
@@ -144,11 +146,17 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
     lieux = lieuxRes ?? []
   }
 
+  /* Sponsors (partenaires.offre = 'sponsor', ex. Charvolin) : listes a part, jamais comptes comme stations de jeu. */
+  const { data: sponsorsRes } = estOrganisateur && seId
+    ? await supabase.from('partenaires').select('id,nom').eq('super_event_id', seId).eq('offre', 'sponsor')
+    : { data: [] as { id: string; nom: string }[] }
+  const sponsors = (sponsorsRes ?? []) as { id: string; nom: string }[]
+  const prosSponsors = new Set(sponsors.map(x => 'pro-' + x.id.replace(/^pt-/, '')))
   /* Pros rattaches au super event (stations dont le pro n'est pas l'organisateur), regroupes par pro. */
   const proDeStation = new Map<string, string>((lieux as { id: string; pro_id?: string | null }[]).map(l => [l.id, l.pro_id ?? '']))
   const prosParticipants = estOrganisateur
-    ? Array.from(allStations.filter(s => (proDeStation.get(s.event_id) ?? proId) !== proId)
-        .reduce((m, s) => { const k = proDeStation.get(s.event_id) as string; const c = m.get(k) ?? { nom: s.nom, scans: 0, joueurs: 0, parties: 0 }; c.scans += s.scans ?? 0; c.joueurs += s.joueurs ?? 0; c.parties += s.commencees ?? 0; m.set(k, c); return m }, new Map<string, { nom: string; scans: number; joueurs: number; parties: number }>())
+    ? Array.from(allStations.filter(s => (proDeStation.get(s.event_id) ?? proId) !== proId && !prosSponsors.has(proDeStation.get(s.event_id) ?? ''))
+        .reduce((m, s) => { const k = proDeStation.get(s.event_id) as string; const c = m.get(k) ?? { nom: s.nom, eventId: s.event_id, scans: 0, joueurs: 0, parties: 0 }; c.scans += s.scans ?? 0; c.joueurs += s.joueurs ?? 0; c.parties += s.commencees ?? 0; m.set(k, c); return m }, new Map<string, { nom: string; eventId: string; scans: number; joueurs: number; parties: number }>())
         .values()).sort((a, b) => b.scans - a.scans)
     : []
   const joueurs = joueursSe.length
@@ -223,9 +231,10 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
           {prosParticipants.length === 0 ? <div style={{ fontSize: 13, ...MUTED }}>Aucun pro rattaché pour l’instant.</div> : (
             <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 420 }}>
               <thead><tr><th style={TH}>Pro</th><th style={TH}>Flashs QR</th><th style={TH}>Joueurs</th><th style={TH}>Parties</th></tr></thead>
-              <tbody>{prosParticipants.map(p => (<tr key={p.nom}><td style={{ ...TD, fontWeight: 800 }}>{p.nom}</td><td style={TD}>{p.scans}</td><td style={TD}>{p.joueurs}</td><td style={TD}>{p.parties}</td></tr>))}</tbody>
+              <tbody>{prosParticipants.map(p => (<tr key={p.nom}><td style={TD}><Link href={`/pro/super/${p.eventId}${q}`} style={{ color: ACC, fontWeight: 800, textDecoration: 'none' }}>{p.nom} →</Link></td><td style={TD}>{p.scans}</td><td style={TD}>{p.joueurs}</td><td style={TD}>{p.parties}</td></tr>))}</tbody>
             </table>
           )}
+          {sponsors.length > 0 && <div data-sponsors style={{ fontSize: 13, marginTop: 10 }}><b>Sponsors</b> · {sponsors.map(x => x.nom).join(', ')}</div>}
         </div>
       )}
       {estOrganisateur && (
@@ -235,7 +244,7 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
           {toutes.length === 0 ? <div style={{ fontSize: 13, ...MUTED }}>Aucune station pour l’instant.</div> : (
             <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 480 }}>
               <thead><tr><th style={TH}>Station</th><th style={TH}>Flashs QR</th><th style={TH}>Joueurs</th><th style={TH}>Parties</th></tr></thead>
-              <tbody>{toutes.map(s => (<tr key={s.event_id}><td style={{ ...TD, fontWeight: 800 }}>{s.nom}</td><td style={TD}>{s.scans ?? 0}</td><td style={TD}>{s.joueurs ?? 0}</td><td style={TD}>{s.commencees ?? 0}</td></tr>))}</tbody>
+              <tbody>{toutes.map(s => (<tr key={s.event_id}><td style={TD}><Link href={`/pro/super/${s.event_id}${q}`} style={{ color: ACC, fontWeight: 800, textDecoration: 'none' }}>{s.nom} →</Link></td><td style={TD}>{s.scans ?? 0}</td><td style={TD}>{s.joueurs ?? 0}</td><td style={TD}>{s.commencees ?? 0}</td></tr>))}</tbody>
             </table>
           )}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
@@ -244,6 +253,8 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
           </div>
         </div>
       )}
+      {!estOrganisateur && myStations.map(s => <JoueursGagnantsStation key={s.event_id} eventId={s.event_id} titre={myStations.length > 1 ? `Joueurs et gagnants · ${s.nom}` : 'Mes joueurs et mes gagnants'} />)}
+      <MonMateriel proId={proId} />
       {sondage ? <SondageLandingPro s={sondage} nomsDuPro={nomsDuPro} /> : null}
 
       <div style={{ ...CARD, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
