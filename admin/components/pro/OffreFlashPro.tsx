@@ -26,7 +26,7 @@ function departParDefaut() {
   return { de: hhmm(d), a: hhmm(f) }
 }
 
-const champ = { height: 48, borderRadius: 12, border: `1.5px solid ${BORD}`, padding: '0 12px', fontSize: 16, fontWeight: 600, fontFamily: 'inherit', color: ENCRE, background: '#fff', width: '100%', boxSizing: 'border-box' } as const
+const champ = { height: 48, borderRadius: 12, border: `1.5px solid ${BORD}`, padding: '0 12px', fontSize: 15, fontWeight: 600, fontFamily: 'inherit', color: ENCRE, background: '#fff', width: '100%', boxSizing: 'border-box' } as const
 const etiquette = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13, fontWeight: 700, color: ENCRE } as const
 
 export default function OffreFlashPro({ proId }: { proId: string }) {
@@ -73,10 +73,10 @@ export default function OffreFlashPro({ proId }: { proId: string }) {
 
   return (
     <div data-offre-flash-pro style={{ maxWidth: 440, margin: '0 auto', color: ENCRE }}>
-      <div style={{ background: '#fff', border: '1px solid #E2DED8', borderRadius: 28, padding: '20px 18px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div style={{ background: '#fff', border: '1px solid #E2DED8', borderRadius: 40, padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 14, minHeight: 'min(780px, calc(100dvh - 150px))', boxSizing: 'border-box' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <Link href={`/pro${q}`} aria-label="Retour" style={{ flex: 'none', width: 44, height: 44, borderRadius: 22, border: `1.5px solid ${BORD}`, display: 'grid', placeItems: 'center', color: ENCRE, textDecoration: 'none', fontSize: 22, fontWeight: 800 }}>‹</Link>
-          <h1 style={{ margin: 0, fontSize: 26, fontWeight: 900, lineHeight: 1.1, flex: 1 }}>{vue === 'liste' ? 'Mes offres flash' : 'Nouvelle offre flash'}</h1>
+          <h1 style={{ margin: 0, fontSize: 28, fontWeight: 800, lineHeight: 1.1, flex: 1 }}>{vue === 'liste' ? <>Mes<br />offres flash</> : <>Nouvelle<br />offre flash</>}</h1>
         </div>
         {vue === 'form' && !indispo && mes.length > 0 && (
           <button type="button" data-voir-mes-offres onClick={() => setVue('liste')} style={{ alignSelf: 'flex-start', minHeight: 40, padding: '0 14px', borderRadius: 20, border: `1.5px solid ${BORD}`, background: '#fff', color: ENCRE, fontFamily: 'inherit', fontWeight: 800, fontSize: 13.5, cursor: 'pointer' }}>
@@ -96,30 +96,31 @@ export default function OffreFlashPro({ proId }: { proId: string }) {
             const on = t.id === type
             return (
               <button key={t.id} type="button" role="radio" aria-checked={on} onClick={() => setType(t.id)}
-                style={{ height: 44, padding: '0 14px', borderRadius: 22, fontFamily: 'inherit', fontSize: 14, fontWeight: 800, cursor: 'pointer',
+                style={{ height: 40, padding: '0 14px', borderRadius: 20, fontFamily: 'inherit', fontSize: 13.5, fontWeight: 800, cursor: 'pointer',
                   background: on ? ENCRE : '#fff', color: on ? '#fff' : ENCRE, border: on ? `1.5px solid ${ENCRE}` : `1.5px solid ${BORD}` }}>{t.label}</button>
             )
           })}
         </div>
 
-        <label style={etiquette}>Votre offre
-          <input data-texte value={texte} maxLength={120} onChange={e => setTexte(e.target.value)} placeholder="Ex. viennoiseries -50 %" style={champ} />
+        <label style={etiquette}>Ton offre
+          <input data-texte value={texte} maxLength={120} onChange={e => setTexte(e.target.value)} placeholder="Viennoiseries -50 % sur les invendus" style={champ} />
         </label>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
           <label style={etiquette}>De<input data-de type="time" value={de} onChange={e => setPlage({ de: e.target.value, a })} style={champ} /></label>
           <label style={etiquette}>À<input data-a type="time" value={a} onChange={e => setPlage({ de, a: e.target.value })} style={champ} /></label>
         </div>
         <label style={etiquette}>Limite (facultatif)
-          <input data-limite type="number" inputMode="numeric" min={1} value={limite} onChange={e => setLimite(e.target.value)} placeholder="Nombre de personnes" style={champ} />
+          <input data-limite type="number" inputMode="numeric" min={1} value={limite} onChange={e => setLimite(e.target.value)} placeholder="15" style={champ} />
         </label>
 
         <div data-apercu style={{ borderRadius: 16, background: '#FFF4EC', border: `1.5px dashed ${ORANGE_FLASH}`, padding: '12px 14px', fontSize: 14, lineHeight: 1.4 }}>
-          <b>Aperçu</b> · {texte.trim() || 'Votre offre'}{lim ? ` · ${libelleLimite(lim)}` : ''}. Sur la carte Flowin{p ? `, de ${heure(p.debut)} à ${heure(p.fin)}` : ''}, après validation par Flowin.
+          <b>Aperçu</b> · Visible sur la carte Flowin et dans ton animation{p ? `, de ${heure(p.debut)} à ${heure(p.fin)}` : ''}.{lim ? ` ${libelleLimite(lim)}.` : ''}
         </div>
 
         {erreur && <div role="alert" style={{ fontSize: 14, fontWeight: 700, color: '#B91C1C' }}>{erreur}</div>}
-        {!proId && <div style={{ fontSize: 14, color: GRIS }}>Ouvrez cette page depuis votre espace pro.</div>}
+        {!proId && <div style={{ fontSize: 14, color: GRIS }}>Ouvre cette page depuis ton espace pro.</div>}
 
+        <div style={{ flex: 1 }} />
         <button type="button" data-lancer onClick={lancer} disabled={!pret || envoi}
           style={{ height: 56, borderRadius: 28, border: 0, background: pret ? ORANGE_FLASH : '#F3C9AE', color: '#fff', fontFamily: 'inherit', fontWeight: 800, fontSize: 17, cursor: pret ? 'pointer' : 'default' }}>
           {envoi ? 'Envoi…' : 'Lancer l’offre flash'}
