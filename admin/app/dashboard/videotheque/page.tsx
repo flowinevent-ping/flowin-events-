@@ -12,12 +12,13 @@ import { PageHeader } from '@/components/dashboard/DashboardUI'
 import { supabase } from '@/lib/supabase'
 import VIDEOS from '@/lib/videotheque.json'
 
-type Video = { doublonDe?: string; chemin: string; dossier: string; nom: string; taille: number; duree: number | null; son: boolean; largeur: number | null; hauteur: number | null }
+type Video = { vignette?: string; doublonDe?: string; chemin: string; dossier: string; nom: string; taille: number; duree: number | null; son: boolean; largeur: number | null; hauteur: number | null }
 const LISTE = VIDEOS as Video[]
 const CLE_LOCALE = 'flowin_videos_retirees'
 
 const mo = (o: number) => (o / 1048576).toFixed(1).replace('.', ',') + ' Mo'
-const mmss = (s: number | null) => s == null ? '—' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+/* « 45 s » et non « 0:45 » (lu « 0 minute » : Romain, 09/12). */
+const mmss = (s: number | null) => s == null ? '—' : s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')}`
 const nomDossier = (d: string) => d === 'animations' ? 'Animations (cartes outils)' : d.replace(/^nds\/kit-digital\//, 'Kit NDS · ').replace(/^videos\//, 'Vidéos ').replace(/^videos$/, 'Films de présentation')
 
 function lireLocal(): string[] { try { return JSON.parse(localStorage.getItem(CLE_LOCALE) || '[]') } catch { return [] } }
@@ -52,6 +53,19 @@ export default function Page() {
     }
   }
 
+  /** Corbeille en lot (tri rapide) : doublons, anciennes versions, dossier entier. */
+  async function retirerPlusieurs(chemins: string[]) {
+    const n = new Set(retirees); chemins.forEach(c => n.add(c))
+    setRetirees(n); ecrireLocal(Array.from(n))
+    if (enBase && chemins.length) {
+      const r = await supabase.from('videos_retirees').upsert(chemins.map(chemin => ({ chemin })), { onConflict: 'chemin' })
+      if (r.error) setEnBase(false)
+    }
+  }
+  const ANCIENNES = /^videos\/v[4-8]$/
+  const nbDoublons = LISTE.filter(v => v.doublonDe && !retirees.has(v.chemin)).length
+  const nbAnciennes = LISTE.filter(v => ANCIENNES.test(v.dossier) && !retirees.has(v.chemin)).length
+
   const dossiers = useMemo(() => Array.from(new Set(LISTE.map(v => v.dossier))), [])
   const visibles = LISTE.filter(v => (vue === 'corbeille') === retirees.has(v.chemin))
     .filter(v => !dossier || v.dossier === dossier)
@@ -80,17 +94,24 @@ export default function Page() {
             <button key={d} style={puce(dossier === d)} onClick={() => setDossier(d)}>{nomDossier(d)}</button>
           ))}
         </div>
+        {vue === 'liste' && (
+          <div style={{ padding: '0 16px 10px', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {nbDoublons > 0 && <button className="sa-btn sm" style={{ minHeight: 44 }} onClick={() => retirerPlusieurs(LISTE.filter(v => v.doublonDe).map(v => v.chemin))}>Corbeille : les {nbDoublons} doublons</button>}
+            {nbAnciennes > 0 && <button className="sa-btn sm" style={{ minHeight: 44 }} onClick={() => retirerPlusieurs(LISTE.filter(v => ANCIENNES.test(v.dossier)).map(v => v.chemin))}>Corbeille : anciennes versions v4 à v8 ({nbAnciennes})</button>}
+            {dossier && <button className="sa-btn sm" style={{ minHeight: 44 }} onClick={() => retirerPlusieurs(visibles.map(v => v.chemin))}>Corbeille : tout ce dossier ({visibles.length})</button>}
+          </div>
+        )}
         {enBase === false && (
           <div style={{ margin: '0 16px 10px', background: '#FEF3C7', color: '#7A4B00', borderRadius: 10, padding: '10px 12px', fontSize: 13, fontWeight: 600 }}>
             Corbeille gardée dans ce navigateur seulement (table de la base pas encore installée).
           </div>
         )}
         {visibles.length === 0 && <div style={{ padding: 24, color: 'var(--sa-muted)', fontSize: 14 }}>{vue === 'corbeille' ? 'Corbeille vide.' : 'Aucune vidéo.'}</div>}
-        <div style={{ padding: '0 16px 20px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 14 }}>
+        <div style={{ padding: '0 16px 20px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 10 }}>
           {visibles.map(v => (
             <div key={v.chemin} style={{ border: '1px solid var(--sa-border)', borderRadius: 12, overflow: 'hidden', background: '#fff', display: 'flex', flexDirection: 'column' }}>
-              <video src={v.chemin} controls preload="none" playsInline
-                style={{ width: '100%', aspectRatio: v.largeur && v.hauteur ? `${v.largeur} / ${v.hauteur}` : '16 / 9', maxHeight: 360, background: '#0B1220', objectFit: 'contain' }} />
+              <video src={v.chemin} poster={v.vignette} controls preload="none" playsInline
+                style={{ width: '100%', aspectRatio: v.largeur && v.hauteur ? `${v.largeur} / ${v.hauteur}` : '16 / 9', maxHeight: 240, background: '#0B1220', objectFit: 'contain' }} />
               <div style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>
                 <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--sa-text)', wordBreak: 'break-word' }}>{v.nom.replace(/\.mp4$/i, '')}</div>
                 <div style={{ fontSize: 12.5, color: 'var(--sa-muted)' }}>{nomDossier(v.dossier)}</div>
