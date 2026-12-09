@@ -7,7 +7,8 @@
   "duree": 23,
   "son": false,
   "largeur": 720,
-  "hauteur": 1280
+  "hauteur": 1280,
+  "vignette": "/videotheque-vignettes/8059e68e5aea.jpg"
  },
  {
   "chemin": "/animations/anim-commerce-plug-play.mp4",
@@ -17,7 +18,8 @@
   "duree": 93,
   "son": false,
   "largeur": 720,
-  "hauteur": 1280
+  "hauteur": 1280,
+  "vignette": "/videotheque-vignettes/07fb79bcab10.jpg"
  },
  {
   "chemin": "/animations/anim-commerces-sponsors-courte.mp4",
@@ -27,7 +29,8 @@
   "duree": 24,
   "son": false,
   "largeur": 720,
-  "hauteur": 1280
+  "hauteur": 1280,
+  "vignette": "/videotheque-vignettes/d4b616162217.jpg"
  },
  {
   "chemin": "/animations/anim-commerces-sponsors.mp4",
@@ -37,7 +40,8 @@
   "duree": 62,
   "son": false,
   "largeur": 720,
-  "hauteur": 1280
+  "hauteur": 1280,
+  "vignette": "/videotheque-vignettes/8d4e2301d28e.jpg"
  },
  {
   "chemin": "/animations/anim-organisateur-courte.mp4",
@@ -47,7 +51,8 @@
   "duree": 24,
   "son": false,
   "largeur": 720,
-  "hauteur": 1280
+  "hauteur": 1280,
+  "vignette": "/videotheque-vignettes/5588679deabd.jpg"
  },
  {
   "chemin": "/animations/anim-organisateur.mp4",
@@ -57,7 +62,8 @@
   "duree": 73,
   "son": false,
   "largeur": 720,
-  "hauteur": 1280
+  "hauteur": 1280,
+  "vignette": "/videotheque-vignettes/6cb141738834.jpg"
  },
  {
   "chemin": "/animations/anim-participant-commerces-courte.mp4",
@@ -67,7 +73,8 @@
   "duree": 24,
   "son": false,
   "largeur": 720,
-  "hauteur": 1280
+  "hauteur": 1280,
+  "vignette": "/videotheque-vignettes/b83a619f02e5.jpg"
  },
  {
   "chemin": "/animations/anim-participant-commerces.mp4",
@@ -77,7 +84,8 @@
   "duree": 63,
   "son": false,
   "largeur": 720,
-  "hauteur": 1280
+  "hauteur": 1280,
+  "vignette": "/videotheque-vignettes/700476dd7787.jpg"
  },
  {
   "chemin": "/animations/anim-participant-super-event-courte.mp4",
@@ -87,7 +95,8 @@
   "duree": 25,
   "son": false,
   "largeur": 720,
-  "hauteur": 1280
+  "hauteur": 1280,
+  "vignette": "/videotheque-vignettes/a10fd218677c.jpg"
  },
  {
   "chemin": "/animations/anim-participant-super-event.mp4",
@@ -97,7 +106,8 @@
   "duree": 71,
   "son": false,
   "largeur": 720,
-  "hauteur": 1280
+  "hauteur": 1280,
+  "vignette": "/videotheque-vignettes/3430a2894dd2.jpg"
  },
  {
   "chemin": "/nds/jeu-video-16x9.mp4",
@@ -107,7 +117,8 @@
   "duree": 31,
   "son": false,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/251f7c3b2810.jpg"
  },
  {
   "chemin": "/nds/spot-nds2026-16x9.mp4",
@@ -117,7 +128,8 @@
   "duree": 37,
   "son": false,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/7583b1330631.jpg"
  },
  {
   "chemin": "/nds/kit-digital/bergerie/video-bergerie-9x16.mp4",
@@ -127,7 +139,8 @@
   "duree": 41,
   "son": true,
   "largeur": 512,
-  "hauteur": 768
+  "hauteur": 768,
+  "vignette": "/videotheque-vignettes/11ce99d57577.jpg"
  },
  {
   "chemin": "/nds/kit-digital/carrosserie-gp/video-carrosserie-gp-9x16.mp4",
@@ -137,7 +150,8 @@
   "duree": 41,
   "son": true,
   "largeur": 512,
-  "hauteur": 768
+  "hauteur": 768,
+  "vignette": "/videotheque-vignettes/f5ed7e984d76.jpg"
  },
  {
   "chemin": "/nds/kit-digital/charvolin/video-charvolin-9x16.mp4",
@@ -147,7 +161,8 @@
   "duree": 41,
   "son": true,
   "largeur": 512,
-  "hauteur": 768
+  "hauteur": 768,
+  "vignette": "/videotheque-vignettes/a917073feabd.jpg"
  },
  {
   "chemin": "/nds/kit-digital/giordano/video-giordano-9x16.mp4",
@@ -157,7 +172,8 @@
   "duree": 41,
   "son": true,
   "largeur": 512,
-  "hauteur": 768
+  "hauteur": 768,
+  "vignette": "/videotheque-vignettes/e23c6d62e2c3.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/nds-ecrans-9x16.mp4",
@@ -167,7 +183,8 @@
   "duree": 40,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/375808482687.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/nds-fb-16x9.mp4",
@@ -177,7 +194,8 @@
   "duree": 40,
   "son": false,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/b1c04df806e2.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/nds-insta-9x16.mp4",
@@ -187,7 +205,8 @@
   "duree": 40,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/486aaa6608b8.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/nds-lancement-jeux-9x16.mp4",
@@ -197,7 +216,8 @@
   "duree": 37,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/a177f50dba14.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/nds-partenaire-16x9.mp4",
@@ -207,7 +227,8 @@
   "duree": 34,
   "son": false,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/fa57998ccb7d.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/nds-partenaire-9x16.mp4",
@@ -218,6 +239,7 @@
   "son": false,
   "largeur": 1080,
   "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/4eb2ebe07a29.jpg",
   "doublonDe": "/nds/kit-digital/nds/nds-insta-9x16.mp4"
  },
  {
@@ -229,6 +251,7 @@
   "son": false,
   "largeur": 1080,
   "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/4058fdff25ef.jpg",
   "doublonDe": "/nds/kit-digital/nds/nds-insta-9x16.mp4"
  },
  {
@@ -239,7 +262,8 @@
   "duree": 37,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/752c69e93d4c.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/video-ecran-8-partenaires.mp4",
@@ -249,7 +273,8 @@
   "duree": 37,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/22553ed9b9fa.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/video-ecran-partenaires-maj.mp4",
@@ -259,7 +284,8 @@
   "duree": 37,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/0701c177bd25.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/video-nds-9x16.mp4",
@@ -269,7 +295,8 @@
   "duree": 41,
   "son": true,
   "largeur": 512,
-  "hauteur": 768
+  "hauteur": 768,
+  "vignette": "/videotheque-vignettes/3040bb923819.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/video-reseaux-nds.mp4",
@@ -279,7 +306,8 @@
   "duree": 41,
   "son": true,
   "largeur": 512,
-  "hauteur": 768
+  "hauteur": 768,
+  "vignette": "/videotheque-vignettes/89ebd71ddfce.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds-digital/video-nds-digital-9x16.mp4",
@@ -290,6 +318,7 @@
   "son": true,
   "largeur": 512,
   "hauteur": 768,
+  "vignette": "/videotheque-vignettes/023e42952442.jpg",
   "doublonDe": "/nds/kit-digital/nds/video-nds-9x16.mp4"
  },
  {
@@ -300,7 +329,8 @@
   "duree": 5,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/825ddfbc0119.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/clips/2-billets-a-gagner.mp4",
@@ -310,7 +340,8 @@
   "duree": 6,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/be2ed5517f5b.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/clips/3-stations.mp4",
@@ -320,7 +351,8 @@
   "duree": 5,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/86f184a3e273.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/clips/4-cumule.mp4",
@@ -330,7 +362,8 @@
   "duree": 5,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/77ff5cdbdaed.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/clips/5-partenaires-bergerie-allianz.mp4",
@@ -340,7 +373,8 @@
   "duree": 7,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/9e89abad0320.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/clips/5-partenaires.mp4",
@@ -350,7 +384,8 @@
   "duree": 7,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/a63c3ea33079.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/clips/6-finale-qr.mp4",
@@ -360,7 +395,8 @@
   "duree": 11,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/7bbe43f89b1f.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/clips/base-40s-complete.mp4",
@@ -370,7 +406,8 @@
   "duree": 40,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/201120d91f8a.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/clips/mur-logos-8-noqr.mp4",
@@ -380,7 +417,8 @@
   "duree": 7,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/b76456f07707.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/ecrans-v2/video-ecran-4slides-27s.mp4",
@@ -390,7 +428,8 @@
   "duree": 27,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/da5f598ca4e3.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/masters/master-lancement-reseau-noqr.mp4",
@@ -400,7 +439,8 @@
   "duree": 40,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/dbcb70134e0a.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/masters/MASTER-reseau-CORRECT.mp4",
@@ -410,7 +450,8 @@
   "duree": 41,
   "son": true,
   "largeur": 512,
-  "hauteur": 768
+  "hauteur": 768,
+  "vignette": "/videotheque-vignettes/b64383053421.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/montage/fond-anime-loop-10s.mp4",
@@ -420,7 +461,8 @@
   "duree": 10,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/1dd3fadbe9c8.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/refs-romain/LANCEMENT_capcut_montage-son_REF.mp4",
@@ -430,7 +472,8 @@
   "duree": 41,
   "son": true,
   "largeur": 512,
-  "hauteur": 768
+  "hauteur": 768,
+  "vignette": "/videotheque-vignettes/1a6d6529b3c7.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nds/refs-romain/LANCEMENT_JEUX_RESEAUX_ref.mp4",
@@ -441,6 +484,7 @@
   "son": true,
   "largeur": 512,
   "hauteur": 768,
+  "vignette": "/videotheque-vignettes/40ac37433753.jpg",
   "doublonDe": "/nds/kit-digital/nds/refs-romain/LANCEMENT_capcut_montage-son_REF.mp4"
  },
  {
@@ -451,7 +495,8 @@
   "duree": 37,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/518cf84f38e8.jpg"
  },
  {
   "chemin": "/nds/kit-digital/nook/video-nook-9x16.mp4",
@@ -461,7 +506,8 @@
   "duree": 41,
   "son": true,
   "largeur": 512,
-  "hauteur": 768
+  "hauteur": 768,
+  "vignette": "/videotheque-vignettes/09d5fb26db54.jpg"
  },
  {
   "chemin": "/nds/kit-digital/pegase/video-pegase-9x16.mp4",
@@ -471,7 +517,8 @@
   "duree": 41,
   "son": true,
   "largeur": 512,
-  "hauteur": 768
+  "hauteur": 768,
+  "vignette": "/videotheque-vignettes/3b250550ae09.jpg"
  },
  {
   "chemin": "/nds/kit-digital/utile/video-utile-9x16.mp4",
@@ -481,7 +528,8 @@
   "duree": 41,
   "son": true,
   "largeur": 512,
-  "hauteur": 768
+  "hauteur": 768,
+  "vignette": "/videotheque-vignettes/1a7afb127763.jpg"
  },
  {
   "chemin": "/nds/visuels/nds-ecrans-kinetic-9x16.mp4",
@@ -491,7 +539,8 @@
   "duree": 15,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/85c35a9a7058.jpg"
  },
  {
   "chemin": "/nds/visuels/nds-ecrans-kinetic40-9x16.mp4",
@@ -502,6 +551,7 @@
   "son": false,
   "largeur": 1080,
   "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/7d9429cadddf.jpg",
   "doublonDe": "/nds/kit-digital/nds/clips/base-40s-complete.mp4"
  },
  {
@@ -512,7 +562,8 @@
   "duree": 25,
   "son": false,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/ae5ba84eec22.jpg"
  },
  {
   "chemin": "/nds/visuels/nds-partenaire-video-16x9.mp4",
@@ -523,6 +574,7 @@
   "son": false,
   "largeur": 1920,
   "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/9cbeb6ec2492.jpg",
   "doublonDe": "/nds/kit-digital/nds/nds-partenaire-16x9.mp4"
  },
  {
@@ -533,7 +585,8 @@
   "duree": 40,
   "son": false,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/d686d7e3767b.jpg"
  },
  {
   "chemin": "/nds/visuels/nds-pro-bergerie-9x16.mp4",
@@ -543,7 +596,8 @@
   "duree": 40,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/a36446d49f68.jpg"
  },
  {
   "chemin": "/nds/visuels/nds-pro-carrosserie-gp-9x16.mp4",
@@ -553,7 +607,8 @@
   "duree": 40,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/38055391c6fe.jpg"
  },
  {
   "chemin": "/nds/visuels/nds-pro-charvolin-9x16.mp4",
@@ -563,7 +618,8 @@
   "duree": 40,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/bf9f460fdfd2.jpg"
  },
  {
   "chemin": "/nds/visuels/nds-pro-giordano-9x16.mp4",
@@ -573,7 +629,8 @@
   "duree": 40,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/42255d1cfab7.jpg"
  },
  {
   "chemin": "/nds/visuels/nds-pro-nook-9x16.mp4",
@@ -583,7 +640,8 @@
   "duree": 40,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/f76250784e7f.jpg"
  },
  {
   "chemin": "/nds/visuels/nds-pro-out-70s-16x9.mp4",
@@ -593,7 +651,8 @@
   "duree": 70,
   "son": false,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/854ab20356cf.jpg"
  },
  {
   "chemin": "/nds/visuels/nds-pro-out-76s-16x9.mp4",
@@ -603,7 +662,8 @@
   "duree": 76,
   "son": false,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/d4f36050cc9b.jpg"
  },
  {
   "chemin": "/nds/visuels/nds-pro-pegase-9x16.mp4",
@@ -613,7 +673,8 @@
   "duree": 40,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/8ca5244d2d37.jpg"
  },
  {
   "chemin": "/nds/visuels/nds-pro-utile-9x16.mp4",
@@ -623,7 +684,8 @@
   "duree": 40,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/dc71ef4ef1ac.jpg"
  },
  {
   "chemin": "/nds/visuels/nds-social-festival-digital-16x9.mp4",
@@ -633,7 +695,8 @@
   "duree": 40,
   "son": false,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/92892bcfb634.jpg"
  },
  {
   "chemin": "/nds/visuels/nds-social-festival-digital-9x16.mp4",
@@ -643,7 +706,8 @@
   "duree": 40,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/21bc6bf6ca94.jpg"
  },
  {
   "chemin": "/nds/visuels/nds-social-kinetic40-1x1.mp4",
@@ -653,7 +717,8 @@
   "duree": 40,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/2b42d8032bca.jpg"
  },
  {
   "chemin": "/nds/visuels/nds-spot-nds2026-16x9.mp4",
@@ -664,6 +729,7 @@
   "son": false,
   "largeur": 1920,
   "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/69447194b94d.jpg",
   "doublonDe": "/nds/spot-nds2026-16x9.mp4"
  },
  {
@@ -674,7 +740,8 @@
   "duree": 41,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/52b40717de5e.jpg"
  },
  {
   "chemin": "/nds/visuels-src/sources-video/bergerie-video-complete-TEST.mp4",
@@ -684,7 +751,8 @@
   "duree": 41,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/fafcd27ac666.jpg"
  },
  {
   "chemin": "/videos/flowin-animation-presentation.mp4",
@@ -694,7 +762,8 @@
   "duree": 27,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/768e344c9d48.jpg"
  },
  {
   "chemin": "/videos/flowin-film-participant.mp4",
@@ -704,7 +773,8 @@
   "duree": 34,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/b84eaf547b96.jpg"
  },
  {
   "chemin": "/videos/flowin-film-pro.mp4",
@@ -714,7 +784,8 @@
   "duree": 40,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/eee989866179.jpg"
  },
  {
   "chemin": "/videos/flowin-parcours-commercant.mp4",
@@ -724,7 +795,8 @@
   "duree": 35,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/9cc6d401328a.jpg"
  },
  {
   "chemin": "/videos/flowin-super-event-presentation.mp4",
@@ -734,7 +806,8 @@
   "duree": 27,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/2a1aa694a367.jpg"
  },
  {
   "chemin": "/videos/v10/a-acc.mp4",
@@ -744,7 +817,8 @@
   "duree": 38,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/adc83a7d8659.jpg"
  },
  {
   "chemin": "/videos/v10/a-com.mp4",
@@ -754,7 +828,8 @@
   "duree": 46,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/2fd274d143c7.jpg"
  },
  {
   "chemin": "/videos/v10/a-flash.mp4",
@@ -764,7 +839,8 @@
   "duree": 14,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/259c5a3c5fb5.jpg"
  },
  {
   "chemin": "/videos/v10/a-multi.mp4",
@@ -774,7 +850,8 @@
   "duree": 37,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/fd8cb97b0252.jpg"
  },
  {
   "chemin": "/videos/v10/a-part.mp4",
@@ -784,7 +861,8 @@
   "duree": 31,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/f8f33e47a0f9.jpg"
  },
  {
   "chemin": "/videos/v10/a-pb.mp4",
@@ -794,7 +872,8 @@
   "duree": 20,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/b3fbee39b6dc.jpg"
  },
  {
   "chemin": "/videos/v10/a-pb2.mp4",
@@ -804,7 +883,8 @@
   "duree": 20,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/d6e20de03100.jpg"
  },
  {
   "chemin": "/videos/v10/a-quartier.mp4",
@@ -814,7 +894,8 @@
   "duree": 35,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/6ebc85530b7d.jpg"
  },
  {
   "chemin": "/videos/v10/se-org.mp4",
@@ -824,7 +905,8 @@
   "duree": 54,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/fcb2f1819471.jpg"
  },
  {
   "chemin": "/videos/v10/se-part.mp4",
@@ -834,7 +916,8 @@
   "duree": 37,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/ec58167f5811.jpg"
  },
  {
   "chemin": "/videos/v4/f1-15s.mp4",
@@ -844,7 +927,8 @@
   "duree": 15,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/7ac5cdd7e128.jpg"
  },
  {
   "chemin": "/videos/v4/f1-commerce.mp4",
@@ -854,7 +938,8 @@
   "duree": 53,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/f641164387e1.jpg"
  },
  {
   "chemin": "/videos/v4/f2-15s.mp4",
@@ -864,7 +949,8 @@
   "duree": 15,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/5f4a2ca80485.jpg"
  },
  {
   "chemin": "/videos/v4/f2-participant-animation.mp4",
@@ -874,7 +960,8 @@
   "duree": 31,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/43ec9f069f62.jpg"
  },
  {
   "chemin": "/videos/v4/f3-15s.mp4",
@@ -884,7 +971,8 @@
   "duree": 15,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/74ca47fbf5e1.jpg"
  },
  {
   "chemin": "/videos/v4/f3-organisateur.mp4",
@@ -894,7 +982,8 @@
   "duree": 52,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/f8462ed68233.jpg"
  },
  {
   "chemin": "/videos/v4/f4-15s.mp4",
@@ -904,7 +993,8 @@
   "duree": 15,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/ce1dfb8b074c.jpg"
  },
  {
   "chemin": "/videos/v4/f4-commerce-super-event.mp4",
@@ -914,7 +1004,8 @@
   "duree": 38,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/79e0cf9aec66.jpg"
  },
  {
   "chemin": "/videos/v4/f5-15s.mp4",
@@ -924,7 +1015,8 @@
   "duree": 15,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/12556ac88c24.jpg"
  },
  {
   "chemin": "/videos/v4/f5-participant-super-event.mp4",
@@ -934,7 +1026,8 @@
   "duree": 38,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/282148212020.jpg"
  },
  {
   "chemin": "/videos/v5/l3-animation-16x9.mp4",
@@ -944,7 +1037,8 @@
   "duree": 63,
   "son": false,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/5f7a14366e2b.jpg"
  },
  {
   "chemin": "/videos/v5/l3-animation-9x16.mp4",
@@ -954,7 +1048,8 @@
   "duree": 63,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/5c5be028317a.jpg"
  },
  {
   "chemin": "/videos/v5/l4-super-event-16x9.mp4",
@@ -964,7 +1059,8 @@
   "duree": 64,
   "son": false,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/a22801f5c521.jpg"
  },
  {
   "chemin": "/videos/v5/l4-super-event-9x16.mp4",
@@ -974,7 +1070,8 @@
   "duree": 64,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/ac9e187d3294.jpg"
  },
  {
   "chemin": "/videos/v5/l5-utilisateur-16x9.mp4",
@@ -984,7 +1081,8 @@
   "duree": 49,
   "son": false,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/dbd42a150468.jpg"
  },
  {
   "chemin": "/videos/v5/l5-utilisateur-9x16.mp4",
@@ -994,7 +1092,8 @@
   "duree": 49,
   "son": false,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/3ae7835fcf56.jpg"
  },
  {
   "chemin": "/videos/v6/l3-animation-15s.mp4",
@@ -1004,7 +1103,8 @@
   "duree": 15,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/cf6b2b4bb066.jpg"
  },
  {
   "chemin": "/videos/v6/l3-animation-16x9.mp4",
@@ -1014,7 +1114,8 @@
   "duree": 73,
   "son": true,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/929b0c72b361.jpg"
  },
  {
   "chemin": "/videos/v6/l3-animation-30s.mp4",
@@ -1024,7 +1125,8 @@
   "duree": 30,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/8e723ba98310.jpg"
  },
  {
   "chemin": "/videos/v6/l3-animation-9x16.mp4",
@@ -1034,7 +1136,8 @@
   "duree": 73,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/351a290f1939.jpg"
  },
  {
   "chemin": "/videos/v6/l4-super-event-15s.mp4",
@@ -1044,7 +1147,8 @@
   "duree": 15,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/f4d599bca926.jpg"
  },
  {
   "chemin": "/videos/v6/l4-super-event-16x9.mp4",
@@ -1054,7 +1158,8 @@
   "duree": 67,
   "son": true,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/3ff70a856d29.jpg"
  },
  {
   "chemin": "/videos/v6/l4-super-event-30s.mp4",
@@ -1064,7 +1169,8 @@
   "duree": 30,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/da137d69ebbf.jpg"
  },
  {
   "chemin": "/videos/v6/l4-super-event-9x16.mp4",
@@ -1074,7 +1180,8 @@
   "duree": 67,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/439b5b42e68a.jpg"
  },
  {
   "chemin": "/videos/v6/l5se-participant-15s.mp4",
@@ -1084,7 +1191,8 @@
   "duree": 15,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/ba3729883dce.jpg"
  },
  {
   "chemin": "/videos/v6/l5se-participant-16x9.mp4",
@@ -1094,7 +1202,8 @@
   "duree": 44,
   "son": true,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/3cd7717314a0.jpg"
  },
  {
   "chemin": "/videos/v6/l5se-participant-30s.mp4",
@@ -1104,7 +1213,8 @@
   "duree": 30,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/c3df7b8c7b43.jpg"
  },
  {
   "chemin": "/videos/v6/l5se-participant-9x16.mp4",
@@ -1114,7 +1224,8 @@
   "duree": 44,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/49404fa980a3.jpg"
  },
  {
   "chemin": "/videos/v7/l3-animation-30s-16x9.mp4",
@@ -1124,7 +1235,8 @@
   "duree": 30,
   "son": true,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/bc42d1b605e5.jpg"
  },
  {
   "chemin": "/videos/v7/l3-animation-30s-9x16.mp4",
@@ -1134,7 +1246,8 @@
   "duree": 30,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/8f1c80073c5e.jpg"
  },
  {
   "chemin": "/videos/v7/l3-animation-45s-16x9.mp4",
@@ -1144,7 +1257,8 @@
   "duree": 45,
   "son": true,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/0b1ce66b1a28.jpg"
  },
  {
   "chemin": "/videos/v7/l3-animation-45s-9x16.mp4",
@@ -1154,7 +1268,8 @@
   "duree": 45,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/87657e4cc4d6.jpg"
  },
  {
   "chemin": "/videos/v8/l3-animation-court-16x9.mp4",
@@ -1164,7 +1279,8 @@
   "duree": 42,
   "son": true,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/3b2b4364720d.jpg"
  },
  {
   "chemin": "/videos/v8/l3-animation-court-9x16.mp4",
@@ -1174,7 +1290,8 @@
   "duree": 42,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/d6859588805a.jpg"
  },
  {
   "chemin": "/videos/v8/l3-animation-long-16x9.mp4",
@@ -1184,7 +1301,8 @@
   "duree": 60,
   "son": true,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/7c053d2951c9.jpg"
  },
  {
   "chemin": "/videos/v8/l3-animation-long-9x16.mp4",
@@ -1194,7 +1312,8 @@
   "duree": 60,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/1d3080c8f755.jpg"
  },
  {
   "chemin": "/videos/v8/l4-super-event-court-16x9.mp4",
@@ -1204,7 +1323,8 @@
   "duree": 38,
   "son": true,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/0b694ecea6e7.jpg"
  },
  {
   "chemin": "/videos/v8/l4-super-event-court-9x16.mp4",
@@ -1214,7 +1334,8 @@
   "duree": 38,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/010f6a2c224e.jpg"
  },
  {
   "chemin": "/videos/v8/l4-super-event-long-16x9.mp4",
@@ -1224,7 +1345,8 @@
   "duree": 53,
   "son": true,
   "largeur": 1920,
-  "hauteur": 1080
+  "hauteur": 1080,
+  "vignette": "/videotheque-vignettes/0cbeb29f4adc.jpg"
  },
  {
   "chemin": "/videos/v8/l4-super-event-long-9x16.mp4",
@@ -1234,7 +1356,8 @@
   "duree": 53,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/fbd7da399231.jpg"
  },
  {
   "chemin": "/videos/v9/a-com.mp4",
@@ -1244,7 +1367,8 @@
   "duree": 33,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/084eb574186b.jpg"
  },
  {
   "chemin": "/videos/v9/a-part.mp4",
@@ -1254,7 +1378,8 @@
   "duree": 33,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/9945294013f4.jpg"
  },
  {
   "chemin": "/videos/v9/se-org.mp4",
@@ -1264,7 +1389,8 @@
   "duree": 54,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/87ef5ddddbc4.jpg"
  },
  {
   "chemin": "/videos/v9/se-part.mp4",
@@ -1274,6 +1400,7 @@
   "duree": 34,
   "son": true,
   "largeur": 1080,
-  "hauteur": 1920
+  "hauteur": 1920,
+  "vignette": "/videotheque-vignettes/927ed942d58b.jpg"
  }
 ]

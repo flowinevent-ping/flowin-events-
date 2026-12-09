@@ -26,6 +26,14 @@ function parcourir(d) {
 }
 parcourir(racine)
 liste.sort((a, b) => a.dossier.localeCompare(b.dossier) || a.nom.localeCompare(b.nom))
+/* Vignettes : une image par vidéo (admin/public/videotheque-vignettes), pour trier sans lancer les vidéos. */
+
+for (const v of liste) {
+  const nom = createHash('md5').update(v.chemin).digest('hex').slice(0, 12) + '.jpg'
+  const sortie = 'public/videotheque-vignettes/' + nom
+  try { statSync(sortie) } catch { try { execFileSync('ffmpeg', ['-v', 'error', '-ss', String(Math.max(1, Math.floor((v.duree || 4) * 0.35))), '-i', 'public' + v.chemin, '-frames:v', '1', '-vf', 'scale=240:-2', '-q:v', '6', sortie]) } catch { /* vignette absente */ } }
+  v.vignette = '/videotheque-vignettes/' + nom
+}
 /* Doublons : même contenu exact qu'un fichier déjà listé (empreinte identique). */
 const premier = {}
 for (const v of liste) { if (premier[v.empreinte]) v.doublonDe = premier[v.empreinte]; else premier[v.empreinte] = v.chemin; delete v.empreinte }

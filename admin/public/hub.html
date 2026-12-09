@@ -43,70 +43,87 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
 .msg{margin-top:8px;font-size:13.5px;color:var(--blue);font-weight:700;min-height:18px}
 .inst{margin-top:18px;padding:12px 14px;border-radius:12px;background:#EEF2FB;font-size:13.5px}
 .inst[hidden]{display:none}
+.dec{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dec button{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:118px;padding:14px;border-radius:16px;background:#fff;border:1px solid var(--line);color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}
+.dec .pl{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center}
+.dec .se .pl{background:var(--orange)}
+.dec b{font-size:15px}
+.dec small{display:block;margin-top:2px;font-size:12.5px;color:var(--mute)}
+.vid{position:fixed;inset:0;z-index:50;background:rgba(11,18,32,.9);display:flex;align-items:center;justify-content:center;padding:16px}
+.vid[hidden]{display:none}
+.vid .box{position:relative;width:min(100%,420px)}
+.vid video{width:100%;max-height:calc(100dvh - 32px);border-radius:16px;background:#000;display:block}
+.vid .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--ink);font-size:22px;font-weight:800;cursor:pointer}
 .qrs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .qr{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center}
 .qr img{width:100%;height:auto;display:block;border-radius:8px}
 .qr b{display:block;font-size:13.5px;margin-top:6px}
+/* Refonte 09/12 : page courte, une action par bloc */
+.acc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.acc a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;min-height:84px;border-radius:14px;background:#fff;border:1px solid var(--line);text-decoration:none;color:var(--ink);text-align:center}
+.acc .ic{width:40px;height:40px;border-radius:12px;background:#EAF0FB;color:var(--blue);display:flex;align-items:center;justify-content:center}
+.acc .ic svg{width:22px;height:22px}
+.acc .se .ic{background:#FDEBDD;color:var(--orange)}
+.acc b{font-size:13px;line-height:1.15}
+.carte{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;gap:4px}
+.seg button{min-height:44px;border:0;border-radius:9px;background:transparent;font-weight:800;font-size:14.5px;font-family:inherit;color:var(--mute);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(27,58,92,.12)}
+.qrgrand{display:flex;flex-direction:column;align-items:center;gap:6px;margin:12px 0}
+.qrgrand img{width:min(56vw,220px);height:auto;display:block}
+.qrgrand small{font-size:13px;color:var(--mute);text-align:center}
+.jeux2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.jeux2 a{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 10px;border-radius:14px;background:#fff;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:800;font-size:13.5px}
+.jeux2 .ic{width:30px;height:30px;border-radius:9px;background:#EAF0FB;color:var(--blue);display:flex;align-items:center;justify-content:center;flex:none}
+.jeux2 .ic svg{width:19px;height:19px}
+.dec button{min-height:64px;flex-direction:row;align-items:center}
+.dec .pl{width:38px;height:38px;flex:none}
+h2{margin:16px 0 8px}
+.inst{font-size:13px;padding:10px 12px;margin-top:14px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="logo"><span class="dot"></span><span>Flow<em>in</em> Event</span></div>
-  <p class="sous">Mes accès</p>
 
-  <div class="grid">
-    <a class="v" href="/admin-app.html">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
-      <span><b>Admin</b><small>Super Admin</small></span>
-    </a>
-    <a class="v" href="/pro-app.html">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/><path d="M5 12v8h14v-8"/></svg></span>
-      <span><b>Profil pro</b><small>Mon commerce</small></span>
-    </a>
-    <a class="v" href="/joueur-app.html">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span>
-      <span><b>Animation</b><small>Côté participant</small></span>
-    </a>
-    <a class="v se" href="/se/se-nds-2026">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg></span>
-      <span><b>Super Event</b><small>Page publique</small></span>
-    </a>
+  <h2>Mes accès</h2>
+  <div class="acc">
+    <a href="/admin-app.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span><b>Admin</b></a>
+    <a href="/pro-app.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/><path d="M5 12v8h14v-8"/></svg></span><b>Espace pro</b></a>
+    <a href="/joueur-app.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span><b>Joueur</b></a>
+    <a class="se" href="/se/se-nds-2026"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg></span><b>Super Event</b></a>
   </div>
 
-  <h2>Voir tourner un jeu</h2>
-  <div class="grid jeux">
-    <a class="v" href="/jouer?m=spin">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.8"/><path d="M12 3v7.2M12 13.8V21M3 12h7.2M13.8 12H21M5.6 5.6l5.1 5.1M13.3 13.3l5.1 5.1M18.4 5.6l-5.1 5.1M10.7 13.3l-5.1 5.1"/></svg></span>
-      <b>Roue</b>
-    </a>
-    <a class="v" href="/jouer?m=tombola">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8z"/><path d="M14.5 6v12" stroke-dasharray="2 2.4"/></svg></span>
-      <b>Tombola</b>
-    </a>
-    <a class="v" href="/jouer?m=quiz">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 9a3.5 3.5 0 1 1 5.2 3c-1.1.7-1.7 1.3-1.7 2.5"/><path d="M12 18.2v.1"/></svg></span>
-      <b>Quiz + bonus</b>
-    </a>
+  <h2>Inviter</h2>
+  <div class="carte">
+    <div class="seg" role="tablist">
+      <button type="button" class="on" data-inv="pro" role="tab" aria-selected="true">Un pro</button>
+      <button type="button" data-inv="joueur" role="tab" aria-selected="false">Un participant</button>
+    </div>
+    <div class="qrgrand">
+      <img id="qrImg" src="/qr/invitation-pro.png" alt="QR code à faire flasher">
+      <small id="qrTxt">À flasher : création du compte pro et vidéos de présentation.</small>
+    </div>
+    <button class="btn" type="button" id="partager"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 15V4M8 8l4-4 4 4"/></svg>Partager le lien</button>
+    <p class="msg" id="msg" role="status"></p>
+  </div>
+
+  <h2>Découvrir Flowin</h2>
+  <div class="dec">
+    <button type="button" data-video="/videos/v10/a-com.mp4"><span class="pl"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></span><span><b>Flowin Animation</b><small>Vidéo, 45 s</small></span></button>
+    <button type="button" class="se" data-video="/videos/v10/se-part.mp4"><span class="pl"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></span><span><b>Flowin Super Event</b><small>Vidéo, 40 s</small></span></button>
+  </div>
+  <div class="vid" id="vid" hidden><div class="box"><video id="vidv" controls playsinline></video><button class="x" type="button" id="vidx" aria-label="Fermer la vidéo">×</button></div></div>
+
+  <h2>Essayer un jeu</h2>
+  <div class="jeux2">
+    <a href="/jouer?m=quiz"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 9a3.5 3.5 0 1 1 5.2 3c-1.1.7-1.7 1.3-1.7 2.5"/><path d="M12 18.2v.1"/></svg></span>Quiz</a>
+    <a href="/jouer?m=spin"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.8"/><path d="M12 3v7.2M12 13.8V21M3 12h7.2M13.8 12H21M5.6 5.6l5.1 5.1M13.3 13.3l5.1 5.1M18.4 5.6l-5.1 5.1M10.7 13.3l-5.1 5.1"/></svg></span>Roue</a>
+    <a href="/jouer?m=tombola"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8z"/><path d="M14.5 6v12" stroke-dasharray="2 2.4"/></svg></span>Tombola</a>
   </div>
   <p class="note">Démonstration : rien n'est enregistré.</p>
 
-  <h2>Inviter</h2>
-  <div class="inv">
-    <button class="btn" type="button" id="invJ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 15V4M8 8l4-4 4 4"/></svg>Inviter un participant</button>
-    <button class="btn s" type="button" id="invP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 15V4M8 8l4-4 4 4"/></svg>Inviter un pro</button>
-  </div>
-  <p class="msg" id="msg" role="status"></p>
-  <div class="qrs" aria-label="QR codes à faire flasher">
-    <div class="qr"><img src="/qr/invitation-pro.png" alt="QR code : inscription pro Flowin"><b>Flasher : inscription pro</b></div>
-    <div class="qr"><img src="/qr/invitation-participant.png" alt="QR code : application participant"><b>Flasher : participant</b></div>
-  </div>
-  <p class="note">Vous choisissez la personne dans votre téléphone : rien n'est envoyé sans vous.</p>
-
-  <div class="inst" id="inst">
-    <b>Installer ce hub</b><br>
-    iPhone : Partager, puis « Sur l'écran d'accueil ».<br>
-    Android et ordinateur : menu du navigateur, puis « Installer l'application ».
-  </div>
+  <div class="inst" id="inst"><b>Installer :</b> iPhone, Partager puis « Sur l'écran d'accueil » ; Android, menu puis « Installer l'application ».</div>
 </div>
 <script>
 (function () {
@@ -114,6 +131,12 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
   try { standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; } catch (e) {}
   if (standalone) { document.getElementById('inst').hidden = true; }
   var msg = document.getElementById('msg');
+  var vid = document.getElementById('vid'), vidv = document.getElementById('vidv');
+  function fermerVideo() { vidv.pause(); vidv.removeAttribute('src'); vid.hidden = true; }
+  var bv = document.querySelectorAll('[data-video]');
+  for (var i = 0; i < bv.length; i++) bv[i].addEventListener('click', function () { vidv.src = this.getAttribute('data-video'); vid.hidden = false; vidv.play().catch(function () {}); });
+  document.getElementById('vidx').addEventListener('click', fermerVideo);
+  vid.addEventListener('click', function (e) { if (e.target === vid) fermerVideo(); });
   function inviter(titre, texte, chemin) {
     var url = location.origin + chemin;
     var data = { title: titre, text: texte, url: url };
@@ -125,12 +148,20 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
     var fin = function (ok) { msg.textContent = ok ? 'Message copié : collez-le où vous voulez.' : t; };
     try { navigator.clipboard.writeText(t).then(function () { fin(true); }, function () { fin(false); }); } catch (e) { fin(false); }
   }
-  document.getElementById('invJ').addEventListener('click', function () {
-    inviter('Flowin Event', 'Joue et tente de gagner des lots près de chez toi avec Flowin Event.', '/joueur-app.html?source=hub');
+  var INV = {
+    pro: { qr: '/qr/invitation-pro.png', txt: 'À flasher : création du compte pro et vidéos de présentation.', titre: 'Flowin Event', texte: 'Anime ton commerce avec un jeu et fais revenir tes clients avec Flowin Event.', chemin: '/pro/premiere-fois?source=hub' },
+    joueur: { qr: '/qr/invitation-participant.png', txt: 'À flasher : application joueur (jeu de démonstration et espace joueur).', titre: 'Flowin Event', texte: 'Joue et tente de gagner des lots près de chez toi avec Flowin Event.', chemin: '/joueur-app.html?source=hub' }
+  };
+  var choix = 'pro';
+  var seg = document.querySelectorAll('[data-inv]');
+  for (var n = 0; n < seg.length; n++) seg[n].addEventListener('click', function () {
+    choix = this.getAttribute('data-inv');
+    for (var m = 0; m < seg.length; m++) { var on = seg[m] === this; seg[m].classList.toggle('on', on); seg[m].setAttribute('aria-selected', on ? 'true' : 'false'); }
+    document.getElementById('qrImg').src = INV[choix].qr;
+    document.getElementById('qrTxt').textContent = INV[choix].txt;
+    msg.textContent = '';
   });
-  document.getElementById('invP').addEventListener('click', function () {
-    inviter('Flowin Event', 'Anime ton commerce avec un jeu et fais revenir tes clients : découvre Flowin Event.', '/pro/premiere-fois?source=hub');
-  });
+  document.getElementById('partager').addEventListener('click', function () { var c = INV[choix]; inviter(c.titre, c.texte, c.chemin); });
 })();
 </script>
 </body>
