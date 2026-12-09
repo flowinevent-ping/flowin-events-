@@ -196,7 +196,7 @@ color:var(--ink);font-family:var(--fl-font);-webkit-font-smoothing:antialiased}
 .fld label,.fld .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:800;margin-bottom:7px;color:var(--ink)}
 .fld .opt-l{font-size:12px;font-weight:700;color:var(--muted)}
 .inp{width:100%;height:54px;border-radius:16px;border:1.5px solid var(--field);background:#fff;padding:0 16px;font:600 16.5px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--ink);outline:none}
-.inp:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(242,107,79,.2)}
+.inp:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(59,92,196,.2)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--off);border:1.5px solid var(--line);border-radius:16px;padding:4px;height:56px}
 .seg button{border:0;background:transparent;border-radius:12px;font-weight:800;font-size:15.5px;color:var(--ink2);cursor:pointer}

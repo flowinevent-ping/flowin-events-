@@ -33,6 +33,21 @@ export default function ActionsFichePro({ pro }: { pro: FlowinPro }) {
   }, [ptId])
 
   const espace = `${BASE}/pro?pro=${encodeURIComponent(pro.id)}`
+  /* 09/12 : pro existant sans acces (Nook, Bergerie, Utile...) : lien a usage unique qui rattache le mot de passe
+     cree a CETTE fiche (historique conserve). sql/2026-12-09-invitation-pro.sql. */
+  const [invit, setInvit] = useState<{ lien: string; copie: boolean } | null>(null)
+  const [invitErr, setInvitErr] = useState('')
+  useEffect(() => { setInvit(null); setInvitErr('') }, [pro.id])
+  async function lienCreation() {
+    setInvitErr('')
+    const { data, error } = await supabase.rpc('creer_invitation_pro', { p_pro_id: pro.id })
+    if (error || !data) { setInvitErr(/deja son acces/i.test(error?.message ?? '') ? 'Ce pro a déjà son accès.' : /function|schema cache|PGRST202/i.test(error?.message ?? '') ? 'Installation en base à faire.' : 'Lien non créé.'); return }
+    const lien = `${BASE}/pro/premiere-fois?invitation=${String(data)}`
+    let copie = false
+    try { await navigator.clipboard.writeText(lien); copie = true } catch { /* copie manuelle */ }
+    setInvit({ lien, copie })
+  }
+  const lienAcces = invit?.lien ?? espace
   /* Email de bienvenue a la creation/validation d un compte pro -- avant,
      corps vide (2 lignes blanches) entre le salut et le lien. Romain
      (21/10) : « la meme chose pour les autres profils [...] a la
@@ -43,7 +58,7 @@ export default function ActionsFichePro({ pro }: { pro: FlowinPro }) {
   const corps = [
     `Hey, salut${pro.contact ? ` ${pro.contact}` : ''} !`, '',
     'Bienvenue chez Flowin ! Votre espace pro est prêt : vous y retrouverez vos lots, vos gagnants, votre trafic et vos documents.', '',
-    `Votre espace Flowin : ${espace}`,
+    invit ? `Créez votre mot de passe (votre historique est conservé) : ${invit.lien}` : `Votre espace Flowin : ${lienAcces}`,
     ...(pin ? [`Votre code de validation des lots en caisse : ${pin}`] : []), '',
     'À bientôt !',
     'L’équipe Flowin',
@@ -62,7 +77,16 @@ export default function ActionsFichePro({ pro }: { pro: FlowinPro }) {
     <div style={{ margin: '0 20px 14px', display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
       <a className="sa-btn sm" href={espace} target="_blank" rel="noopener noreferrer"><Ico k="user" size={13} style={{ marginRight: 5, verticalAlign: -2 }} />Voir son espace</a>
       <a className="sa-btn sm" href={gmail} target="_blank" rel="noopener noreferrer"><Ico k="mail" size={13} style={{ marginRight: 5, verticalAlign: -2 }} />Écrire au pro</a>
+      {!pro.auth_id && <button className="sa-btn sm" data-lien-creation onClick={lienCreation}><Ico k="link" size={13} style={{ marginRight: 5, verticalAlign: -2 }} />Lien de création du compte</button>}
+      {pro.auth_id && <span className="sa-muted" style={{ fontSize: 12 }}>Accès créé</span>}
       {!pro.email && <span style={{ fontSize: 11, color: '#B45309' }}>email non renseigné</span>}
+      {invitErr && <span style={{ fontSize: 12, color: '#B45309', fontWeight: 700 }}>{invitErr}</span>}
+      {invit && (
+        <div style={{ flexBasis: '100%', display: 'flex', gap: 6, alignItems: 'center' }}>
+          <input className="sa-input" readOnly value={invit.lien} onFocus={e => e.currentTarget.select()} style={{ flex: 1, minWidth: 0, fontSize: 12 }} />
+          <span style={{ fontSize: 12, color: '#2f7d4f', fontWeight: 700, whiteSpace: 'nowrap' }}>{invit.copie ? 'Copié' : 'À copier'}</span>
+        </div>
+      )}
       <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
         <span className="sa-muted">PIN caisse</span>
         {!ptId && <span className="sa-muted">— (pas de fiche commerce)</span>}

@@ -21,7 +21,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { libelleModule } from '@/lib/operations'
 import { useRouter } from 'next/navigation'
 import { useDashboard } from '@/contexts/DashboardContext'
-import { fetchSuperEvents, type SuperEvent } from '@/lib/nds'
+import { fetchSuperEvents, fetchCrmParticipants, type SuperEvent } from '@/lib/nds'
+import { supabase } from '@/lib/supabase'
 import { DrawerTabs, SectionHeader, StatusChip, ModuleChip } from './DashboardUI'
 import { SousOnglets, SousOngletVide, sousOngletActif, type SousOnglet } from './SousOnglets'
 import { TableauStations } from './TableauStations'
@@ -116,9 +117,30 @@ export default function SuperEventDrawer() {
     return pros.filter(p => ids.has(p.id))
   }, [evs, pros])
 
-  const totalParticipants = evs.reduce((s, e) => s + (e.participants ?? 0), 0)
-  const totalGagnants = evs.reduce((s, e) => s + (e.gagnants ?? 0), 0)
-  const totalOptin = evs.reduce((s, e) => s + (e.joueurs_optin ?? 0), 0)
+  /* Vrais chiffres calculés en base (08/12). Les compteurs portés par les stations
+     (events.participants, gagnants, joueurs_optin) ne sont pas tenus à jour : NDS affichait
+     113 participations au lieu de 986, 0 gagnant, 0 opt-in. */
+  const [vrais, setVrais] = useState<{ parties: number; joueurs: number; gagnants: number | null; optin: number | null } | null>(null)
+  const cleEvs = evs.map(e => e.id).join(',')
+  useEffect(() => {
+    if (!seId || !cleEvs) { setVrais(null); return }
+    let on = true
+    const ids = cleEvs.split(',')
+    Promise.all([
+      supabase.rpc('operation_stats', { p_events: ids, p_se: seId }),
+      supabase.from('tirages').select('id', { count: 'exact', head: true }).eq('super_event_id', seId).neq('statut', 'annule'),
+      fetchCrmParticipants(seId).catch(() => null),
+    ]).then(([st, tir, crm]) => {
+      if (!on) return
+      const d = (st.data ?? {}) as { parties?: number; joueurs?: number }
+      const optin = crm ? new Set(crm.filter(c => c.optin).map(c => c.joueur_id)).size : null
+      setVrais({ parties: Number(d.parties ?? 0), joueurs: Number(d.joueurs ?? 0), gagnants: tir.error ? null : (tir.count ?? 0), optin })
+    })
+    return () => { on = false }
+  }, [seId, cleEvs])
+  const totalParticipants = vrais ? vrais.parties : evs.reduce((s, e) => s + (e.participants ?? 0), 0)
+  const totalGagnants = vrais && vrais.gagnants != null ? vrais.gagnants : evs.reduce((s, e) => s + (e.gagnants ?? 0), 0)
+  const totalOptin = vrais && vrais.optin != null ? vrais.optin : evs.reduce((s, e) => s + (e.joueurs_optin ?? 0), 0)
   const enCours = evs.filter(e => e.status === 'live').length
 
   const ong = ONGLETS.find(o => o.id === drawer.tab) ?? ONGLETS[0]
@@ -174,15 +196,16 @@ export default function SuperEventDrawer() {
 
         {ong.id === 'apercu' && sActif === 'chiffres' && (
           <>
-            <div className="sa-kpi-grid" style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--sa-border)' }}>
+            <div className="sa-kpi-grid" style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--sa-border)', gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))' }}>
               <div className="sa-kpi"><div className="sa-kpi-val">{evs.length}</div><div className="sa-kpi-lbl">Stations</div></div>
-              <div className="sa-kpi"><div className="sa-kpi-val">{totalParticipants}</div><div className="sa-kpi-lbl">Participations</div></div>
+              <div className="sa-kpi"><div className="sa-kpi-val">{totalParticipants}</div><div className="sa-kpi-lbl">Parties</div></div>
+              <div className="sa-kpi"><div className="sa-kpi-val">{vrais ? vrais.joueurs : '…'}</div><div className="sa-kpi-lbl">Joueurs</div></div>
               <div className="sa-kpi"><div className="sa-kpi-val">{totalOptin}</div><div className="sa-kpi-lbl">Opt-in</div></div>
               <div className="sa-kpi"><div className="sa-kpi-val">{totalGagnants}</div><div className="sa-kpi-lbl">Gagnants</div></div>
             </div>
             <p style={{ fontSize: 11.5, color: 'var(--sa-muted)', marginTop: 12, lineHeight: 1.5 }}>
-              Compteurs portés par chaque station. Les chiffres calculés côté base — flashs,
-              parties dédoublonnées, chiffres publiables — sont dans l&apos;onglet Rapports.
+              Chiffres calculés en base (parties, joueurs distincts, gagnants, opt-in). Flashs et
+              chiffres publiables : onglet Rapports.
             </p>
           </>
         )}

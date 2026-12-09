@@ -1,4 +1,5 @@
 'use client'
+import BoutonVideo from '@/components/BoutonVideo'
 
 /**
  * « MA PREMIERE FOIS » — le parcours d'inscription d'un pro.
@@ -116,6 +117,12 @@ export default function PremiereFois() {
   const [resultats, setResultats] = useState<EntrepriseTrouvee[]>([])
   /* Canal d'origine du lien (?src=), retenu à la 1re visite, écrit en tag `src:<canal>` (aucun SQL). */
   const [src, setSrc] = useState('')
+  const nomPrerempli = useRef('')
+  /* 09/12 : lien d'invitation d'un pro EXISTANT (?invitation=<jeton>, cree par le Super Admin) : la fiche, son
+     historique et ses factures sont conserves ; le mot de passe cree se rattache a elle (sql/2026-12-09-invitation-pro.sql). */
+  const invitation = useRef<{ jeton: string; proId: string } | null>(null)
+  const [ficheRetrouvee, setFicheRetrouvee] = useState('')
+  const [invitationKo, setInvitationKo] = useState(false)
 
   useEffect(() => {
     const b = lireBrouillon()
@@ -131,6 +138,31 @@ export default function PremiereFois() {
       const pp = (q.get('prenom') || '').slice(0, 60), pe = (q.get('email') || '').slice(0, 120), pt = (q.get('tel') || '').slice(0, 30)
       if (pp) setPerso(x => ({ ...x, prenom: x.prenom || pp }))
       if (pe || pt) setF(x => ({ ...x, email: x.email || pe, tel: x.tel || pt }))
+      /* Pré-remplissage de test (Romain, 09/12) : ?siret= (SIRET ou SIREN, la recherche part seule) et ?nom= ;
+         mot de passe seulement dans le fragment #mdp=… (jamais envoyé au serveur ni écrit dans le code).
+         Le compte n'est créé qu'au dernier écran, par la personne qui fait le parcours. */
+      const ps = chiffres(q.get('siret') || '').slice(0, 14), pn = (q.get('nom') || '').slice(0, 120)
+      const pm = (() => { try { return decodeURIComponent((window.location.hash.match(/(?:^#|&)mdp=([^&]*)/) || [])[1] || '').slice(0, 72) } catch { return '' } })()
+      if (pn) { nomPrerempli.current = pn; setF(x => ({ ...x, nom: x.nom || pn, nomCommercial: x.nomCommercial || pn })) }
+      if (pm) setF(x => ({ ...x, motdepasse: pm }))
+      const jeton = (q.get('invitation') || '').trim()
+      if (/^[0-9a-f-]{36}$/i.test(jeton)) {
+        void supabase.rpc('lire_invitation_pro', { p_jeton: jeton }).then(({ data }) => {
+          const r = (Array.isArray(data) ? data[0] : null) as null | Record<string, string | null>
+          if (!r || !r.pro_id) { setInvitationKo(true); return }
+          invitation.current = { jeton, proId: r.pro_id }
+          const v = (k: string) => (r[k] || '').trim()
+          /* « Ema et Sebastien » : plusieurs prénoms, gardés ensemble. */
+          const contact = v('contact'), [pr, ...no] = contact.split(/\s+/)
+          const plusieurs = /\s(et|&)\s/i.test(contact)
+          setPerso(x => ({ prenom: x.prenom || (plusieurs ? contact : (pr || '')), nom: x.nom || (plusieurs ? '' : no.join(' ')) }))
+          setF(x => ({ ...x, nom: v('nom') || x.nom, nomCommercial: v('nom_commercial') || x.nomCommercial, siret: chiffres(v('siret')) || x.siret,
+            email: v('email') || x.email, tel: v('tel') || x.tel, adresse: v('adresse') || x.adresse, codePostal: v('code_postal') || x.codePostal,
+            ville: v('ville') || x.ville, secteur: v('secteur') || x.secteur }))
+          setFicheRetrouvee(v('nom_commercial') || v('nom'))
+          setMode('manuel')
+        })
+      } else if (ps.length === 9 || ps.length === 14) { setRecherche(ps); setTimeout(() => chercher(ps), 0) }
     } catch { /* rien */ }
     setPret(true)
   }, [])
@@ -230,6 +262,8 @@ export default function PremiereFois() {
       adresse: r.adresse || f.adresse, codePostal: r.codePostal || f.codePostal, ville: r.ville || f.ville,
       secteur: f.secteur || secteurSuggere(r.codeNaf, r.formeJuridiqueCode),
     })
+    /* Nom donné par le lien de préremplissage : gardé comme enseigne (la raison sociale vient de l'annuaire). */
+    if (nomPrerempli.current) maj({ nomCommercial: nomPrerempli.current })
     setMode('prerempli'); setTente(false)
   }
 
@@ -265,6 +299,26 @@ export default function PremiereFois() {
         userId = authData.user.id; aSession = !!authData.session
       }
       compteCree.current = { email: adresse.toLowerCase(), id: userId }
+    }
+    if (invitation.current) {
+      const inv = invitation.current
+      const { data: idRattache, error: recErr } = await supabase.rpc('reclamer_fiche_pro', { p_jeton: inv.jeton, p_user_id: aSession ? null : userId })
+      if (recErr || !idRattache) {
+        setErreur(/deja une fiche/i.test(recErr?.message ?? '') ? 'Votre espace existe déjà : connectez-vous avec cet email.' : 'Ce lien d’invitation n’est plus valable. Demandez un nouveau lien à l’équipe Flowin.')
+        setEnvoi('error'); return
+      }
+      /* Fiche existante : on ne complète que ce que le pro a saisi, jamais d'effacement. */
+      if (aSession) {
+        const maj0: Record<string, unknown> = { ...lignePro(fiche, 'pro'), ...ligneProEntreprise(fiche, 'premiere-fois') }
+        const majPropre: Record<string, unknown> = {}
+        Object.keys(maj0).forEach(k => { const val = maj0[k]; if (k !== 'id' && k !== 'tags' && k !== 'statut' && k !== 'auth_id' && val !== '' && val != null) majPropre[k] = val })
+        await supabase.from('pros').update(majPropre).eq('id', String(idRattache))
+      }
+      effacerBrouillon()
+      setEnvoi('idle')
+      setFin({ proId: String(idRattache), session: aSession, degrade: false })
+      setEtape(NB_ECRANS)
+      return
     }
     let idPro = identifiantPro(fiche)
     /* Sécurité pros (21/11) : identifiant déjà pris ? par RPC (la table n'est plus lisible en anonyme, et la session peut manquer avant la confirmation e-mail). */
@@ -347,6 +401,12 @@ export default function PremiereFois() {
             {etape === 0 && (
               <>
                 <h1 className="pf-h2">Vous et votre commerce</h1>
+                {invitationKo && <div className="pf-err" role="alert">Ce lien d’invitation n’est plus valable. Demandez un nouveau lien à l’équipe Flowin.</div>}
+                {ficheRetrouvee && <div data-fiche-retrouvee style={{ background: '#E8F6EE', borderRadius: 12, padding: '10px 12px', fontSize: 14, fontWeight: 700, margin: '6px 0 10px' }}>Fiche {ficheRetrouvee} retrouvée : votre historique est conservé.</div>}
+                <div style={{ margin: '2px 0 14px', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <BoutonVideo video="flowin" libelle="Découvrir Flowin Animation" />
+                  <BoutonVideo video="superEvent" libelle="Découvrir Flowin Super Event" />
+                </div>
                 <div className="pf-g2">
                   <Champ label="Prénom" v={perso.prenom} set={v => setPerso(p => ({ ...p, prenom: v }))} auto="given-name" ko={tente && !!erreurs.prenom} />
                   <Champ label="Nom" v={perso.nom} set={v => setPerso(p => ({ ...p, nom: v }))} auto="family-name" ko={tente && !!erreurs.nom} />

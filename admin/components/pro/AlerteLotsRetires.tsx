@@ -1,12 +1,22 @@
+'use client'
+import { useEffect, useState } from 'react'
 import { fetchLotsRetiresRecents, ilYA } from '@/lib/alertesLots'
+import type { GagnantRow } from '@/lib/dashboard'
 import { CHARTE_PRO as C } from '@/lib/charte'
 import { Ico } from '@/lib/proicons'
 
 /** Alerte Pro — les lots retirés chez CE partenaire uniquement, ces derniers jours. */
-export default async function AlerteLotsRetires({ partenaireId }: { partenaireId: string | null }) {
-  if (!partenaireId) return null
-  const lots = await fetchLotsRetiresRecents(3, partenaireId)
-  if (lots.length === 0) return null
+/* Chargée dans le navigateur, avec la session du pro : les gagnants ne sont plus lisibles côté
+   serveur (clé publique), l'alerte ne s'affichait donc jamais. */
+export default function AlerteLotsRetires({ partenaireId }: { partenaireId: string | null }) {
+  const [lots, setLots] = useState<GagnantRow[]>([])
+  useEffect(() => {
+    if (!partenaireId) return
+    let on = true
+    fetchLotsRetiresRecents(3, partenaireId).then(l => { if (on) setLots(l) }).catch(() => {})
+    return () => { on = false }
+  }, [partenaireId])
+  if (!partenaireId || lots.length === 0) return null
 
   return (
     <div style={{ background: '#F0FDF4', border: '1px solid #86EFAC', borderRadius: 14, padding: '14px 16px', marginBottom: 16, color: '#15803D' }}>

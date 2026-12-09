@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { useDashboard } from '@/contexts/DashboardContext'
 import JoueurDrawer from './JoueurDrawer'
 import EventDrawer from './EventDrawer'
@@ -65,6 +66,14 @@ export default function Drawer() {
   const { largeur, demarrer } = usePoigneeRedimension()
   /* Echap + Retour ferment le tiroir ; defilement de la page bloque derriere. */
   useFermetureOverlay(drawer.open, closeDrawer, true)
+  /* Changement de page par le menu : la fiche ouverte restait par-dessus et cachait la nouvelle
+     page (Romain, 08/12 : « les boutons ne fonctionnent pas, rien ne s'affiche »). */
+  const chemin = usePathname()
+  const cheminPrecedent = useRef(chemin)
+  useEffect(() => {
+    if (cheminPrecedent.current !== chemin) { cheminPrecedent.current = chemin; if (drawer.open) closeDrawer() }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chemin])
 
   if (!drawer.open) return null
 

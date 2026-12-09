@@ -22,7 +22,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useDashboard } from '@/contexts/DashboardContext'
 import { fetchSuperEvents, type SuperEvent } from '@/lib/nds'
-import { grouperOperations, libelleDates, type Operation } from '@/lib/operations'
+import { grouperOperations, libelleDates, operationsReelles, superEventsReels, type Operation } from '@/lib/operations'
+import { supabase } from '@/lib/supabase'
 import { grouperParStatut } from '@/lib/planningKanban'
 import { PageHeader, EmptyState } from '@/components/dashboard/DashboardUI'
 import { ACCENT_SUPER, ACCENT_ANIM } from '@/lib/charte'
@@ -41,13 +42,31 @@ export default function Page() {
 
   // Une carte par OPERATION (super event ou event autonome), jamais par
   // station -- grouperOperations fait deja ce regroupement pour la fiche pro.
-  const operations = useMemo(() => grouperOperations(events, supers), [events, supers])
+  /* Vraies opérations seulement : ni démos (sans pro), ni tests, ni gabarit, ni archivées (08/12). */
+  const operations = useMemo(() => grouperOperations(
+    operationsReelles(events).filter(e => !!e.pro_id && String(e.status) !== 'archived'),
+    superEventsReels(supers),
+  ), [events, supers])
+
+  /* Parties réelles comptées en base : la colonne events.participants n'est pas tenue à jour
+     (Nuits du Sud affichait 113 au lieu de 986). */
+  const [parties, setParties] = useState<Map<string, number> | null>(null)
+  const cleIds = operations.flatMap(o => o.stations.map(st => st.id)).join(',')
+  useEffect(() => {
+    if (!cleIds) return
+    let on = true
+    supabase.rpc('pro_participations_comptes', { p_event_ids: cleIds.split(',') }).then(r => {
+      if (!on || r.error) return
+      setParties(new Map(((r.data ?? []) as { event_id: string; n: number }[]).map(x => [x.event_id, Number(x.n)])))
+    })
+    return () => { on = false }
+  }, [cleIds])
 
   const colonnes = useMemo(() => grouperParStatut(operations), [operations])
 
   const ouvrir = (op: Operation) => openDrawer(op.type === 'super' ? 'superevent' : 'event', op.id)
 
-  const participants = (op: Operation) => op.stations.reduce((n, s) => n + (s.participants ?? 0), 0)
+  const participants = (op: Operation) => op.stations.reduce((n, st) => n + (parties ? (parties.get(st.id) ?? 0) : (st.participants ?? 0)), 0)
 
   // Ligne secondaire discrete sous le repere principal (pastille + nom + date) :
   // enseigne ou nb de stations, puis nb de participants -- jamais empile en bloc.
@@ -60,7 +79,8 @@ export default function Page() {
       if (e) parts.push(e)
     }
     const n = participants(op)
-    parts.push(`${n} participant${n > 1 ? 's' : ''}`)
+    parts.push(`${n} partie${n > 1 ? 's' : ''}`)
+    if (op.dateD) parts.unshift(libelleDates(op.dateD, op.dateF))
     return parts.join(' · ')
   }
 
@@ -93,8 +113,8 @@ export default function Page() {
                         <span className="sa-kb-pastille" style={{ background: `${accent}20`, color: accent }}>
                           <Ico k={op.type === 'super' ? 'star' : 'ticket'} size={14} />
                         </span>
-                        <span className="sa-kb-nom">{op.nom}</span>
-                        {op.dateD && <span className="sa-kb-date">{libelleDates(op.dateD, op.dateF)}</span>}
+                        {/* Date passée sur la 2e ligne : à côté du nom, elle le coupait (« TE… », « Nui… »). */}
+                        <span className="sa-kb-nom" style={{ whiteSpace: 'normal' }}>{op.nom}</span>
                       </div>
                       <div className="sa-kb-sub">{sousInfo(op)}</div>
                     </button>

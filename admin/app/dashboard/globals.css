@@ -63,6 +63,24 @@
   /* Audit 17/11 (expert 5) : zones de toucher >= 44 px sur telephone (boutons, listes, champs, menu). */
   .sa-main button,.sa-main select,.sa-main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),.sa-sb button,.sa-sb a{min-height:44px}
   .sa-main input[type=checkbox],.sa-main input[type=radio]{width:20px;height:20px}
+  /* Grilles de chiffres clés (fiches, pages) : 2 par ligne sur téléphone ; à 4 colonnes le 4e chiffre était coupé (09/12). */
+  .sa-kpi-grid{grid-template-columns:repeat(2,1fr)!important}
+  .sa-kpi-grid>:last-child:nth-child(odd){grid-column:span 2}
+  /* Zones tactiles 44 px (09/12, contrôle à 390 px en production) : boutons et liens d'action dont le style
+     fixe une hauteur plus petite (sa-btn, puces des cartes, Copier / WhatsApp / Email / Aperçu des outils). */
+  .sa-main button,.sa-main a.sa-btn,.sa-main a.sa-kb-chip,.sa-main a[data-wa],.sa-main a[data-mail],.sa-main a[data-courte]{min-height:44px!important}
+  .sa-main a.sa-btn,.sa-main a.sa-kb-chip,.sa-main a[data-wa],.sa-main a[data-mail],.sa-main a[data-courte]{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+  /* Telephone : plus rien ne depasse de l'ecran (retour Romain 26/11 : page Animations coupee a gauche et a droite). */
+  .sa-shell,.sa-main,.sa-content,.sa-page{max-width:100%;min-width:0}
+  .sa-main{overflow-x:hidden}
+  .sa-page-header{flex-direction:column;align-items:stretch;gap:12px;padding:16px}
+  .sa-page-actions{flex-wrap:wrap}
+  .sa-page-actions>*{flex:1 1 auto;justify-content:center}
+  /* Colonnes d'un tableau kanban : un carrousel, une colonne par ecran, aimante. */
+  .sa-cols3{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:12px!important}
+  .sa-cols3>*{flex:0 0 calc(100% - 24px);min-width:0;scroll-snap-align:start}
+  /* Grilles de 4 chiffres : 2 par ligne. */
+  .sa-main [style*="repeat(4"]{grid-template-columns:repeat(2,1fr)!important}
 }
 /* ── Topbar ── */
 .sa-topbar{height:52px;background:var(--sa-card);border-bottom:1px solid var(--sa-border);padding:0 24px;display:flex;align-items:center;gap:16px;flex-shrink:0}
@@ -120,6 +138,9 @@
 .sa-btn.icon{padding:5px 8px;min-width:30px;justify-content:center}
 /* ── Drawer ── */
 .sa-drawer-bd{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:100}
+/* Ordinateur : le menu reste cliquable quand une fiche est ouverte (le voile le couvrait : le premier
+   clic ne faisait que fermer la fiche, « boutons inactifs », 08/12). La fiche se ferme au changement de page. */
+@media (min-width:901px){.sa-drawer-bd{left:240px}}
 .sa-drawer{position:fixed;right:0;top:0;height:100vh;width:min(560px,94vw);background:var(--sa-card);box-shadow:-4px 0 32px rgba(0,0,0,.12);z-index:101;display:flex;flex-direction:column;overflow:hidden}
 .sa-drawer.wide{width:min(980px,94vw)}
 .sa-drawer-resize{position:absolute;left:-5px;top:0;bottom:0;width:10px;cursor:col-resize;z-index:6;touch-action:none}

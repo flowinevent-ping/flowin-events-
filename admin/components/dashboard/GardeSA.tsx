@@ -1,4 +1,5 @@
 'use client'
+import ChampMotDePasse from '@/components/ChampMotDePasse'
 
 /**
  * Garde d'acces du dashboard Next (/dashboard/*) -- securite 07/11/2026.
@@ -73,7 +74,7 @@ export default function GardeSA({ children }: { children: React.ReactNode }) {
           <div style={{ fontSize: 20, fontWeight: 800, marginBottom: 4 }}>Dashboard Flowin</div>
           <div style={{ fontSize: 13.5, color: '#5a6071', marginBottom: 18 }}>Connexion Super Admin requise.</div>
           <input type="email" autoComplete="username" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} style={champ} required />
-          <input type="password" autoComplete="current-password" placeholder="Mot de passe" value={mdp} onChange={e => setMdp(e.target.value)} style={champ} required />
+          <ChampMotDePasse placeholder="Mot de passe" value={mdp} onChange={setMdp} style={champ} required />
           {erreur && <div style={{ color: '#b42318', fontSize: 13.5, marginBottom: 12 }}>{erreur}</div>}
           <button type="submit" disabled={envoi} style={{ width: '100%', padding: '12px', borderRadius: 11, border: 'none', background: '#3B5CC4', color: '#fff', fontWeight: 800, fontSize: 15, cursor: 'pointer' }}>
             {envoi ? 'Connexion…' : 'Se connecter'}

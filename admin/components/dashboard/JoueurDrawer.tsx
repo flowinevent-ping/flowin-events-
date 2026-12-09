@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react'
 import { useDashboard } from '@/contexts/DashboardContext'
-import { updateJoueur, deleteJoueur, fetchJoueurTicketsGains, fetchJoueurTirages, fetchJoueurParticipations, type SeTicketRow, type SeGainRow, type TirageRow, type ParticipationRow } from '@/lib/dashboard'
+import { fetchJoueur, updateJoueur, deleteJoueur, fetchJoueurTicketsGains, fetchJoueurTirages, fetchJoueurParticipations, type SeTicketRow, type SeGainRow, type TirageRow, type ParticipationRow } from '@/lib/dashboard'
 import { DrawerTabs, FieldRow, SectionHeader, StatusChip } from './DashboardUI'
 import { btn } from '@/components/operations/BlocsOperations'
 import { useMailGagnant } from '@/lib/mailGagnant'
@@ -33,7 +33,19 @@ export default function JoueurDrawer() {
   const [supers, setSupers] = useState<SuperEvent[]>([])
   useEffect(() => { fetchSuperEvents({ avecGabarit: true }).then(setSupers) }, [])
 
-  const j = useMemo(() => joueurs.find(x => x.id === drawer.id), [joueurs, drawer.id])
+  const jListe = useMemo(() => joueurs.find(x => x.id === drawer.id), [joueurs, drawer.id])
+  /* Joueur absent de la liste chargée (liste vide, ou lu après) : lecture directe avec le jeton SA. */
+  const [jDirect, setJDirect] = useState<FlowinJoueur | null>(null)
+  const [jRecherche, setJRecherche] = useState(false)
+  useEffect(() => {
+    setJDirect(null)
+    if (!drawer.id || jListe) return
+    let on = true
+    setJRecherche(true)
+    fetchJoueur(drawer.id).then(r => { if (on) { setJDirect(r); setJRecherche(false) } })
+    return () => { on = false }
+  }, [drawer.id, jListe])
+  const j = jListe ?? jDirect ?? undefined
 
   useEffect(() => {
     if (!drawer.id) return
@@ -65,7 +77,7 @@ export default function JoueurDrawer() {
   if (!j) return (
     <div className="sa-drawer-empty">
       <button className="sa-drawer-close" onClick={closeDrawer}>×</button>
-      <div>Joueur introuvable</div>
+      <div>{jRecherche ? 'Chargement de la fiche…' : 'Joueur introuvable'}</div>
     </div>
   )
 
