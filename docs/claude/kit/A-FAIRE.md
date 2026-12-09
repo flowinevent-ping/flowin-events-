@@ -21,6 +21,8 @@ Lu au début de chaque session, filtré sur ton entrée. Une ligne par point. Pr
 | Pro | Compte de test prérempli depuis le hub (données marquées TEST) ; étape paiement : message « paiement en cours de branchement, contactez Flowin » tant que `PAIEMENT_ACTIF=false` | décidé le 25/11, à construire |
 | Pro | Import fichier client incomplet (attestation, adresse) | `ETAT.md` |
 | Pro | Scanner caméra iPhone et Android | non vérifié |
+| Pro | (de Super Admin, 09/12) Comptes NDS existants conservés : lien d'invitation « Lien de création du compte » (fiche pro SA) qui rattache le mot de passe à la fiche existante (`?invitation=`, RPC `reclamer_fiche_pro`) ; ne jamais faire créer une 2e fiche à Nook, Bergerie, Utile, Giordano, Charvolin, Carrosserie GP, Pégase. Carte « Mon matériel » (kit NDS par pro) sur l'accueil `/pro`. À garder dans tout changement du parcours pro | PR #125 fusionnée ; SQL invitation à confirmer par Romain |
+| Organisateur | (de Super Admin, 09/12) `se-nds-2026` rattaché à `pro-vence` (Ville de Vence, Service Animation) comme organisateur : son espace doit montrer Nuits du Sud 2026, ses factures et le kit festival | fait en base le 09/12 ; rendu à vérifier |
 | Super Admin | CRM vides : fusionner et vérifier la PR #99 | PR #99 en attente |
 | Super Admin | Hub installable `hub.html` : EN LIGNE le 25/11 (adresse à enregistrer sur le téléphone : https://flowin-events.vercel.app/hub.html). Reste : rubrique « Hub et démos » dans le dashboard, compte de test à créer avec l'accord de Romain | propriétaire : entrée Super Admin |
 | Super Admin | Page de visualisation et d'édition des bons de commande et factures | à construire |

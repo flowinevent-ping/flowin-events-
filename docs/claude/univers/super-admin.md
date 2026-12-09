@@ -22,6 +22,11 @@ Offres et prix affichés dans « Offres et prix » : lecture seule de `paiement.
 | Outils commerciaux, annonces | `prospection.md` |
 
 ## À faire et notes
-État au 08/12 : `docs/claude/SITUATION-2026-12-08.md` (cause des régressions = lectures publiques fermées en base ; réparé par PR #110 et #118, fusionnées le 08/12, non vérifié connecté).
-Règle : le dashboard lit tout dans le navigateur avec la session SA (ChargeurDonneesSA) ; filtre unique des vraies opérations : `operationsReelles` (lib/operations.ts).
-Reste : vérif connecté (Pros, Planning, fiche NDS, CRM pro : capture demandée) ; SQL à accorder (stock des lots, recherche billet par code) ; sécurité `?pro=` et PIN lisible ; hub de recette (comptes TEST, accord) ; PR #99 à fermer (contenu fusionné). Détail : `kit/A-FAIRE.md`.
+État au 09/12 (fusionnées : #123 hub, #124 vidéothèque, #125 pros existants).
+- Espace d'un pro vu depuis l'admin (`/pro?pro=`) : jeton SA envoyé si aucune session pro sur l'appareil (`saDansEspacePro`, `sessionOuverte` dans `lib/supabase.ts`).
+- Pros NDS existants (Nook, Bergerie, Utile, Giordano, Charvolin, Carrosserie GP, Pégase) : bouton « Lien de création du compte » sur la fiche pro, rattache le mot de passe à la fiche existante. SQL `sql/2026-12-09-invitation-pro.sql` + `videotheque.sql` : NON appliqués (confirmation Supabase sans réponse) ; à rejouer avec Romain présent.
+- « Mon matériel » (kit NDS par pro, `lib/kitsPro.json`, `scripts/kitsPro.mjs`) ; Vence et compte NDS = kit festival. `se-nds-2026.pro_id = pro-vence` posé en base le 09/12.
+- Vidéothèque : 69 vidéos Flowin, onglets Animation / Super Event ; vidéos NDS exclues (dans les comptes).
+- Deux comptes ville : `pro-vence` (organisateur, Pâques) et `pro-nds-2026` (stations du festival, 2 537 flashs) : fusion à décider par Romain.
+- Croix-Rouge : à retirer ? (Romain : « n'existe pas ») ; Cycles 963 jamais validé, vide.
+Règle : le dashboard lit tout dans le navigateur avec la session SA (ChargeurDonneesSA) ; filtre des vraies opérations : `operationsReelles`. Détail : `kit/A-FAIRE.md`.
