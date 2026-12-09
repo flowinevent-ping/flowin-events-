@@ -1,0 +1,1279 @@
+[
+ {
+  "chemin": "/animations/anim-commerce-plug-play-courte.mp4",
+  "dossier": "animations",
+  "nom": "anim-commerce-plug-play-courte.mp4",
+  "taille": 833654,
+  "duree": 23,
+  "son": false,
+  "largeur": 720,
+  "hauteur": 1280
+ },
+ {
+  "chemin": "/animations/anim-commerce-plug-play.mp4",
+  "dossier": "animations",
+  "nom": "anim-commerce-plug-play.mp4",
+  "taille": 2742475,
+  "duree": 93,
+  "son": false,
+  "largeur": 720,
+  "hauteur": 1280
+ },
+ {
+  "chemin": "/animations/anim-commerces-sponsors-courte.mp4",
+  "dossier": "animations",
+  "nom": "anim-commerces-sponsors-courte.mp4",
+  "taille": 1264778,
+  "duree": 24,
+  "son": false,
+  "largeur": 720,
+  "hauteur": 1280
+ },
+ {
+  "chemin": "/animations/anim-commerces-sponsors.mp4",
+  "dossier": "animations",
+  "nom": "anim-commerces-sponsors.mp4",
+  "taille": 3116608,
+  "duree": 62,
+  "son": false,
+  "largeur": 720,
+  "hauteur": 1280
+ },
+ {
+  "chemin": "/animations/anim-organisateur-courte.mp4",
+  "dossier": "animations",
+  "nom": "anim-organisateur-courte.mp4",
+  "taille": 1172738,
+  "duree": 24,
+  "son": false,
+  "largeur": 720,
+  "hauteur": 1280
+ },
+ {
+  "chemin": "/animations/anim-organisateur.mp4",
+  "dossier": "animations",
+  "nom": "anim-organisateur.mp4",
+  "taille": 3383727,
+  "duree": 73,
+  "son": false,
+  "largeur": 720,
+  "hauteur": 1280
+ },
+ {
+  "chemin": "/animations/anim-participant-commerces-courte.mp4",
+  "dossier": "animations",
+  "nom": "anim-participant-commerces-courte.mp4",
+  "taille": 862454,
+  "duree": 24,
+  "son": false,
+  "largeur": 720,
+  "hauteur": 1280
+ },
+ {
+  "chemin": "/animations/anim-participant-commerces.mp4",
+  "dossier": "animations",
+  "nom": "anim-participant-commerces.mp4",
+  "taille": 1883319,
+  "duree": 63,
+  "son": false,
+  "largeur": 720,
+  "hauteur": 1280
+ },
+ {
+  "chemin": "/animations/anim-participant-super-event-courte.mp4",
+  "dossier": "animations",
+  "nom": "anim-participant-super-event-courte.mp4",
+  "taille": 1308235,
+  "duree": 25,
+  "son": false,
+  "largeur": 720,
+  "hauteur": 1280
+ },
+ {
+  "chemin": "/animations/anim-participant-super-event.mp4",
+  "dossier": "animations",
+  "nom": "anim-participant-super-event.mp4",
+  "taille": 3696128,
+  "duree": 71,
+  "son": false,
+  "largeur": 720,
+  "hauteur": 1280
+ },
+ {
+  "chemin": "/nds/jeu-video-16x9.mp4",
+  "dossier": "nds",
+  "nom": "jeu-video-16x9.mp4",
+  "taille": 5193088,
+  "duree": 31,
+  "son": false,
+  "largeur": 1920,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/nds/spot-nds2026-16x9.mp4",
+  "dossier": "nds",
+  "nom": "spot-nds2026-16x9.mp4",
+  "taille": 9162643,
+  "duree": 37,
+  "son": false,
+  "largeur": 1920,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/nds/kit-digital/bergerie/video-bergerie-9x16.mp4",
+  "dossier": "nds/kit-digital/bergerie",
+  "nom": "video-bergerie-9x16.mp4",
+  "taille": 3769964,
+  "duree": 41,
+  "son": true,
+  "largeur": 512,
+  "hauteur": 768
+ },
+ {
+  "chemin": "/nds/kit-digital/carrosserie-gp/video-carrosserie-gp-9x16.mp4",
+  "dossier": "nds/kit-digital/carrosserie-gp",
+  "nom": "video-carrosserie-gp-9x16.mp4",
+  "taille": 3769206,
+  "duree": 41,
+  "son": true,
+  "largeur": 512,
+  "hauteur": 768
+ },
+ {
+  "chemin": "/nds/kit-digital/charvolin/video-charvolin-9x16.mp4",
+  "dossier": "nds/kit-digital/charvolin",
+  "nom": "video-charvolin-9x16.mp4",
+  "taille": 3769127,
+  "duree": 41,
+  "son": true,
+  "largeur": 512,
+  "hauteur": 768
+ },
+ {
+  "chemin": "/nds/kit-digital/giordano/video-giordano-9x16.mp4",
+  "dossier": "nds/kit-digital/giordano",
+  "nom": "video-giordano-9x16.mp4",
+  "taille": 3769122,
+  "duree": 41,
+  "son": true,
+  "largeur": 512,
+  "hauteur": 768
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/nds-ecrans-9x16.mp4",
+  "dossier": "nds/kit-digital/nds",
+  "nom": "nds-ecrans-9x16.mp4",
+  "taille": 3078534,
+  "duree": 40,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/nds-fb-16x9.mp4",
+  "dossier": "nds/kit-digital/nds",
+  "nom": "nds-fb-16x9.mp4",
+  "taille": 4293056,
+  "duree": 40,
+  "son": false,
+  "largeur": 1920,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/nds-insta-9x16.mp4",
+  "dossier": "nds/kit-digital/nds",
+  "nom": "nds-insta-9x16.mp4",
+  "taille": 3077188,
+  "duree": 40,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/nds-lancement-jeux-9x16.mp4",
+  "dossier": "nds/kit-digital/nds",
+  "nom": "nds-lancement-jeux-9x16.mp4",
+  "taille": 1503680,
+  "duree": 37,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/nds-partenaire-16x9.mp4",
+  "dossier": "nds/kit-digital/nds",
+  "nom": "nds-partenaire-16x9.mp4",
+  "taille": 8203965,
+  "duree": 34,
+  "son": false,
+  "largeur": 1920,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/nds-partenaire-9x16.mp4",
+  "dossier": "nds/kit-digital/nds",
+  "nom": "nds-partenaire-9x16.mp4",
+  "taille": 3077188,
+  "duree": 40,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920,
+  "doublonDe": "/nds/kit-digital/nds/nds-insta-9x16.mp4"
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/nds-spot-9x16.mp4",
+  "dossier": "nds/kit-digital/nds",
+  "nom": "nds-spot-9x16.mp4",
+  "taille": 3077188,
+  "duree": 40,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920,
+  "doublonDe": "/nds/kit-digital/nds/nds-insta-9x16.mp4"
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/parcours-jeu-flowin-nds.mp4",
+  "dossier": "nds/kit-digital/nds",
+  "nom": "parcours-jeu-flowin-nds.mp4",
+  "taille": 7995180,
+  "duree": 37,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/video-ecran-8-partenaires.mp4",
+  "dossier": "nds/kit-digital/nds",
+  "nom": "video-ecran-8-partenaires.mp4",
+  "taille": 1222502,
+  "duree": 37,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/video-ecran-partenaires-maj.mp4",
+  "dossier": "nds/kit-digital/nds",
+  "nom": "video-ecran-partenaires-maj.mp4",
+  "taille": 1421219,
+  "duree": 37,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/video-nds-9x16.mp4",
+  "dossier": "nds/kit-digital/nds",
+  "nom": "video-nds-9x16.mp4",
+  "taille": 3758460,
+  "duree": 41,
+  "son": true,
+  "largeur": 512,
+  "hauteur": 768
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/video-reseaux-nds.mp4",
+  "dossier": "nds/kit-digital/nds",
+  "nom": "video-reseaux-nds.mp4",
+  "taille": 3851880,
+  "duree": 41,
+  "son": true,
+  "largeur": 512,
+  "hauteur": 768
+ },
+ {
+  "chemin": "/nds/kit-digital/nds-digital/video-nds-digital-9x16.mp4",
+  "dossier": "nds/kit-digital/nds-digital",
+  "nom": "video-nds-digital-9x16.mp4",
+  "taille": 3758460,
+  "duree": 41,
+  "son": true,
+  "largeur": 512,
+  "hauteur": 768,
+  "doublonDe": "/nds/kit-digital/nds/video-nds-9x16.mp4"
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/clips/1-flash-joue-gagne.mp4",
+  "dossier": "nds/kit-digital/nds/clips",
+  "nom": "1-flash-joue-gagne.mp4",
+  "taille": 396946,
+  "duree": 5,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/clips/2-billets-a-gagner.mp4",
+  "dossier": "nds/kit-digital/nds/clips",
+  "nom": "2-billets-a-gagner.mp4",
+  "taille": 747667,
+  "duree": 6,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/clips/3-stations.mp4",
+  "dossier": "nds/kit-digital/nds/clips",
+  "nom": "3-stations.mp4",
+  "taille": 501418,
+  "duree": 5,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/clips/4-cumule.mp4",
+  "dossier": "nds/kit-digital/nds/clips",
+  "nom": "4-cumule.mp4",
+  "taille": 411309,
+  "duree": 5,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/clips/5-partenaires-bergerie-allianz.mp4",
+  "dossier": "nds/kit-digital/nds/clips",
+  "nom": "5-partenaires-bergerie-allianz.mp4",
+  "taille": 966503,
+  "duree": 7,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/clips/5-partenaires.mp4",
+  "dossier": "nds/kit-digital/nds/clips",
+  "nom": "5-partenaires.mp4",
+  "taille": 521495,
+  "duree": 7,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/clips/6-finale-qr.mp4",
+  "dossier": "nds/kit-digital/nds/clips",
+  "nom": "6-finale-qr.mp4",
+  "taille": 799544,
+  "duree": 11,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/clips/base-40s-complete.mp4",
+  "dossier": "nds/kit-digital/nds/clips",
+  "nom": "base-40s-complete.mp4",
+  "taille": 3069040,
+  "duree": 40,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/clips/mur-logos-8-noqr.mp4",
+  "dossier": "nds/kit-digital/nds/clips",
+  "nom": "mur-logos-8-noqr.mp4",
+  "taille": 545760,
+  "duree": 7,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/ecrans-v2/video-ecran-4slides-27s.mp4",
+  "dossier": "nds/kit-digital/nds/ecrans-v2",
+  "nom": "video-ecran-4slides-27s.mp4",
+  "taille": 983042,
+  "duree": 27,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/masters/master-lancement-reseau-noqr.mp4",
+  "dossier": "nds/kit-digital/nds/masters",
+  "nom": "master-lancement-reseau-noqr.mp4",
+  "taille": 3620400,
+  "duree": 40,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/masters/MASTER-reseau-CORRECT.mp4",
+  "dossier": "nds/kit-digital/nds/masters",
+  "nom": "MASTER-reseau-CORRECT.mp4",
+  "taille": 3838647,
+  "duree": 41,
+  "son": true,
+  "largeur": 512,
+  "hauteur": 768
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/montage/fond-anime-loop-10s.mp4",
+  "dossier": "nds/kit-digital/nds/montage",
+  "nom": "fond-anime-loop-10s.mp4",
+  "taille": 497734,
+  "duree": 10,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/refs-romain/LANCEMENT_capcut_montage-son_REF.mp4",
+  "dossier": "nds/kit-digital/nds/refs-romain",
+  "nom": "LANCEMENT_capcut_montage-son_REF.mp4",
+  "taille": 3906050,
+  "duree": 41,
+  "son": true,
+  "largeur": 512,
+  "hauteur": 768
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/refs-romain/LANCEMENT_JEUX_RESEAUX_ref.mp4",
+  "dossier": "nds/kit-digital/nds/refs-romain",
+  "nom": "LANCEMENT_JEUX_RESEAUX_ref.mp4",
+  "taille": 3906050,
+  "duree": 41,
+  "son": true,
+  "largeur": 512,
+  "hauteur": 768,
+  "doublonDe": "/nds/kit-digital/nds/refs-romain/LANCEMENT_capcut_montage-son_REF.mp4"
+ },
+ {
+  "chemin": "/nds/kit-digital/nds/refs-romain/VIDEO_ECRAN_ref.mp4",
+  "dossier": "nds/kit-digital/nds/refs-romain",
+  "nom": "VIDEO_ECRAN_ref.mp4",
+  "taille": 1499847,
+  "duree": 37,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/kit-digital/nook/video-nook-9x16.mp4",
+  "dossier": "nds/kit-digital/nook",
+  "nom": "video-nook-9x16.mp4",
+  "taille": 3788242,
+  "duree": 41,
+  "son": true,
+  "largeur": 512,
+  "hauteur": 768
+ },
+ {
+  "chemin": "/nds/kit-digital/pegase/video-pegase-9x16.mp4",
+  "dossier": "nds/kit-digital/pegase",
+  "nom": "video-pegase-9x16.mp4",
+  "taille": 3767297,
+  "duree": 41,
+  "son": true,
+  "largeur": 512,
+  "hauteur": 768
+ },
+ {
+  "chemin": "/nds/kit-digital/utile/video-utile-9x16.mp4",
+  "dossier": "nds/kit-digital/utile",
+  "nom": "video-utile-9x16.mp4",
+  "taille": 3767438,
+  "duree": 41,
+  "son": true,
+  "largeur": 512,
+  "hauteur": 768
+ },
+ {
+  "chemin": "/nds/visuels/nds-ecrans-kinetic-9x16.mp4",
+  "dossier": "nds/visuels",
+  "nom": "nds-ecrans-kinetic-9x16.mp4",
+  "taille": 1990723,
+  "duree": 15,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/visuels/nds-ecrans-kinetic40-9x16.mp4",
+  "dossier": "nds/visuels",
+  "nom": "nds-ecrans-kinetic40-9x16.mp4",
+  "taille": 3069040,
+  "duree": 40,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920,
+  "doublonDe": "/nds/kit-digital/nds/clips/base-40s-complete.mp4"
+ },
+ {
+  "chemin": "/nds/visuels/nds-jeu-video-16x9.mp4",
+  "dossier": "nds/visuels",
+  "nom": "nds-jeu-video-16x9.mp4",
+  "taille": 2487715,
+  "duree": 25,
+  "son": false,
+  "largeur": 1920,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/nds/visuels/nds-partenaire-video-16x9.mp4",
+  "dossier": "nds/visuels",
+  "nom": "nds-partenaire-video-16x9.mp4",
+  "taille": 8203965,
+  "duree": 34,
+  "son": false,
+  "largeur": 1920,
+  "hauteur": 1080,
+  "doublonDe": "/nds/kit-digital/nds/nds-partenaire-16x9.mp4"
+ },
+ {
+  "chemin": "/nds/visuels/nds-presentation-kinetic40-16x9.mp4",
+  "dossier": "nds/visuels",
+  "nom": "nds-presentation-kinetic40-16x9.mp4",
+  "taille": 4283865,
+  "duree": 40,
+  "son": false,
+  "largeur": 1920,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/nds/visuels/nds-pro-bergerie-9x16.mp4",
+  "dossier": "nds/visuels",
+  "nom": "nds-pro-bergerie-9x16.mp4",
+  "taille": 3132747,
+  "duree": 40,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/visuels/nds-pro-carrosserie-gp-9x16.mp4",
+  "dossier": "nds/visuels",
+  "nom": "nds-pro-carrosserie-gp-9x16.mp4",
+  "taille": 3139472,
+  "duree": 40,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/visuels/nds-pro-charvolin-9x16.mp4",
+  "dossier": "nds/visuels",
+  "nom": "nds-pro-charvolin-9x16.mp4",
+  "taille": 3133928,
+  "duree": 40,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/visuels/nds-pro-giordano-9x16.mp4",
+  "dossier": "nds/visuels",
+  "nom": "nds-pro-giordano-9x16.mp4",
+  "taille": 3131144,
+  "duree": 40,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/visuels/nds-pro-nook-9x16.mp4",
+  "dossier": "nds/visuels",
+  "nom": "nds-pro-nook-9x16.mp4",
+  "taille": 3188038,
+  "duree": 40,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/visuels/nds-pro-out-70s-16x9.mp4",
+  "dossier": "nds/visuels",
+  "nom": "nds-pro-out-70s-16x9.mp4",
+  "taille": 16733223,
+  "duree": 70,
+  "son": false,
+  "largeur": 1920,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/nds/visuels/nds-pro-out-76s-16x9.mp4",
+  "dossier": "nds/visuels",
+  "nom": "nds-pro-out-76s-16x9.mp4",
+  "taille": 18069554,
+  "duree": 76,
+  "son": false,
+  "largeur": 1920,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/nds/visuels/nds-pro-pegase-9x16.mp4",
+  "dossier": "nds/visuels",
+  "nom": "nds-pro-pegase-9x16.mp4",
+  "taille": 3127219,
+  "duree": 40,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/visuels/nds-pro-utile-9x16.mp4",
+  "dossier": "nds/visuels",
+  "nom": "nds-pro-utile-9x16.mp4",
+  "taille": 3137656,
+  "duree": 40,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/visuels/nds-social-festival-digital-16x9.mp4",
+  "dossier": "nds/visuels",
+  "nom": "nds-social-festival-digital-16x9.mp4",
+  "taille": 4291236,
+  "duree": 40,
+  "son": false,
+  "largeur": 1920,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/nds/visuels/nds-social-festival-digital-9x16.mp4",
+  "dossier": "nds/visuels",
+  "nom": "nds-social-festival-digital-9x16.mp4",
+  "taille": 4118803,
+  "duree": 40,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/visuels/nds-social-kinetic40-1x1.mp4",
+  "dossier": "nds/visuels",
+  "nom": "nds-social-kinetic40-1x1.mp4",
+  "taille": 3059452,
+  "duree": 40,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/nds/visuels/nds-spot-nds2026-16x9.mp4",
+  "dossier": "nds/visuels",
+  "nom": "nds-spot-nds2026-16x9.mp4",
+  "taille": 9162643,
+  "duree": 37,
+  "son": false,
+  "largeur": 1920,
+  "hauteur": 1080,
+  "doublonDe": "/nds/spot-nds2026-16x9.mp4"
+ },
+ {
+  "chemin": "/nds/visuels-src/sources-video/bergerie-capcut-source-40s.mp4",
+  "dossier": "nds/visuels-src/sources-video",
+  "nom": "bergerie-capcut-source-40s.mp4",
+  "taille": 6343936,
+  "duree": 41,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/nds/visuels-src/sources-video/bergerie-video-complete-TEST.mp4",
+  "dossier": "nds/visuels-src/sources-video",
+  "nom": "bergerie-video-complete-TEST.mp4",
+  "taille": 15733568,
+  "duree": 41,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/flowin-animation-presentation.mp4",
+  "dossier": "videos",
+  "nom": "flowin-animation-presentation.mp4",
+  "taille": 5720013,
+  "duree": 27,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/flowin-film-participant.mp4",
+  "dossier": "videos",
+  "nom": "flowin-film-participant.mp4",
+  "taille": 1172372,
+  "duree": 34,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/flowin-film-pro.mp4",
+  "dossier": "videos",
+  "nom": "flowin-film-pro.mp4",
+  "taille": 1868980,
+  "duree": 40,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/flowin-parcours-commercant.mp4",
+  "dossier": "videos",
+  "nom": "flowin-parcours-commercant.mp4",
+  "taille": 7940499,
+  "duree": 35,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/flowin-super-event-presentation.mp4",
+  "dossier": "videos",
+  "nom": "flowin-super-event-presentation.mp4",
+  "taille": 6302571,
+  "duree": 27,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v10/a-acc.mp4",
+  "dossier": "videos/v10",
+  "nom": "a-acc.mp4",
+  "taille": 3880261,
+  "duree": 38,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v10/a-com.mp4",
+  "dossier": "videos/v10",
+  "nom": "a-com.mp4",
+  "taille": 4666650,
+  "duree": 46,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v10/a-flash.mp4",
+  "dossier": "videos/v10",
+  "nom": "a-flash.mp4",
+  "taille": 1793466,
+  "duree": 14,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v10/a-multi.mp4",
+  "dossier": "videos/v10",
+  "nom": "a-multi.mp4",
+  "taille": 11136601,
+  "duree": 37,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v10/a-part.mp4",
+  "dossier": "videos/v10",
+  "nom": "a-part.mp4",
+  "taille": 3846663,
+  "duree": 31,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v10/a-pb.mp4",
+  "dossier": "videos/v10",
+  "nom": "a-pb.mp4",
+  "taille": 2001531,
+  "duree": 20,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v10/a-pb2.mp4",
+  "dossier": "videos/v10",
+  "nom": "a-pb2.mp4",
+  "taille": 1981773,
+  "duree": 20,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v10/a-quartier.mp4",
+  "dossier": "videos/v10",
+  "nom": "a-quartier.mp4",
+  "taille": 13440577,
+  "duree": 35,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v10/se-org.mp4",
+  "dossier": "videos/v10",
+  "nom": "se-org.mp4",
+  "taille": 5676863,
+  "duree": 54,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v10/se-part.mp4",
+  "dossier": "videos/v10",
+  "nom": "se-part.mp4",
+  "taille": 3971620,
+  "duree": 37,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v4/f1-15s.mp4",
+  "dossier": "videos/v4",
+  "nom": "f1-15s.mp4",
+  "taille": 1098051,
+  "duree": 15,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v4/f1-commerce.mp4",
+  "dossier": "videos/v4",
+  "nom": "f1-commerce.mp4",
+  "taille": 2830183,
+  "duree": 53,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v4/f2-15s.mp4",
+  "dossier": "videos/v4",
+  "nom": "f2-15s.mp4",
+  "taille": 1113331,
+  "duree": 15,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v4/f2-participant-animation.mp4",
+  "dossier": "videos/v4",
+  "nom": "f2-participant-animation.mp4",
+  "taille": 1760663,
+  "duree": 31,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v4/f3-15s.mp4",
+  "dossier": "videos/v4",
+  "nom": "f3-15s.mp4",
+  "taille": 1482135,
+  "duree": 15,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v4/f3-organisateur.mp4",
+  "dossier": "videos/v4",
+  "nom": "f3-organisateur.mp4",
+  "taille": 3822972,
+  "duree": 52,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v4/f4-15s.mp4",
+  "dossier": "videos/v4",
+  "nom": "f4-15s.mp4",
+  "taille": 1307784,
+  "duree": 15,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v4/f4-commerce-super-event.mp4",
+  "dossier": "videos/v4",
+  "nom": "f4-commerce-super-event.mp4",
+  "taille": 2464968,
+  "duree": 38,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v4/f5-15s.mp4",
+  "dossier": "videos/v4",
+  "nom": "f5-15s.mp4",
+  "taille": 1089436,
+  "duree": 15,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v4/f5-participant-super-event.mp4",
+  "dossier": "videos/v4",
+  "nom": "f5-participant-super-event.mp4",
+  "taille": 2172493,
+  "duree": 38,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v5/l3-animation-16x9.mp4",
+  "dossier": "videos/v5",
+  "nom": "l3-animation-16x9.mp4",
+  "taille": 2955381,
+  "duree": 63,
+  "son": false,
+  "largeur": 1920,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/videos/v5/l3-animation-9x16.mp4",
+  "dossier": "videos/v5",
+  "nom": "l3-animation-9x16.mp4",
+  "taille": 3093490,
+  "duree": 63,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v5/l4-super-event-16x9.mp4",
+  "dossier": "videos/v5",
+  "nom": "l4-super-event-16x9.mp4",
+  "taille": 3441727,
+  "duree": 64,
+  "son": false,
+  "largeur": 1920,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/videos/v5/l4-super-event-9x16.mp4",
+  "dossier": "videos/v5",
+  "nom": "l4-super-event-9x16.mp4",
+  "taille": 3564151,
+  "duree": 64,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v5/l5-utilisateur-16x9.mp4",
+  "dossier": "videos/v5",
+  "nom": "l5-utilisateur-16x9.mp4",
+  "taille": 2410853,
+  "duree": 49,
+  "son": false,
+  "largeur": 1920,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/videos/v5/l5-utilisateur-9x16.mp4",
+  "dossier": "videos/v5",
+  "nom": "l5-utilisateur-9x16.mp4",
+  "taille": 2742416,
+  "duree": 49,
+  "son": false,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v6/l3-animation-15s.mp4",
+  "dossier": "videos/v6",
+  "nom": "l3-animation-15s.mp4",
+  "taille": 931854,
+  "duree": 15,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v6/l3-animation-16x9.mp4",
+  "dossier": "videos/v6",
+  "nom": "l3-animation-16x9.mp4",
+  "taille": 3909542,
+  "duree": 73,
+  "son": true,
+  "largeur": 1920,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/videos/v6/l3-animation-30s.mp4",
+  "dossier": "videos/v6",
+  "nom": "l3-animation-30s.mp4",
+  "taille": 1897478,
+  "duree": 30,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v6/l3-animation-9x16.mp4",
+  "dossier": "videos/v6",
+  "nom": "l3-animation-9x16.mp4",
+  "taille": 4118687,
+  "duree": 73,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v6/l4-super-event-15s.mp4",
+  "dossier": "videos/v6",
+  "nom": "l4-super-event-15s.mp4",
+  "taille": 1058581,
+  "duree": 15,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v6/l4-super-event-16x9.mp4",
+  "dossier": "videos/v6",
+  "nom": "l4-super-event-16x9.mp4",
+  "taille": 4198074,
+  "duree": 67,
+  "son": true,
+  "largeur": 1920,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/videos/v6/l4-super-event-30s.mp4",
+  "dossier": "videos/v6",
+  "nom": "l4-super-event-30s.mp4",
+  "taille": 2488667,
+  "duree": 30,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v6/l4-super-event-9x16.mp4",
+  "dossier": "videos/v6",
+  "nom": "l4-super-event-9x16.mp4",
+  "taille": 4362866,
+  "duree": 67,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v6/l5se-participant-15s.mp4",
+  "dossier": "videos/v6",
+  "nom": "l5se-participant-15s.mp4",
+  "taille": 763321,
+  "duree": 15,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v6/l5se-participant-16x9.mp4",
+  "dossier": "videos/v6",
+  "nom": "l5se-participant-16x9.mp4",
+  "taille": 2310263,
+  "duree": 44,
+  "son": true,
+  "largeur": 1920,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/videos/v6/l5se-participant-30s.mp4",
+  "dossier": "videos/v6",
+  "nom": "l5se-participant-30s.mp4",
+  "taille": 1588120,
+  "duree": 30,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v6/l5se-participant-9x16.mp4",
+  "dossier": "videos/v6",
+  "nom": "l5se-participant-9x16.mp4",
+  "taille": 2440688,
+  "duree": 44,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v7/l3-animation-30s-16x9.mp4",
+  "dossier": "videos/v7",
+  "nom": "l3-animation-30s-16x9.mp4",
+  "taille": 2159208,
+  "duree": 30,
+  "son": true,
+  "largeur": 1920,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/videos/v7/l3-animation-30s-9x16.mp4",
+  "dossier": "videos/v7",
+  "nom": "l3-animation-30s-9x16.mp4",
+  "taille": 2327551,
+  "duree": 30,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v7/l3-animation-45s-16x9.mp4",
+  "dossier": "videos/v7",
+  "nom": "l3-animation-45s-16x9.mp4",
+  "taille": 3081065,
+  "duree": 45,
+  "son": true,
+  "largeur": 1920,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/videos/v7/l3-animation-45s-9x16.mp4",
+  "dossier": "videos/v7",
+  "nom": "l3-animation-45s-9x16.mp4",
+  "taille": 3404069,
+  "duree": 45,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v8/l3-animation-court-16x9.mp4",
+  "dossier": "videos/v8",
+  "nom": "l3-animation-court-16x9.mp4",
+  "taille": 2891692,
+  "duree": 42,
+  "son": true,
+  "largeur": 1920,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/videos/v8/l3-animation-court-9x16.mp4",
+  "dossier": "videos/v8",
+  "nom": "l3-animation-court-9x16.mp4",
+  "taille": 3056683,
+  "duree": 42,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v8/l3-animation-long-16x9.mp4",
+  "dossier": "videos/v8",
+  "nom": "l3-animation-long-16x9.mp4",
+  "taille": 4196779,
+  "duree": 60,
+  "son": true,
+  "largeur": 1920,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/videos/v8/l3-animation-long-9x16.mp4",
+  "dossier": "videos/v8",
+  "nom": "l3-animation-long-9x16.mp4",
+  "taille": 4583884,
+  "duree": 60,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v8/l4-super-event-court-16x9.mp4",
+  "dossier": "videos/v8",
+  "nom": "l4-super-event-court-16x9.mp4",
+  "taille": 3086699,
+  "duree": 38,
+  "son": true,
+  "largeur": 1920,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/videos/v8/l4-super-event-court-9x16.mp4",
+  "dossier": "videos/v8",
+  "nom": "l4-super-event-court-9x16.mp4",
+  "taille": 3295152,
+  "duree": 38,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v8/l4-super-event-long-16x9.mp4",
+  "dossier": "videos/v8",
+  "nom": "l4-super-event-long-16x9.mp4",
+  "taille": 4269112,
+  "duree": 53,
+  "son": true,
+  "largeur": 1920,
+  "hauteur": 1080
+ },
+ {
+  "chemin": "/videos/v8/l4-super-event-long-9x16.mp4",
+  "dossier": "videos/v8",
+  "nom": "l4-super-event-long-9x16.mp4",
+  "taille": 4675106,
+  "duree": 53,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v9/a-com.mp4",
+  "dossier": "videos/v9",
+  "nom": "a-com.mp4",
+  "taille": 3956438,
+  "duree": 33,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v9/a-part.mp4",
+  "dossier": "videos/v9",
+  "nom": "a-part.mp4",
+  "taille": 3922357,
+  "duree": 33,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v9/se-org.mp4",
+  "dossier": "videos/v9",
+  "nom": "se-org.mp4",
+  "taille": 5629001,
+  "duree": 54,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ },
+ {
+  "chemin": "/videos/v9/se-part.mp4",
+  "dossier": "videos/v9",
+  "nom": "se-part.mp4",
+  "taille": 3717214,
+  "duree": 34,
+  "son": true,
+  "largeur": 1080,
+  "hauteur": 1920
+ }
+]

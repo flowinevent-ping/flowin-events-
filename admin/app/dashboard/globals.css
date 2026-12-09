@@ -63,6 +63,9 @@
   /* Audit 17/11 (expert 5) : zones de toucher >= 44 px sur telephone (boutons, listes, champs, menu). */
   .sa-main button,.sa-main select,.sa-main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),.sa-sb button,.sa-sb a{min-height:44px}
   .sa-main input[type=checkbox],.sa-main input[type=radio]{width:20px;height:20px}
+  /* Grilles de chiffres clés (fiches, pages) : 2 par ligne sur téléphone ; à 4 colonnes le 4e chiffre était coupé (09/12). */
+  .sa-kpi-grid{grid-template-columns:repeat(2,1fr)!important}
+  .sa-kpi-grid>:last-child:nth-child(odd){grid-column:span 2}
   /* Zones tactiles 44 px (09/12, contrôle à 390 px en production) : boutons et liens d'action dont le style
      fixe une hauteur plus petite (sa-btn, puces des cartes, Copier / WhatsApp / Email / Aperçu des outils). */
   .sa-main button,.sa-main a.sa-btn,.sa-main a.sa-kb-chip,.sa-main a[data-wa],.sa-main a[data-mail],.sa-main a[data-courte]{min-height:44px!important}

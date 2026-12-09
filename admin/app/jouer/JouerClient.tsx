@@ -650,6 +650,12 @@ export default function JouerClient(p: Props) {
       }
       const sh = t.closest('[data-share]') as HTMLElement | null
       if (sh) { partager(sh.getAttribute('data-share') || 'wa'); return }
+      const oeil = t.closest('[data-oeil]') as HTMLElement | null
+      if (oeil) {
+        const inp = host!.querySelector('#' + oeil.getAttribute('data-oeil')) as HTMLInputElement | null
+        if (inp) { const voir = inp.type === 'password'; inp.type = voir ? 'text' : 'password'; oeil.setAttribute('aria-label', voir ? 'Masquer le mot de passe' : 'Afficher le mot de passe') }
+        return
+      }
       const seg = t.closest('[data-seg]') as HTMLElement | null
       if (seg) {
         const on = seg.classList.contains('on')

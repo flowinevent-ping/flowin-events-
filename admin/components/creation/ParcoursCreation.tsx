@@ -1,4 +1,5 @@
 'use client'
+import BoutonVideo from '@/components/BoutonVideo'
 
 /**
  * PARCOURS DE CREATION — un seul composant pour le pro et pour le Super Admin.
@@ -1186,6 +1187,7 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
         {etape === 1 && (
           <>
             <div className="rj-corps">
+              <div><BoutonVideo video="superEvent" libelle="Voir la vidéo : le Super Event en 40 s" /></div>
               {!se ? (
                 <>
                   <h2 className="rj-t">Quel super event ?</h2>
@@ -1331,6 +1333,7 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
           {etape === 1 && rejoindre && (
             <>
               <Titre t="Quel super event ?" s="Choisissez l’opération : son jeu est déjà choisi par l’organisateur." />
+              <div style={{ margin: '0 0 14px' }}><BoutonVideo video="superEvent" libelle="Voir la vidéo : le Super Event en 40 s" /></div>
               {visiteur && (
                 <div role="note" data-visiteur-info style={{ background: C.violetClair, border: `1px solid ${C.bordureChamp}`, borderRadius: 14, padding: '10px 14px', marginBottom: 14, fontSize: 13, lineHeight: 1.55 }}>
                   <b>Vous parcourez sans compte.</b> Choisissez l’opération, le jeu, les lots, la diffusion et regardez l’aperçu en direct. Pour <b>envoyer votre demande à Flowin</b>, il faudra un compte pro (gratuit, créé en 2 minutes) : vous le créerez à la dernière étape et votre saisie sera conservée.

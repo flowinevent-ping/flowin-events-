@@ -43,6 +43,10 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
 .msg{margin-top:8px;font-size:13.5px;color:var(--blue);font-weight:700;min-height:18px}
 .inst{margin-top:18px;padding:12px 14px;border-radius:12px;background:#EEF2FB;font-size:13.5px}
 .inst[hidden]{display:none}
+.qrs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.qr{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center}
+.qr img{width:100%;height:auto;display:block;border-radius:8px}
+.qr b{display:block;font-size:13.5px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -92,6 +96,10 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
     <button class="btn s" type="button" id="invP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 15V4M8 8l4-4 4 4"/></svg>Inviter un pro</button>
   </div>
   <p class="msg" id="msg" role="status"></p>
+  <div class="qrs" aria-label="QR codes à faire flasher">
+    <div class="qr"><img src="/qr/invitation-pro.png" alt="QR code : inscription pro Flowin"><b>Flasher : inscription pro</b></div>
+    <div class="qr"><img src="/qr/invitation-participant.png" alt="QR code : application participant"><b>Flasher : participant</b></div>
+  </div>
   <p class="note">Vous choisissez la personne dans votre téléphone : rien n'est envoyé sans vous.</p>
 
   <div class="inst" id="inst">

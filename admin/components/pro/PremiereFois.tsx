@@ -1,4 +1,5 @@
 'use client'
+import BoutonVideo from '@/components/BoutonVideo'
 
 /**
  * « MA PREMIERE FOIS » — le parcours d'inscription d'un pro.
@@ -116,6 +117,7 @@ export default function PremiereFois() {
   const [resultats, setResultats] = useState<EntrepriseTrouvee[]>([])
   /* Canal d'origine du lien (?src=), retenu à la 1re visite, écrit en tag `src:<canal>` (aucun SQL). */
   const [src, setSrc] = useState('')
+  const nomPrerempli = useRef('')
 
   useEffect(() => {
     const b = lireBrouillon()
@@ -131,6 +133,14 @@ export default function PremiereFois() {
       const pp = (q.get('prenom') || '').slice(0, 60), pe = (q.get('email') || '').slice(0, 120), pt = (q.get('tel') || '').slice(0, 30)
       if (pp) setPerso(x => ({ ...x, prenom: x.prenom || pp }))
       if (pe || pt) setF(x => ({ ...x, email: x.email || pe, tel: x.tel || pt }))
+      /* Pré-remplissage de test (Romain, 09/12) : ?siret= (SIRET ou SIREN, la recherche part seule) et ?nom= ;
+         mot de passe seulement dans le fragment #mdp=… (jamais envoyé au serveur ni écrit dans le code).
+         Le compte n'est créé qu'au dernier écran, par la personne qui fait le parcours. */
+      const ps = chiffres(q.get('siret') || '').slice(0, 14), pn = (q.get('nom') || '').slice(0, 120)
+      const pm = (() => { try { return decodeURIComponent((window.location.hash.match(/(?:^#|&)mdp=([^&]*)/) || [])[1] || '').slice(0, 72) } catch { return '' } })()
+      if (pn) { nomPrerempli.current = pn; setF(x => ({ ...x, nom: x.nom || pn, nomCommercial: x.nomCommercial || pn })) }
+      if (pm) setF(x => ({ ...x, motdepasse: pm }))
+      if (ps.length === 9 || ps.length === 14) { setRecherche(ps); setTimeout(() => chercher(ps), 0) }
     } catch { /* rien */ }
     setPret(true)
   }, [])
@@ -230,6 +240,8 @@ export default function PremiereFois() {
       adresse: r.adresse || f.adresse, codePostal: r.codePostal || f.codePostal, ville: r.ville || f.ville,
       secteur: f.secteur || secteurSuggere(r.codeNaf, r.formeJuridiqueCode),
     })
+    /* Nom donné par le lien de préremplissage : gardé comme enseigne (la raison sociale vient de l'annuaire). */
+    if (nomPrerempli.current) maj({ nomCommercial: nomPrerempli.current })
     setMode('prerempli'); setTente(false)
   }
 
@@ -347,6 +359,7 @@ export default function PremiereFois() {
             {etape === 0 && (
               <>
                 <h1 className="pf-h2">Vous et votre commerce</h1>
+                <div style={{ margin: '2px 0 14px' }}><BoutonVideo video="flowin" libelle="Voir la vidéo : Flowin en 45 s" /></div>
                 <div className="pf-g2">
                   <Champ label="Prénom" v={perso.prenom} set={v => setPerso(p => ({ ...p, prenom: v }))} auto="given-name" ko={tente && !!erreurs.prenom} />
                   <Champ label="Nom" v={perso.nom} set={v => setPerso(p => ({ ...p, nom: v }))} auto="family-name" ko={tente && !!erreurs.nom} />
