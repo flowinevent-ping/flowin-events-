@@ -30,6 +30,7 @@ Lu au début de chaque session, filtré sur ton entrée. Une ligne par point. Pr
 | Design | Boutons violets des pages `admin-app`, `pro-app`, `joueur-app` | à décider |
 | Jeux et tirages | 16 banques communes à valider par Romain | en attente de Romain |
 | Jeux et tirages | Gains : 0 ligne en base ; chercher pourquoi | audit à faire |
+| Contenu / Design | **Demande de Romain (09/12)** : 2 vidéos tuto courtes, simples, directes (vertical 9:16, avec voix) : (1) « Flowin, animation et event » montrée au pro à l'inscription ; (2) « Le Super Event » montrée quand un pro veut rejoindre un super event. Arguments d'intérêt, fonctionnement pas à pas. Les boutons existent déjà (`admin/components/BoutonVideo.tsx`, constante `VIDEOS_PRESENTATION`) : remplacer seulement les chemins des fichiers (provisoire : `/videos/v10/a-com.mp4` et `/videos/v10/se-part.mp4`). | à fabriquer |
 | Contenu | Écouter les 4 vidéos v10 et dire plan par plan ce qui ne va pas ; coupes 25 s ; 16:9 si voulu ; phrase « aimée » de la vidéo participants à redonner ; « 70 » peu lisible | `docs/EVALUATION-videos-v10-2026-11-26.md` |
 | Paiement | SQL 08 (export CRM) non appliqué ; prix non modifiables | décisions de Romain |
 | Paiement | Facturation automatique et Jeffrey CRM | feu vert attendu |

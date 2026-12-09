@@ -1,4 +1,5 @@
 'use client'
+import BoutonVideo from '@/components/BoutonVideo'
 
 /**
  * « MA PREMIERE FOIS » — le parcours d'inscription d'un pro.
@@ -358,6 +359,7 @@ export default function PremiereFois() {
             {etape === 0 && (
               <>
                 <h1 className="pf-h2">Vous et votre commerce</h1>
+                <div style={{ margin: '2px 0 14px' }}><BoutonVideo video="flowin" libelle="Voir la vidéo : Flowin en 45 s" /></div>
                 <div className="pf-g2">
                   <Champ label="Prénom" v={perso.prenom} set={v => setPerso(p => ({ ...p, prenom: v }))} auto="given-name" ko={tente && !!erreurs.prenom} />
                   <Champ label="Nom" v={perso.nom} set={v => setPerso(p => ({ ...p, nom: v }))} auto="family-name" ko={tente && !!erreurs.nom} />
