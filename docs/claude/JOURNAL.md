@@ -122,3 +122,5 @@ Ce journal n'est pas une preuve de production : l'état vérifié est dans `ETAT
 - 2026-12-09 · SA · Super event NDS : joueurs et gagnants par station (RPC joueurs_station / gagnants_station, appliquées), organisateur ouvre toutes les stations, Charvolin = sponsor (partenaires.offre), pro station : matériel + gagnants dans sa participation. SQL invitation et vidéothèque appliqués.
 - 2026-12-09 · SA · Son du gain rejoué au retour arrière (JouerClient) corrigé ; maquettes fin de parcours (anniversaire, consentements, carte, installation) et offres flash publiées pour validation.
 - 2026-12-09 · SA · Maquettes validées (fin de parcours, profil, super event, offres flash, e-mail) consignées dans docs/claude/SPEC-maquettes-2026-12-09.md.
+- 07/12/2026 · Entrée : hub de recette classé en Super Admin (option A, comptes TEST en production), maquette publiée, validation de Romain attendue.
+- 09/12/2026 · Entrée : refonte visuelle du hub (vignettes, icônes des jeux, QR en boutons) classée en Super Admin.
