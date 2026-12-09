@@ -531,11 +531,19 @@ S['c-connexion'] = { tall: true, r: function (v, r) {
     '<div class="seg" style="margin-top:16px"><button class="on" data-seg data-cx="email">Email</button><button data-seg data-cx="tel">Téléphone</button></div>' +
     '<div class="fld"><label for="c1" data-cx-lbl>Ton email</label><input id="c1" class="inp" type="email" autocomplete="email" value="' + esc(r.profil && r.profil.email || '') + '"></div>' +
     btn('Recevoir mon code de connexion', 'c-code', '', ' style="margin-top:16px"') +
-    '<div class="card" style="padding:16px;margin-top:22px"><div style="display:flex;gap:12px;align-items:center"><span class="sicon" style="width:46px;height:46px;border-radius:14px">' + icon('key', 22) + '</span><div><b style="display:block;font-size:16.5px;font-weight:800">Créer un mot de passe</b><small style="display:block;font-size:12.5px;font-weight:600;color:var(--muted)">Facultatif : pour te connecter sans code</small></div></div>' +
-    '<div class="fld"><label for="c2">Mot de passe</label><input id="c2" class="inp" type="password" autocomplete="new-password"></div>' +
-    '<div class="fld"><label for="c3">Confirme le mot de passe</label><input id="c3" class="inp" type="password" autocomplete="new-password"></div>' +
-    '<button class="btn line" style="margin-top:14px" data-go="c-mdp">Créer mon espace client</button>' + (r.erreur ? '<p class="fm-err" role="alert">' + esc(r.erreur) + '</p>' : '') + '</div></div>' + dock({ nav: 'c-profil' }) + '</div>'
+    /* 09/12 (Romain : encarts de tailles différentes, débordements) : plus d'encart dans l'encart, les champs mot de
+       passe ont la même largeur que l'email ; bouton œil pour afficher la saisie. */
+    '<div style="display:flex;gap:12px;align-items:center;margin-top:26px;padding-top:18px;border-top:1px solid var(--field)"><span class="sicon" style="width:44px;height:44px;border-radius:14px;flex:none">' + icon('key', 22) + '</span><div style="min-width:0"><b style="display:block;font-size:16.5px;font-weight:800">Créer un mot de passe</b><small style="display:block;font-size:13px;font-weight:600;color:var(--muted)">Facultatif : pour te connecter sans code</small></div></div>' +
+    champMdp('c2', 'Mot de passe') + champMdp('c3', 'Confirme le mot de passe') +
+    '<button class="btn line" style="margin-top:16px;width:100%" data-go="c-mdp">Créer mon espace client</button>' + (r.erreur ? '<p class="fm-err" role="alert">' + esc(r.erreur) + '</p>' : '') + '</div>' + dock({ nav: 'c-profil' }) + '</div>'
 } }
+
+/** Champ mot de passe avec bouton œil (afficher / masquer), même gabarit que les autres champs. */
+function champMdp(id: string, label: string): string {
+  return '<div class="fld"><label for="' + id + '">' + label + '</label><div style="position:relative"><input id="' + id + '" class="inp" type="password" autocomplete="new-password" style="padding-right:54px">' +
+    '<button type="button" data-oeil="' + id + '" aria-label="Afficher le mot de passe" style="position:absolute;right:4px;top:5px;width:44px;height:44px;border:0;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer">' +
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>'
+}
 
 function dotsI(): string { return '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>' }
 function raccourci(v: VueMaster, os: string): string {

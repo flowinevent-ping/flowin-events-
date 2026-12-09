@@ -24,11 +24,14 @@ import type { FlowinLot } from '@/lib/types'
 import { MASTERS, L, estMasterId } from './defs'
 import type { ContenuMaster, DefinitionMaster, LotAffiche, MasterId, CaseRoue, Candidat, PartenaireAffiche, CommerceAffiche, ReferenceMaster } from './types'
 
-/** Partenaires d'exemple de la maquette (demo uniquement, jamais en reel). */
+/** Partenaires de la maquette (demo uniquement, jamais en reel). Cycles 963 absent : son logo manque dans le dépôt. */
+/* Démos (Romain, 09/12) : le bandeau partenaires montre les VRAIS partenaires de Nuits du Sud 2026, avec
+   leur logo (admin/public/nds/partenaires), au lieu de logos d'exemple dessinés. Ni lot ni texte inventé. */
 const PARTENAIRES_EXEMPLE: PartenaireAffiche[] = ([
-  { nom: 'Sponsor Exemple 1', sponsor: true, distance: true, desc: 'Sponsor principal de l\'animation (texte d\'exemple).', lots: [L('bon', '50', '€', 'Bon d\'achat de 50 €', 'Tiré au sort parmi les tickets', 'tir'), L('produit', '1', 'panier', 'Un panier de produits locaux', 'Tiré au sort parmi les tickets', 'tir')] },
-  { nom: 'Sponsor Exemple 2', sponsor: true, desc: 'Offre les lots du grand tirage (texte d\'exemple).' },
-] as PartenaireAffiche[]).concat([1, 2, 3, 4, 5, 6, 7, 8].map(i => ({ nom: 'Partenaire Exemple ' + i })))
+  ['Ville de Vence', 'vence'], ['Auto-École de l\'ARA', 'pegase'], ['Utile Vence', 'utile'],
+  ['Électroménager J Giordano', 'giordano'], ['Carrosserie GP', 'carrosserie-gp'],
+  ['Assurance Charvolin', 'charvolin'], ['Nook Café', 'nook'], ['SAFER', 'safer'], ['Domaine de la Bergerie', 'bergerie'],
+] as [string, string][]).map(([nom, f]) => ({ nom, logo: `/nds/partenaires/${f}.png` }) as PartenaireAffiche)
 
 /** Commerces d'exemple de la maquette (demo uniquement). */
 const COMMERCES_EXEMPLE: CommerceAffiche[] = [

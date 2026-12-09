@@ -70,7 +70,7 @@ const ICON_BY_ID: Record<string, string> = {
   accueil: 'home', pros: 'building', joueurs: 'users', gagnants: 'trophy', partenaires: 'handshake',
   events: 'calendar', planning: 'calendar', 'super-events': 'star', 'crm-pro': 'users',
   'wizard-super-event': 'sparkles', 'btob-prospects': 'target',
-  'landing-page': 'globe', pilotage: 'target', statistiques: 'chart', 'rapport-points': 'pin',
+  'landing-page': 'globe', videotheque: 'film', pilotage: 'target', statistiques: 'chart', 'rapport-points': 'pin',
   'track-qr': 'link', 'nds-lots': 'gift', 'nds-resultat': 'calendar', 'nds-participants': 'users', 'nds-carte': 'map', 'carte-reseau': 'map', 'annonces-pro': 'users',
   prospection: 'phone', 'nds-bon-commande': 'receipt', 'commandes-animation': 'receipt', 'nds-packs': 'gift',
   operations: 'gauge', banques: 'clipboard',
@@ -229,6 +229,7 @@ export default function Sidebar() {
       ton: 'out',
       items: [
         { id: 'landing-page', label: 'Landing pages & outils commerciaux', href: '/dashboard/landing-page' },
+        { id: 'videotheque', label: 'Vidéothèque', href: '/dashboard/videotheque' },
         { id: 'envoi-masse', label: 'Envoi en masse', href: '/dashboard/envoi-masse' },
         { id: 'visite-guidee', label: 'Visite guidée Flowin', href: '/visite-guidee/index.html', nouvelOnglet: true },
         /* REGRESSION 10/11 : ces entrees etaient ici avant le groupe « Commercial ». Elles restent
