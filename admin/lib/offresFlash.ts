@@ -117,8 +117,8 @@ export async function lancerOffre(o: { pro_id: string; type: TypeFlash; texte: s
   if (!error) return { ok: true }
   if (absente(error.message)) return { ok: false, erreur: 'Bientôt disponible : activation en cours.' }
   if (/limite/i.test(error.message)) return { ok: false, erreur: '3 offres flash en cours au plus.' }
-  if (/row-level security|42501/i.test(error.message)) return { ok: false, erreur: 'Connectez-vous à votre espace pour lancer une offre.' }
-  return { ok: false, erreur: 'Offre non enregistrée. Réessayez.' }
+  if (/row-level security|42501/i.test(error.message)) return { ok: false, erreur: 'Connecte-toi à ton espace pour lancer une offre.' }
+  return { ok: false, erreur: 'Offre non enregistrée. Réessaie.' }
 }
 
 export async function arreterOffre(id: string): Promise<boolean> {

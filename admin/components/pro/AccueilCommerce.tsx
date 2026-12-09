@@ -161,7 +161,13 @@ export default function AccueilCommerce({ proId, proNom, operations, peutCreer, 
               </Link>
             ))}
           {animations.length > 3 && <div style={{ fontSize: 13, color: GRIS }}>et {animations.length - 3} autre{animations.length - 3 > 1 ? 's' : ''}</div>}
-          <Link href={`/pro${q}${et}liste=1`} data-toutes-animations style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, fontSize: 14, fontWeight: 800, color: ORANGE }}>Toutes mes animations</Link>
+          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+            <Link href={`/pro${q}${et}liste=1`} data-toutes-animations style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, fontSize: 14, fontWeight: 800, color: ORANGE }}>Toutes mes animations</Link>
+            {/* Offres flash (09/12/2026) : un geste depuis l'accueil. */}
+            <Link href={`/pro/flash${q}`} data-offre-flash style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minHeight: 44, fontSize: 14, fontWeight: 800, color: ORANGE }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M13 2L4 14h7l-1 8 9-12h-7z" /></svg>Offre flash
+            </Link>
+          </div>
         </>
       ),
       pied: creer,
