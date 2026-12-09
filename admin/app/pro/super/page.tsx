@@ -95,8 +95,12 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
     )
   }
 
-  /* Tout ce qui suit est borne aux stations du pro DANS CE super event. */
-  const evIds = new Set(choisi.stations.map(e => e.id))
+  /* Même RPC que le SA (super_event_stations). */
+  const allStations = seId ? await fetchStations(null, seId) : []
+  const estOrganisateur = organises.some(x => x.id === seId)
+  /* Tout ce qui suit est borne aux stations du pro DANS CE super event ; l'organisateur (09/12, Ville de Vence)
+     voit le bilan de TOUTES les stations, pros rattaches compris. */
+  const evIds = new Set(estOrganisateur ? allStations.map(s => s.event_id) : choisi.stations.map(e => e.id))
   /* Sécurité joueurs partie C (19/11) : rendu serveur sans session -> parties par RPC, joueur
      pseudonymisé (même pseudonyme que pro_joueurs_stats). Repli direct si absente. */
   const lignesSe = evIds.size ? await supabase.rpc('pro_participations_lignes', { p_event_ids: Array.from(evIds), p_jour: null }) : null
@@ -108,13 +112,10 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
   const idsJoueursSe = new Set(((partsSe ?? []) as { joueur_id: string | null }[]).map(p => p.joueur_id).filter(Boolean) as string[])
   const joueursSe = data.joueurs.filter(j => idsJoueursSe.has(j.id))
 
-  /* Même RPC que le SA (super_event_stations), filtrée aux seules stations du pro — parité garantie */
-  const allStations = seId ? await fetchStations(null, seId) : []
   /* Canal de collecte hors parcours (landing) — meme RPC que le SA, filtre aux points du pro */
   const sondage = seId ? await fetchSondageLanding(seId) : null
   const nomsDuPro = new Set(choisi.stations.map(e => e.nom))
   const myStations = allStations.filter(s => evIds.has(s.event_id))
-  const estOrganisateur = organises.some(x => x.id === seId)
   /* Deux phases (19/11) : passages et tickets par phase, toutes stations, pour l'organisateur. */
   let phasesOrga: ReturnType<typeof lirePhases> | null = null
   let compteOrga: ReturnType<typeof compterParPhase> | null = null
@@ -138,11 +139,18 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
   if (idsCarte.length) {
     const { data: lieuxRes } = await supabase
       .from('events')
-      .select('id,nom,module,lat,lng,couleur,gain_immediat,gain_ticket,adresse,description,categorie,tel,site_web,photo_url,horaires')
+      .select('id,nom,module,lat,lng,couleur,gain_immediat,gain_ticket,adresse,description,categorie,tel,site_web,photo_url,horaires,pro_id')
       .in('id', idsCarte)
     lieux = lieuxRes ?? []
   }
 
+  /* Pros rattaches au super event (stations dont le pro n'est pas l'organisateur), regroupes par pro. */
+  const proDeStation = new Map<string, string>((lieux as { id: string; pro_id?: string | null }[]).map(l => [l.id, l.pro_id ?? '']))
+  const prosParticipants = estOrganisateur
+    ? Array.from(allStations.filter(s => (proDeStation.get(s.event_id) ?? proId) !== proId)
+        .reduce((m, s) => { const k = proDeStation.get(s.event_id) as string; const c = m.get(k) ?? { nom: s.nom, scans: 0, joueurs: 0, parties: 0 }; c.scans += s.scans ?? 0; c.joueurs += s.joueurs ?? 0; c.parties += s.commencees ?? 0; m.set(k, c); return m }, new Map<string, { nom: string; scans: number; joueurs: number; parties: number }>())
+        .values()).sort((a, b) => b.scans - a.scans)
+    : []
   const joueurs = joueursSe.length
   const parties = myStations.reduce((s, x) => s + (x.commencees ?? 0), 0)
   const scans = myStations.reduce((s, x) => s + (x.scans ?? 0), 0)
@@ -183,14 +191,14 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
       {opsSE.length > 1 && (
         <div style={{ fontSize: 13, marginBottom: 6 }}><Link href={`/pro/super${qp}`} style={{ color: ACC, textDecoration: 'none', fontWeight: 700 }}>← Mes super events</Link></div>
       )}
-      <h1 style={H1}>Ma participation — {choisi.nom}</h1>
+      <h1 style={H1}>{estOrganisateur ? 'Mon super event' : 'Ma participation'} — {choisi.nom}</h1>
       <div style={{ ...SUB }}>{libelleDates(choisi.dateD, choisi.dateF)}</div>
-      <div style={{ ...SUB, marginBottom: 16, display: estOrganisateur ? 'none' : undefined }}>Vous ne voyez ici que vos propres stations. Le bilan global du super event est suivi par Flowin, organisateur de l'opération. Vos chiffres sont calculés de la même façon, limités à vos stations.</div>
+      <div style={{ ...SUB, marginBottom: 16, display: estOrganisateur ? 'none' : undefined }}>Vous ne voyez ici que vos propres stations. Le bilan global est suivi par l'organisateur du super event. Vos chiffres sont calculés de la même façon, limités à vos stations.</div>
       {blocDemandes}
       <div style={{ borderRadius: 18, padding: 20, color: '#fff', marginBottom: 16, background: 'linear-gradient(135deg,#FF8A14 0%,#EA580C 55%,#C2410C 100%)' }}>
-        <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '.1em', opacity: 0.9 }}>MA PARTICIPATION · BILAN</div>
+        <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '.1em', opacity: 0.9 }}>{estOrganisateur ? 'ORGANISATEUR · BILAN GLOBAL' : 'MA PARTICIPATION · BILAN'}</div>
         <div style={{ fontSize: 22, fontWeight: 900, margin: '4px 0 14px' }}>{data.pro?.nom ?? 'Mon établissement'}</div>
-        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>{hk(joueurs, 'mes joueurs')}{hk(parties, 'parties')}{hk(scans, 'flashs QR')}{hk(myStations.length, 'mes stations actives')}</div>
+        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>{hk(joueurs, estOrganisateur ? 'joueurs' : 'mes joueurs')}{hk(parties, 'parties')}{hk(scans, 'flashs QR')}{hk(estOrganisateur ? prosParticipants.length : myStations.length, estOrganisateur ? 'pros participants' : 'mes stations actives')}</div>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 14, marginBottom: 16 }}>
@@ -200,7 +208,7 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
       </div>
 
       <StationsCarteGPS lieux={lieux as any} />
-      <div style={{ ...CARD, overflowX: 'auto' }}>
+      <div style={{ ...CARD, overflowX: 'auto', display: estOrganisateur ? 'none' : undefined }}>
         <div style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.05em', color: '#8a7e93', marginBottom: 10 }}>Mes stations</div>
         {tri.length === 0 ? <div style={{ fontSize: 13, ...MUTED }}>Aucune station.</div> : (
           <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 480 }}>
@@ -209,6 +217,17 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
           </table>
         )}
       </div>
+      {estOrganisateur && (
+        <div data-pros-participants style={{ ...CARD, overflowX: 'auto' }}>
+          <div style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.05em', color: '#8a7e93', marginBottom: 10 }}>Pros participants · {prosParticipants.length}</div>
+          {prosParticipants.length === 0 ? <div style={{ fontSize: 13, ...MUTED }}>Aucun pro rattaché pour l’instant.</div> : (
+            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 420 }}>
+              <thead><tr><th style={TH}>Pro</th><th style={TH}>Flashs QR</th><th style={TH}>Joueurs</th><th style={TH}>Parties</th></tr></thead>
+              <tbody>{prosParticipants.map(p => (<tr key={p.nom}><td style={{ ...TD, fontWeight: 800 }}>{p.nom}</td><td style={TD}>{p.scans}</td><td style={TD}>{p.joueurs}</td><td style={TD}>{p.parties}</td></tr>))}</tbody>
+            </table>
+          )}
+        </div>
+      )}
       {estOrganisateur && (
         <div data-organisateur style={{ ...CARD, overflowX: 'auto', borderLeft: '3px solid #C2410C' }}>
           <div style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.05em', color: '#C2410C', marginBottom: 10 }}>Organisateur · passages par station</div>
