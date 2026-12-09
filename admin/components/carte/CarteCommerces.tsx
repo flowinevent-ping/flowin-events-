@@ -17,9 +17,14 @@ import { COULEUR_TYPE, LIBELLE_TYPE, filtrer, type CommerceCarte, type FiltreCar
 import { libelleModule } from '@/lib/operations'
 import { creerRepere, marquerChoisi } from './repere'
 import { CENTRE_VENCE, STYLE_CARTE, chargerMapLibre, distanceM, itineraires, libelleDistance, minutesAPied } from './maplibre'
+import { ORANGE_FLASH, tempsRestant } from '@/lib/offresFlash'
 
+/* Offres flash (09/12/2026) : filtre « Flash » (affiché seulement s'il y en a), pastille sur le repère, fiche dédiée. */
+type Filtre = FiltreCarte | 'flash'
 const FILTRES: FiltreCarte[] = ['les_deux', 'animation', 'super_event']
-const LIBELLE_FILTRE: Record<FiltreCarte, string> = { les_deux: 'Tous', animation: 'Animation', super_event: 'Super Event' }
+const LIBELLE_FILTRE: Record<Filtre, string> = { les_deux: 'Tous', animation: 'Animation', super_event: 'Super Event', flash: 'Flash' }
+const filtrerTout = (l: CommerceCarte[], f: Filtre) => (f === 'flash' ? l.filter(c => c.flash) : filtrer(l, f))
+const ECLAIR = 'M13 2L4 14h7l-1 8 9-12h-7z'
 const NAVY = '#1B3A5C'
 const GRIS = '#5a6b80'
 
@@ -29,7 +34,12 @@ type Etat = 'attente' | 'ok' | 'erreur'
 export default function CarteCommerces({ commerces, mode, hauteur = 420 }: {
   commerces: CommerceCarte[]; mode: 'sa' | 'public'; hauteur?: number | string
 }) {
-  const [filtre, setFiltre] = useState<FiltreCarte>('les_deux')
+  const [filtre, setFiltre] = useState<Filtre>('les_deux')
+  const [maintenant, setMaintenant] = useState(() => Date.now())
+  const nbFlash = useMemo(() => commerces.filter(c => c.flash).length, [commerces])
+  const filtres: Filtre[] = nbFlash ? ['flash', ...FILTRES] : FILTRES
+  useEffect(() => { if (!nbFlash) return; const t = window.setInterval(() => setMaintenant(Date.now()), 30000); return () => window.clearInterval(t) }, [nbFlash])
+  useEffect(() => { if (!nbFlash && filtre === 'flash') setFiltre('les_deux') }, [nbFlash, filtre])
   const [choisi, setChoisi] = useState<string>('')
   const [moi, setMoi] = useState<Pos | null>(null)
   const [geo, setGeo] = useState<'' | 'cherche' | 'refus'>('')
@@ -42,9 +52,9 @@ export default function CarteCommerces({ commerces, mode, hauteur = 420 }: {
   const parProgramme = useRef(false)
 
   const visibles = useMemo(() => {
-    const l = filtrer(commerces, filtre).map(c => ({ c, d: moi ? distanceM(moi.lat, moi.lng, c.lat, c.lng) : null as number | null }))
+    const l = filtrerTout(commerces, filtre).map(c => ({ c, d: moi ? distanceM(moi.lat, moi.lng, c.lat, c.lng) : null as number | null }))
     if (moi) l.sort((a, b) => (a.d ?? 0) - (b.d ?? 0))
-    else l.sort((a, b) => Number(!!b.c.en_cours) - Number(!!a.c.en_cours))
+    else l.sort((a, b) => (Number(!!b.c.flash) - Number(!!a.c.flash)) || (Number(!!b.c.en_cours) - Number(!!a.c.en_cours)))
     return l
   }, [commerces, filtre, moi])
 
@@ -85,6 +95,15 @@ export default function CarteCommerces({ commerces, mode, hauteur = 420 }: {
       el.setAttribute('tabindex', '0')
       el.setAttribute('aria-label', c.nom ?? 'Commerce')
       if (c.en_cours) ring.classList.add('flrep-vif')
+      if (c.flash) {
+        const pf = document.createElement('div')
+        pf.className = 'flrep-flash'
+        pf.setAttribute('data-pastille-flash', c.cle)
+        pf.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="${ECLAIR}"/></svg>Flash`
+        el.style.position = 'relative'
+        el.appendChild(pf)
+        el.setAttribute('aria-label', `${c.nom ?? 'Commerce'} : offre flash`)
+      }
       el.addEventListener('click', (e) => { e.stopPropagation(); setChoisi(c.cle); defilerVers(c.cle) })
       el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setChoisi(c.cle); defilerVers(c.cle) } })
       const m = new ml.Marker({ element: el }).setLngLat([c.lng, c.lat]).addTo(map)
@@ -152,7 +171,7 @@ export default function CarteCommerces({ commerces, mode, hauteur = 420 }: {
         el.setAttribute('aria-label', 'Vous êtes ici')
         moiMarqueur.current = new ml.Marker({ element: el }).setLngLat([pos.lng, pos.lat]).addTo(map)
       } else moiMarqueur.current.setLngLat([pos.lng, pos.lat])
-      const proches = filtrer(commerces, filtre)
+      const proches = filtrerTout(commerces, filtre)
         .map(c => ({ c, d: distanceM(pos.lat, pos.lng, c.lat, c.lng) }))
         .sort((a, b) => a.d - b.d)
       const b = new ml.LngLatBounds([pos.lng, pos.lat], [pos.lng, pos.lat])
@@ -177,14 +196,16 @@ export default function CarteCommerces({ commerces, mode, hauteur = 420 }: {
 
       {/* Filtres (haut) */}
       <div role="radiogroup" aria-label="Type de commerce" className="flfiltres">
-        {FILTRES.map(f => {
+        {filtres.map(f => {
           const actif = filtre === f
-          const coul = f === 'les_deux' ? NAVY : COULEUR_TYPE[f]
+          const coul = f === 'flash' ? ORANGE_FLASH : f === 'les_deux' ? NAVY : COULEUR_TYPE[f]
           return (
             <button key={f} type="button" role="radio" aria-checked={actif} onClick={() => { setFiltre(f); setChoisi('') }}
               style={{ border: `2px solid ${coul}`, background: actif ? coul : '#fff', color: actif ? '#fff' : coul }}>
-              {f !== 'les_deux' && <span aria-hidden className="flpt" style={{ background: actif ? '#fff' : coul }} />}
-              {LIBELLE_FILTRE[f]} <span style={{ opacity: .75 }}>{filtrer(commerces, f).length}</span>
+              {f === 'flash'
+                ? <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d={ECLAIR} /></svg>
+                : f !== 'les_deux' && <span aria-hidden className="flpt" style={{ background: actif ? '#fff' : coul }} />}
+              {LIBELLE_FILTRE[f]} <span style={{ opacity: .75 }}>{filtrerTout(commerces, f).length}</span>
             </button>
           )
         })}
@@ -206,10 +227,11 @@ export default function CarteCommerces({ commerces, mode, hauteur = 420 }: {
             {mode === 'public' ? 'Aucun commerce ne joue en ce moment. Revenez bientôt.' : 'Aucun commerce géolocalisé pour ce filtre.'}
           </div>
         )}
-        {visibles.map(({ c, d }) => (
-          <FicheCommerce key={c.cle} c={c} d={d} mode={mode} actif={choisi === c.cle}
-            onClick={() => { setChoisi(c.cle); defilerVers(c.cle) }} />
-        ))}
+        {visibles.map(({ c, d }) => c.flash
+          ? <FicheFlash key={c.cle} c={c} d={d} maintenant={maintenant} actif={choisi === c.cle}
+              onClick={() => { setChoisi(c.cle); defilerVers(c.cle) }} />
+          : <FicheCommerce key={c.cle} c={c} d={d} mode={mode} actif={choisi === c.cle}
+              onClick={() => { setChoisi(c.cle); defilerVers(c.cle) }} />)}
       </div>
     </div>
   )
@@ -221,6 +243,29 @@ function Manette() {
 
 function Cadeau() {
   return <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden style={{ flexShrink: 0 }}><path fill="currentColor" d="M20 7h-2.2A3 3 0 0 0 12 3.8 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8h1a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Zm-5-2a1 1 0 1 1 0 2h-2a2 2 0 0 1 2-2ZM9 5a2 2 0 0 1 2 2H9a1 1 0 1 1 0-2Zm2 15H7v-8h4v8Zm0-10H5V9h6v1Zm6 10h-4v-8h4v8Zm2-10h-6V9h6v1Z" /></svg>
+}
+
+/** Fiche d'une offre flash (maquette) : commerce, offre, temps restant, distance, « J'y vais » (itinéraire). */
+function FicheFlash({ c, d, maintenant, actif, onClick }: { c: CommerceCarte; d: number | null; maintenant: number; actif: boolean; onClick: () => void }) {
+  const o = c.flash!
+  const iti = itineraires(c.lat, c.lng)[0]
+  return (
+    <div data-cle={c.cle} data-fiche-flash onClick={onClick} className="flfiche"
+      style={{ border: actif ? `2px solid ${ORANGE_FLASH}` : '1px solid #DCE3EC', boxShadow: actif ? `0 6px 22px ${ORANGE_FLASH}33` : '0 4px 14px rgba(27,58,92,.12)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: '.07em', textTransform: 'uppercase', color: '#C2410C', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden style={{ flexShrink: 0 }}><path d={ECLAIR} /></svg>
+        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>Offre flash · {c.nom ?? o.commerce}</span>
+      </div>
+      <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.2, color: NAVY, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{o.texte}</div>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <span data-temps-restant style={{ minHeight: 28, padding: '0 10px', borderRadius: 14, background: NAVY, color: '#fff', fontSize: 12.5, fontWeight: 800, display: 'inline-flex', alignItems: 'center' }}>{tempsRestant(o.debut, o.fin, maintenant)}</span>
+        {d !== null && <span style={{ minHeight: 28, padding: '0 10px', borderRadius: 14, background: '#F4F6F9', color: NAVY, fontSize: 12.5, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>à {libelleDistance(d)}</span>}
+        {o.limite ? <span style={{ minHeight: 28, padding: '0 10px', borderRadius: 14, background: '#F4F6F9', color: NAVY, fontSize: 12.5, fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>Les {o.limite} premiers</span> : null}
+      </div>
+      <a href={iti.url} target={iti.cle === 'plans' ? undefined : '_blank'} rel="noopener noreferrer" onClick={e => e.stopPropagation()} data-j-y-vais
+        className="flbtn" style={{ marginTop: 'auto', background: ORANGE_FLASH, color: '#fff', minHeight: 44, borderRadius: 22, fontSize: 15 }}>J’y vais</a>
+    </div>
+  )
 }
 
 function FicheCommerce({ c, d, mode, actif, onClick }: { c: CommerceCarte; d: number | null; mode: 'sa' | 'public'; actif: boolean; onClick: () => void }) {
@@ -302,5 +347,6 @@ const CSS = `
 .flrep-vif{animation:flrepouls 1.8s ease-out infinite}
 @keyframes flrepouls{0%{box-shadow:0 0 0 0 rgba(181,71,30,.55),0 3px 8px rgba(0,0,0,.35)}100%{box-shadow:0 0 0 16px rgba(181,71,30,0),0 3px 8px rgba(0,0,0,.35)}}
 @media (prefers-reduced-motion:reduce){.flrep-vif{animation:none}}
+.flrep-flash{position:absolute;left:24px;top:-14px;display:flex;align-items:center;gap:3px;height:24px;padding:0 8px 0 5px;border-radius:12px;background:#EA580C;color:#fff;font:800 11.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);white-space:nowrap;pointer-events:none}
 .flmoi{width:18px;height:18px;border-radius:50%;background:#378ADD;border:3px solid #fff;box-shadow:0 0 0 6px rgba(55,138,221,.25);box-sizing:border-box}
 `

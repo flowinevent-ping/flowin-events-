@@ -7,7 +7,8 @@
  */
 import { useEffect, useState } from 'react'
 import CarteCommerces from '@/components/carte/CarteCommerces'
-import { fetchCarteCommercesPublique, type CommerceCarte } from '@/lib/carteReseau'
+import { fetchCarteCommercesPublique, avecOffresFlash, type CommerceCarte } from '@/lib/carteReseau'
+import { fetchOffresFlashCarte, type OffreFlashCarte } from '@/lib/offresFlash'
 import { estDemo } from '@/lib/demo'
 
 /** Points de démonstration autour de la place du Grand Jardin (Vence). Aucun vrai commerce. */
@@ -18,9 +19,26 @@ const DEMO: CommerceCarte[] = [
   { cle: 'demo-d', nom: 'Commerce démo D', adresse: 'Adresse démo', lat: 43.7205, lng: 7.1150, logo: null, type: 'animation', jeux: ['quiz'], lien_jeu: null, lot: null, horaires: null, en_cours: false },
 ]
 
+/** Offre flash de démonstration (sur « Commerce démo A »), clairement étiquetée. */
+function flashDemo(): OffreFlashCarte {
+  const t = Date.now()
+  return { id: 'demo-flash', cle: 'demo-a', commerce: 'Commerce démo A', adresse: 'Adresse démo', lat: 43.7232, lng: 7.1125, type: 'invendus', texte: 'Démo : viennoiseries -50 %', debut: new Date(t - 20 * 60000).toISOString(), fin: new Date(t + 72 * 60000).toISOString(), limite: null }
+}
+
 export default function CarteCommercesPublique() {
   const [l, setL] = useState<CommerceCarte[] | null>(null)
-  useEffect(() => { fetchCarteCommercesPublique().then(r => setL(estDemo() ? r.concat(DEMO) : r)) }, [])
+  /* Offres flash (09/12/2026) : ajoutées aux commerces ; rechargées toutes les 2 minutes (fin automatique). */
+  useEffect(() => {
+    let vivant = true
+    const charger = () => Promise.all([fetchCarteCommercesPublique(), fetchOffresFlashCarte()]).then(([r, f]) => {
+      if (!vivant) return
+      const d = estDemo()
+      setL(avecOffresFlash(d ? r.concat(DEMO) : r, d ? f.concat(flashDemo()) : f))
+    })
+    charger()
+    const t = window.setInterval(charger, 120000)
+    return () => { vivant = false; window.clearInterval(t) }
+  }, [])
   return (
     <main style={{ height: '100dvh', display: 'flex', flexDirection: 'column', background: '#F4F6F9', fontFamily: '-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif', color: '#1B3A5C' }}>
       <header style={{ padding: '12px 16px 8px', display: 'flex', alignItems: 'baseline', gap: 10, maxWidth: 1200, width: '100%', margin: '0 auto', boxSizing: 'border-box' }}>

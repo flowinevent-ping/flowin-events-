@@ -9,6 +9,7 @@
  */
 import { supabase } from '@/lib/supabase'
 import { ACCENT_ANIM, ACCENT_SUPER } from '@/lib/charte'
+import type { OffreFlashCarte } from '@/lib/offresFlash'
 
 export type TypeCommerce = 'animation' | 'super_event' | 'les_deux'
 export type FiltreCarte = 'animation' | 'super_event' | 'les_deux'
@@ -31,6 +32,22 @@ export interface CommerceCarte {
   lot?: string | null
   horaires?: string | null
   en_cours?: boolean | null
+  /** Offre flash en ligne du commerce (09/12/2026, RPC offres_flash_carte), la plus proche de sa fin. */
+  flash?: OffreFlashCarte | null
+}
+
+/** Ajoute les offres flash aux commerces (même clé md5(pro_id)) ; un commerce absent de la carte est ajouté. */
+export function avecOffresFlash(l: CommerceCarte[], offres: OffreFlashCarte[]): CommerceCarte[] {
+  const parCle: Record<string, OffreFlashCarte> = {}
+  offres.forEach(o => { if (!parCle[o.cle] || o.fin < parCle[o.cle].fin) parCle[o.cle] = o })
+  const vus: Record<string, boolean> = {}
+  const r = l.map(c => { vus[c.cle] = true; return parCle[c.cle] ? { ...c, flash: parCle[c.cle] } : c })
+  Object.keys(parCle).forEach(k => {
+    if (vus[k]) return
+    const o = parCle[k]
+    r.push({ cle: k, nom: o.commerce, adresse: o.adresse, lat: o.lat, lng: o.lng, logo: null, type: 'animation', jeux: [], flash: o })
+  })
+  return r
 }
 
 export const COULEUR_TYPE: Record<TypeCommerce, string> = {
