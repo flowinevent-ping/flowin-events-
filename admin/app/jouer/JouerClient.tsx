@@ -218,7 +218,7 @@ export default function JouerClient(p: Props) {
       host!.innerHTML = rendreEcran(v, r, id)
       const el = host!.firstElementChild as HTMLElement | null
       if (el) el.scrollTop = 0
-      entree(id, el)
+      entree(id, el, !!sansPile)
       majInstall()
     }
 
@@ -300,17 +300,20 @@ export default function JouerClient(p: Props) {
     }
 
     /* Animations et minuteurs d'entree d'ecran. */
-    function entree(id: string, el: HTMLElement | null) {
+    function entree(id: string, el: HTMLElement | null, enRetour?: boolean) {
       if (!el) return
+      /* 09/12 (Romain) : un retour arriere sur l'ecran du ticket rejouait le son du gain, ce qui laissait croire
+         a un 2e ticket valide. Sons et vibrations : seulement en avancant. */
       /* Audit jeux 17/11 : retour haptique et enchainement automatique des ecrans d'attente.
          Le bouton reste affiche (le joueur presse peut toucher avant). Jamais dans un cadre
          d'apercu ni sur un ecran de depart impose (navigation manuelle du Super Admin). */
-      vibrer(VIBRATIONS[id])
+      if (!enRetour) vibrer(VIBRATIONS[id])
       if (ecranAvecSon(id)) {
         const cible = el.querySelector('.qtop') || el.querySelector('.hdr')
         if (cible && !cible.querySelector('[data-son]')) cible.insertAdjacentHTML('beforeend', htmlBoutonSon())
       }
-      if (id === 'q-bonne') son((r.serie || 0) >= 3 ? 'serie' : 'bonne')
+      if (enRetour) { /* aucun son en revenant en arriere */ }
+      else if (id === 'q-bonne') son((r.serie || 0) >= 3 ? 'serie' : 'bonne')
       else if (id === 'q-mauvaise') son('mauvaise')
       else if (id === 'q-resultat') { if (v.questions.length && r.bonnes / v.questions.length >= .6) son('fin') }
       else if (id === 'c-resultat') { if (r.resultat && r.resultat.statut === 'gagne') son('fin') }
