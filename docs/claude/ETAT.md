@@ -5,6 +5,7 @@ Source principale : `docs/E2E-verification-2026-11-20.md` (E2E). Comptes de test
 
 | Parcours | Statut | Date | Preuve | Retest si |
 |---|---|---|---|---|
+| Espaces des pros NDS existants (accès admin, Mon matériel, chiffres, super event NDS) et lien d'invitation rattaché à la fiche | FUSIONNÉ le 09/12 (PR #125) ; VÉRIFIÉ PROD sans session pour 9 comptes (matériel, chiffres, NDS listé) ; invitation NON vérifiée (SQL non appliqué) ; vue admin connectée NON vérifiée | 09/12 | Playwright prod : Nook 10 fichiers, 58 flashs, 9 parties ; Vence 17 fichiers | après SQL : créer un lien pour Nook et l'ouvrir |
 | Hub (QR d'invitation pro et participant), vidéothèque, boutons vidéo pro et Super Event, préremplissage pro par lien, 5 jeux de démo, jeu NDS | FUSIONNÉ le 09/12 (PR #120, #121) ; vérifié en local (Playwright, 390 px) ; création réelle de compte NON testée | 09/12 | e2e local : hub, vidéos, rejoindre, jeux qui avancent | après déploiement : inscription BAITA par Romain |
 | Dashboard SA et espace pro après fermeture des lectures publiques (pros, joueurs, commandes, factures, gagnants) | CODÉ, build OK, NON vérifié connecté ; branche `claude/reparation-donnees-sa-pro` | 08/12 | `docs/claude/SITUATION-2026-12-08.md` | ouverture connecté SA et pro NDS après déploiement |
 | Pro : inscription, connexion, mot de passe oublié | VÉRIFIÉ PROD (2 réserves : validation Flowin manuelle, e-mail de confirmation vers Romain) | 20/11 | E2E 1 : signup 200, token 200, recover 200 | changement Auth, SMTP, modèles e-mail |
