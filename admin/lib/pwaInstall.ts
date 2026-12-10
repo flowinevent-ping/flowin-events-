@@ -29,6 +29,11 @@ export type Plateforme = 'ios' | 'android' | 'autre'
 export const CLE_INSTALLEE = 'flowin_pwa_installee'
 export const CLE_REFUS_N = 'flowin_pwa_refus_n'
 export const CLE_REFUS_JUSQUA = 'flowin_pwa_refus_jusqua'
+
+/** Jeu de cles locales : joueur (par defaut) ou espace pro (cles separees, 10/12). */
+export interface ClesPwa { installee: string; refusN: string; refusJusqua: string }
+export const CLES_JOUEUR: ClesPwa = { installee: CLE_INSTALLEE, refusN: CLE_REFUS_N, refusJusqua: CLE_REFUS_JUSQUA }
+export const CLES_PRO: ClesPwa = { installee: 'flowin_pro_pwa_installee', refusN: 'flowin_pro_pwa_refus_n', refusJusqua: 'flowin_pro_pwa_refus_jusqua' }
 const JOURS_REFUS = [14, 60, 365]
 
 function lire(cle: string): string | null { try { return window.localStorage.getItem(cle) } catch { return null } }
@@ -55,34 +60,35 @@ export function estModeApplication(): boolean {
   return false
 }
 
-export function marquerInstallee(): void { ecrire(CLE_INSTALLEE, '1') }
+export function marquerInstallee(cles: ClesPwa = CLES_JOUEUR): void { ecrire(cles.installee, '1') }
 
 /** Refus : repousse la prochaine proposition (14 j, puis 60 j, puis 1 an). */
-export function refuserProposition(maintenant: number = Date.now()): void {
-  const n = (parseInt(lire(CLE_REFUS_N) || '0', 10) || 0) + 1
+export function refuserProposition(maintenant: number = Date.now(), cles: ClesPwa = CLES_JOUEUR): void {
+  const n = (parseInt(lire(cles.refusN) || '0', 10) || 0) + 1
   const jours = JOURS_REFUS[Math.min(n, JOURS_REFUS.length) - 1]
-  ecrire(CLE_REFUS_N, String(n))
-  ecrire(CLE_REFUS_JUSQUA, String(maintenant + jours * 86400000))
+  ecrire(cles.refusN, String(n))
+  ecrire(cles.refusJusqua, String(maintenant + jours * 86400000))
 }
 
-export function refusActif(maintenant: number = Date.now()): boolean {
-  const j = parseInt(lire(CLE_REFUS_JUSQUA) || '0', 10) || 0
+export function refusActif(maintenant: number = Date.now(), cles: ClesPwa = CLES_JOUEUR): boolean {
+  const j = parseInt(lire(cles.refusJusqua) || '0', 10) || 0
   return j > maintenant
 }
 
-export function dejaInstallee(): boolean {
-  if (estModeApplication()) { marquerInstallee(); return true }
-  return lire(CLE_INSTALLEE) === '1'
+export function dejaInstallee(cles: ClesPwa = CLES_JOUEUR): boolean {
+  if (estModeApplication()) { marquerInstallee(cles); return true }
+  return lire(cles.installee) === '1'
 }
 
-/** Faut-il montrer la proposition d'installation ? */
-export function proposerInstallation(opts?: { apercu?: boolean }): boolean {
+/** Faut-il montrer la proposition d'installation ? (`cles` : CLES_PRO pour l'espace pro) */
+export function proposerInstallation(opts?: { apercu?: boolean; cles?: ClesPwa }): boolean {
   if (opts && opts.apercu) return true
   if (typeof window === 'undefined') return false
+  const cles = (opts && opts.cles) || CLES_JOUEUR
   const p = detecterPlateforme(window.navigator.userAgent || '', window.navigator.maxTouchPoints || 0)
   if (p === 'autre') return false
-  if (dejaInstallee()) return false
-  if (refusActif()) return false
+  if (dejaInstallee(cles)) return false
+  if (refusActif(Date.now(), cles)) return false
   return true
 }
 
@@ -95,7 +101,8 @@ const abonnes: (() => void)[] = []
 function prevenir() { abonnes.slice().forEach(f => { try { f() } catch { /* ignore */ } }) }
 if (typeof window !== 'undefined') {
   window.addEventListener('beforeinstallprompt', (e: Event) => { e.preventDefault(); differe = e as EvenementInstall; prevenir() })
-  window.addEventListener('appinstalled', () => { differe = null; marquerInstallee(); prevenir() })
+  /* L'installation native vaut pour l'application entiere : joueur et pro sont marques. */
+  window.addEventListener('appinstalled', () => { differe = null; marquerInstallee(CLES_JOUEUR); marquerInstallee(CLES_PRO); prevenir() })
 }
 
 /** Suit l'installation : `quandChange` est rappele a chaque evenement natif. Renvoie la fonction d'arret. */
@@ -106,14 +113,14 @@ export function ecouterInstallation(quandChange: () => void): () => void {
 
 export function installationNativeDisponible(): boolean { return differe !== null }
 
-export async function lancerInstallationNative(): Promise<'accepted' | 'dismissed' | 'indisponible'> {
+export async function lancerInstallationNative(cles: ClesPwa = CLES_JOUEUR): Promise<'accepted' | 'dismissed' | 'indisponible'> {
   const e = differe
   if (!e) return 'indisponible'
   differe = null
   try {
     await e.prompt()
     const c = await e.userChoice
-    if (c.outcome === 'accepted') marquerInstallee()
+    if (c.outcome === 'accepted') marquerInstallee(cles)
     return c.outcome
   } catch { return 'indisponible' }
 }

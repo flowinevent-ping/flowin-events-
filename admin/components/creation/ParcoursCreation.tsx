@@ -239,8 +239,10 @@ textarea.rj-in{resize:none;min-height:66px;line-height:1.35}
 .rj-billet{flex:0 0 100%;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px}
 .rj-stock{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid #DCE3EC;border-radius:14px;padding:8px 14px;font-size:14px;font-weight:700;color:#52647A}
 .rj-stock b{font-size:20px;color:#1B3A5C;margin-right:6px}
-.rj-reduit{width:100%;height:var(--h);overflow:hidden;display:flex;justify-content:center}
-.rj-reduit>div{width:390px;flex:none;transform:scale(var(--k));transform-origin:top center}
+.rj-reduit{width:100%;height:var(--h);overflow:hidden}
+.rj-reduit.rj-defile{height:var(--hv);overflow-y:auto;overscroll-behavior:contain;border-radius:14px}
+.rj-taille{height:var(--h);overflow:hidden;display:flex;justify-content:center}
+.rj-taille>div{width:390px;flex:none;transform:scale(var(--k));transform-origin:top center}
 @media (prefers-reduced-motion:reduce){.rj *{animation:none!important;transition:none!important}}
 `
 
@@ -1198,6 +1200,7 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
     /* Billet reel (BilletApercu) rendu a 390 px puis reduit pour tenir dans l'ecran, sans defilement. */
     const K_BILLET = 0.58
     const H_BILLET = 800
+    const H_BILLET_VISITEUR = 300
     return (
       <div className="rj" data-rejoindre-ecran={etape}>
         <style dangerouslySetInnerHTML={{ __html: RJ_CSS }} />
@@ -1308,8 +1311,9 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
                     return (
                       <div key={l.id} className="rj-billet" data-billet={k + 1}>
                         <div className="rj-stock" data-stock><span><b>{n}</b>{n > 1 ? 'billets en jeu' : 'billet en jeu'}</span>{lotsNommes.length > 1 && <span>{k + 1} / {lotsNommes.length}</span>}</div>
-                        <div className="rj-reduit" style={{ ['--k' as string]: K_BILLET, ['--h' as string]: `${Math.round(H_BILLET * K_BILLET)}px` } as React.CSSProperties}>
-                          <div>
+                        {/* Visiteur sans compte : le pied (creer un compte / se connecter) est plus haut, le billet defile dans son cadre. */}
+                        <div className={`rj-reduit${peutEnvoyer ? '' : ' rj-defile'}`} data-billet-cadre style={{ ['--k' as string]: K_BILLET, ['--h' as string]: `${Math.round(H_BILLET * K_BILLET)}px`, ['--hv' as string]: `${H_BILLET_VISITEUR}px` } as React.CSSProperties}>
+                          <div className="rj-taille"><div>
                             <BilletApercu
                               commerce={nomAff || 'Votre commerce'}
                               adresse={adresseBillet}
@@ -1322,6 +1326,7 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
                               operationLogo={se?.logo_url ?? null}
                               hauteur={H_BILLET}
                             />
+                          </div>
                           </div>
                         </div>
                       </div>
