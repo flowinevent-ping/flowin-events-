@@ -72,9 +72,8 @@ import { Celebration } from '@/components/creation/EnLigne'
 import { messageFr } from '@/lib/erreursFr'
 import PrecisionAutre from '@/components/creation/PrecisionAutre'
 import SelectActivite from '@/components/creation/SelectActivite'
-import GrilleTarifs from '@/components/creation/GrilleTarifs'
 import { SECTEUR_AUTRE, nettoyerPrecision, categorieAvecPrecision, lireActivite, lireSecteurAutre } from '@/lib/proCreation'
-import { texteDemandePack, packsPourSuperEvent, MENTION_TARIF_A_CONFIRMER, prixAffiche } from '@/lib/commercial'
+import { texteDemandePack, packsPourSuperEvent } from '@/lib/commercial'
 import { estFeteHautMoyenPays, cfgApercuDemo, estSuperEventDemo, FHMP_DEMO } from '@/lib/demoFetes'
 import { retourSur } from '@/lib/retour'
 import { estDemo } from '@/lib/demo'
@@ -142,19 +141,19 @@ function Titre({ t, s }: { t: string; s?: string }) {
 function IcoCoche() {
   return <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
 }
-/** Bande orange (couleur Super Event) : pastille « Rejoindre », logo, progression Station / Pack / Envoi. */
-function BandeRejoindre({ etape }: { etape: 1 | 2 | 3 }) {
-  const noms = ['Station', 'Pack', 'Envoi']
+/** Bande orange (couleur Super Event) : pastille « Rejoindre », logo, progression Station / Lot / Billets / Envoi (maquette 10/12 : aucun prix). */
+function BandeRejoindre({ etape, rubrique = 'Rejoindre' }: { etape: 1 | 2 | 3 | 4; rubrique?: string }) {
+  const noms = ['Station', 'Lot', 'Billets', 'Envoi']
   return (
     <div className="rj-bande">
-      <div className="rj-plq"><span className="rj-rub">Rejoindre</span><span className="rj-plaque"><LogoSuperEvent taille={26} /></span></div>
-      <div className="rj-prog" role="group" aria-label={`Étape ${etape} sur 3`}>
+      <div className="rj-plq"><span className="rj-rub">{rubrique}</span><span className="rj-plaque"><LogoSuperEvent taille={26} /></span></div>
+      <div className="rj-prog" role="group" aria-label={`Étape ${etape} sur ${noms.length}`}>
         <div className="rj-gs">
           {noms.map((n, k) => (
             <div key={n} className={`rj-g${k + 1 < etape ? ' done' : k + 1 === etape ? ' cur' : ''}`}><i /><span>{k + 1 < etape && <IcoCoche />}{n}</span></div>
           ))}
         </div>
-        <div className="rj-nn">{etape}<small>/3</small></div>
+        <div className="rj-nn">{etape}<small>/{noms.length}</small></div>
       </div>
     </div>
   )
@@ -222,6 +221,26 @@ const RJ_CSS = `
 .rj-att{flex-basis:100%;font-size:13px}
 .rj-virement{width:100%;text-align:left;font-size:13px;line-height:1.5}
 .rj-virement summary{min-height:44px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#C2410C;cursor:pointer}
+.rj-onglets{display:flex;gap:6px;flex-wrap:wrap}
+.rj-onglet{min-height:44px;padding:0 14px;border-radius:99px;border:1.5px solid #DCE3EC;background:#fff;font:inherit;font-weight:800;font-size:14px;color:#1B3A5C;cursor:pointer}
+.rj-onglet.on{border-color:#C2410C;background:#FFF1E8;color:#C2410C}
+.rj-f{display:flex;flex-direction:column;gap:4px}
+.rj-f>span{font-size:13px;font-weight:800;color:#52647A}
+.rj-in{width:100%;background:#fff;border:1.5px solid #DCE3EC;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px;color:#1B3A5C}
+.rj-in:focus{outline:none;border-color:#C2410C}
+textarea.rj-in{resize:none;min-height:66px;line-height:1.35}
+.rj-qte{display:flex;align-items:center;gap:14px}
+.rj-qte button{width:44px;height:44px;border-radius:50%;border:1.5px solid #DCE3EC;background:#fff;font:inherit;font-weight:900;font-size:20px;color:#1B3A5C;cursor:pointer}
+.rj-qte button:disabled{opacity:.4;cursor:default}
+.rj-qte strong{font-size:22px;min-width:30px;text-align:center}
+.rj-ajout{min-height:44px;border:1.5px dashed #F3B48E;border-radius:14px;background:#fff;font:inherit;font-weight:800;font-size:14.5px;color:#C2410C;cursor:pointer}
+.rj-billets{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.rj-billets::-webkit-scrollbar{display:none}
+.rj-billet{flex:0 0 100%;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px}
+.rj-stock{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid #DCE3EC;border-radius:14px;padding:8px 14px;font-size:14px;font-weight:700;color:#52647A}
+.rj-stock b{font-size:20px;color:#1B3A5C;margin-right:6px}
+.rj-reduit{width:100%;height:var(--h);overflow:hidden;display:flex;justify-content:center}
+.rj-reduit>div{width:390px;flex:none;transform:scale(var(--k));transform-origin:top center}
 @media (prefers-reduced-motion:reduce){.rj *{animation:none!important;transition:none!important}}
 `
 
@@ -419,7 +438,9 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
     : module_
 
   /* 3. Lots */
-  const [lots, setLots] = useState<Lot[]>([lotVide()])
+  /* Rejoindre (maquette 10/12) : 1 lot identique par defaut, sans valeur en euros (aucun prix dans ce parcours). */
+  const [lots, setLots] = useState<Lot[]>(() => [typeInitial === 'rejoindre' ? { ...lotVide(), quantite: 1 } : lotVide()])
+  const [lotCourant, setLotCourant] = useState(0)
   const [modeInstant, setModeInstant] = useState<'aleatoire' | 'tousLesX'>('aleatoire')
   const [probabilite, setProbabilite] = useState(15)
   const [everyX, setEveryX] = useState(10)
@@ -454,14 +475,9 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
   const [packChoisi, setPackChoisi] = useState<string | null>(null)
   const packsSE = packsPourSuperEvent(se)
   void packs
-  /* LOT 3-2 : un seul super event ouvert = choisi d'office ; pack « Animation » preselectionne (le plus choisi) ; categorie reprise du profil. */
+  /* LOT 3-2 : un seul super event ouvert = choisi d'office ; categorie reprise du profil.
+     10/12 : plus d'ecran Pack ni de prix dans « Rejoindre » (maquette ecrans 4 et 5) : editeur de lot, puis billets. */
   useEffect(() => { if (rejoindre3 && !seId && supers.length === 1) setSeId(supers[0].id) }, [rejoindre3, seId, supers])
-  useEffect(() => {
-    if (!rejoindre3 || !se || packChoisi) return
-    const pk = packsSE.find(x => x.cle === 'animation') ?? packsSE[0]
-    if (pk) { setPackChoisi(pk.cle); setPersona(pk.cle === 'visible' ? 'annonceur' : 'commerce') }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rejoindre3, seId])
   useEffect(() => {
     if (!rejoindre3 || !p.id) return
     const tags = (p as unknown as { tags?: string[] | null }).tags
@@ -578,7 +594,8 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
       if (typeof b.coEmail === 'string') setCoEmail(b.coEmail)
       if (typeof b.coTel === 'string') setCoTel(b.coTel)
       if (typeof b.coVille === 'string') setCoVille(b.coVille)
-      setEtape(rejoindre ? 2 : FIN)
+      /* Rejoindre (pro / visiteur) : retour sur l'ecran Billets, ou se trouve l'envoi. */
+      setEtape(rejoindre ? (sa ? 2 : 3) : FIN)
     } catch { /* brouillon illisible : on repart de zero */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visiteur, reprise])
@@ -728,7 +745,7 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
         proIdEnvoi = ins.proId
         if (!ins.session) setAttenteEmail(true)
       }
-      const packTexte = texteDemandePack(packChoisi, packsSE)
+      const packTexte = rejoindre3 ? '' : texteDemandePack(packChoisi, packsSE)
       const ligne = {
         pro_id: proIdEnvoi, super_event_id: seId, persona,
         nom_commerce: nomCommerce.trim(), categorie: categorieAvecPrecision(categorie, categorieAutre),
@@ -737,11 +754,12 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
         regle_jeu: persona === 'commerce' ? (se?.module || GABARIT_MODULE) : null,
         offre: [packTexte, offre.trim()].filter(Boolean).join('\n\n') || null,
         date_debut_souhaite: dateD || null, date_fin_souhaite: dateF || null,
-        lots: persona === 'commerce' ? lotsNommes.map(l => ({ titre: l.nom.trim(), valeur_euros: Number(l.valeur) || 0, quantite: Number(l.quantite) || 1, conditions: l.conditions.trim() })) : [],
+        /* Plusieurs lots : colonne jsonb `lots` existante (un element par type de lot), lue par approuver_demande_rattachement. */
+        lots: persona === 'commerce' ? lotsNommes.map(l => ({ titre: l.nom.trim(), valeur_euros: rejoindre3 ? 0 : Number(l.valeur) || 0, quantite: Math.max(1, Number(l.quantite) || 1), conditions: l.conditions.trim() })) : [],
         diffusion_physique: diffPhysique, diffusion_digital: diffDigital, diffusion_qr_tracking: diffQr,
         statut: 'en_attente',
       }
-      const packExtra = packsSE.find(x => x.cle === packChoisi)
+      const packExtra = rejoindre3 ? undefined : packsSE.find(x => x.cle === packChoisi)
       const extras = packExtra ? { pack_souhaite: packExtra.cle, tarif_souhaite_ht: packExtra.prixHt } : {}
       /* Sans compte, l'envoi est impossible (le bouton est bloque) ; garde-fou si l'appel arrive quand meme. */
       if (!sa) {
@@ -897,11 +915,10 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
     }
     if (rejoindre3) {
       /* LOT 3-2 : ecran 3/3 « Demande envoyee » : coche, QR, statut honnete, une seule action. */
-      const pk = packsSE.find(x => x.cle === packChoisi)
       return (
         <div className="rj" data-rejoindre-resultat>
           <style dangerouslySetInnerHTML={{ __html: RJ_CSS }} />
-          <BandeRejoindre etape={3} />
+          <BandeRejoindre etape={4} />
           <div className="rj-corps rj-centre">
             <Celebration />
             <h2 className="rj-t">Demande envoyée</h2>
@@ -913,14 +930,6 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
               <span>Statut</span><b>{statutDemande(fait.cfg)}</b>
               <span className="rj-att">Votre station sera active à la validation, {DELAI_VALIDATION}</span>
             </div>
-            <details className="rj-virement" data-virement-se>
-              <summary>Règlement par virement, après validation</summary>
-              <div>
-                {pk ? <>{pk.nom} · {prixAffiche(pk)} ({MENTION_TARIF_A_CONFIRMER.toLowerCase()}).<br /></> : null}
-                Bénéficiaire {REGLEMENT.titulaire} · IBAN {REGLEMENT.iban} · BIC {REGLEMENT.bic}<br />
-                Référence à indiquer : <b>{referenceVirement(fait.eventId || seId, 'SE')}</b>
-              </div>
-            </details>
           </div>
           <div className="rj-pied">
             <a className="rj-btn" data-suivre-demande href={p.id ? `/pro?pro=${encodeURIComponent(p.id)}` : '/pro'}>Suivre ma demande</a>
@@ -998,7 +1007,7 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
               <div data-virement-se style={{ border: `1.5px solid ${ACCENT_SUPER}`, borderRadius: 14, padding: '12px 14px', marginBottom: 16, background: '#fff', fontSize: 13.5, lineHeight: 1.6 }}>
                 <b style={{ display: 'block', fontSize: 15 }}>Règlement par virement, après validation</b>
                 {persona === 'annonceur' ? 'Sponsor' : 'Station jeu'}
-                {(() => { const pk = packsSE.find(x => x.cle === packChoisi); return pk ? ` · ${pk.nom} · ${prixAffiche(pk)} (${MENTION_TARIF_A_CONFIRMER.toLowerCase()})` : '' })()}.<br />
+.<br />
                 Une fois votre participation validée par l’organisateur : bénéficiaire {REGLEMENT.titulaire} · IBAN {REGLEMENT.iban} · BIC {REGLEMENT.bic}<br />
                 Référence à indiquer : <b>{referenceVirement(fait.eventId || seId, 'SE')}</b>
                 <div style={{ marginTop: 10 }}><a href="/rejoindre" style={{ color: ACCENT_SUPER, fontWeight: 800 }}>Participer à un autre super event</a></div>
@@ -1179,11 +1188,20 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
       ? [{ id: se.id, nom: se.nom, lat: se.lat, lng: se.lng, module: se.module, couleur: ACCENT_SUPER }]
         .concat(stationGeo ? [{ id: 'ma-station', nom: nomAff || 'Votre station', lat: stationGeo.lat, lng: stationGeo.lng, module: se.module, couleur: ACCENT_ANIM }] : [])
       : []
-    const pkChoisi = packsSE.find(x => x.cle === packChoisi)
+    /* Editeur de lot (maquette 10/12, ecran 4) : un type de lot a la fois, onglets si plusieurs. */
+    const iLot = Math.min(lotCourant, lots.length - 1)
+    const lotEd = lots[iLot]
+    const bLot = sansLots ? null : !lotsNommes.length ? 'Décrivez votre lot.' : null
+    const ajouterLot = () => { setLots(ls => ls.concat({ ...lotVide(), quantite: 1 })); setLotCourant(lots.length) }
+    const retirerLot = (id: string) => { setLots(ls => ls.length > 1 ? ls.filter(l => l.id !== id) : ls); setLotCourant(0) }
+    const adresseBillet = [adresse.trim(), [cp.trim(), ville.trim()].filter(Boolean).join(' ')].filter(Boolean).join(', ') || null
+    /* Billet reel (BilletApercu) rendu a 390 px puis reduit pour tenir dans l'ecran, sans defilement. */
+    const K_BILLET = 0.58
+    const H_BILLET = 800
     return (
       <div className="rj" data-rejoindre-ecran={etape}>
         <style dangerouslySetInnerHTML={{ __html: RJ_CSS }} />
-        <BandeRejoindre etape={etape === 2 ? 2 : 1} />
+        <BandeRejoindre etape={etape === 3 ? 3 : etape === 2 ? 2 : 1} rubrique={etape === 3 ? 'Mes billets' : 'Rejoindre'} />
         {etape === 1 && (
           <>
             <div className="rj-corps">
@@ -1228,36 +1246,94 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
         )}
         {etape === 2 && (
           <>
-            <div className="rj-corps">
-              <h2 className="rj-t">Votre pack</h2>
-              <div role="radiogroup" aria-label="Packs de participation" data-grille-tarifs style={{ display: 'grid', gap: 8 }}>
-                {packsSE.map(pk => {
-                  const on = packChoisi === pk.cle
-                  return (
-                    <div key={pk.cle} className={`rj-pk${on ? ' on' : ''}`} data-pack={pk.cle}>
-                      <button type="button" role="radio" aria-checked={on} className="rj-pk-ent" onClick={() => { setPackChoisi(pk.cle); setPersona(pk.cle === 'visible' ? 'annonceur' : 'commerce') }}>
-                        <span className="rj-rd">{on && <i />}</span>
-                        <b>{pk.cle === 'visible' ? 'Simplement visible' : pk.nom}</b>
-                        <strong>{pk.prixHt === null ? 'À définir' : prixAffiche(pk)}</strong>
-                        <span className="rj-chev" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg></span>
-                      </button>
-                      {on && (
-                        <ul>
-                          {pk.badge && <li><em>{pk.badge}</em></li>}
-                          {pk.lotEuros > 0 && <li>Lot en jeu : {pk.lotEuros} €</li>}
-                        </ul>
-                      )}
+            <div className="rj-corps" data-editeur-lot>
+              <h2 className="rj-t">Votre lot</h2>
+              {sansLots ? (
+                <>
+                  <div className="rj-ok" data-sans-lot>
+                    <span className="rj-coche"><IcoCoche /></span>
+                    <div><b>Simplement visible sur la carte</b><small>Sans lot, sans billet.</small></div>
+                  </div>
+                  <button type="button" className="rj-lien" onClick={() => setPersona('commerce')}>Je propose un lot</button>
+                </>
+              ) : lotEd ? (
+                <>
+                  {lots.length > 1 && (
+                    <div className="rj-onglets" role="tablist" aria-label="Vos lots">
+                      {lots.map((l, k) => (
+                        <button key={l.id} type="button" role="tab" aria-selected={k === iLot} className={`rj-onglet${k === iLot ? ' on' : ''}`} onClick={() => setLotCourant(k)}>Lot {k + 1}</button>
+                      ))}
                     </div>
-                  )
-                })}
-              </div>
-              <p className="rj-s" style={{ margin: 0 }}>{MENTION_TARIF_A_CONFIRMER}.</p>
-              {pkChoisi && <div className="rj-moment"><span className="rj-coche"><IcoCoche /></span><span>Pack {pkChoisi.cle === 'visible' ? 'Simplement visible' : pkChoisi.nom} choisi</span></div>}
+                  )}
+                  <label className="rj-f"><span>Description du lot</span>
+                    <input className="rj-in" data-lot-description value={lotEd.nom} placeholder="Ex. : un panier garni" onChange={e => majLot(lotEd.id, 'nom', e.target.value)} />
+                  </label>
+                  <label className="rj-f"><span>Conditions d’utilisation</span>
+                    <textarea className="rj-in" data-lot-conditions rows={2} value={lotEd.conditions} placeholder="Ex. : sur présentation du billet" onChange={e => majLot(lotEd.id, 'conditions', e.target.value)} />
+                  </label>
+                  <div className="rj-f"><span>Nombre de lots identiques</span>
+                    <div className="rj-qte" data-lot-quantite>
+                      <button type="button" aria-label="Un lot de moins" disabled={lotEd.quantite <= 1} onClick={() => majLot(lotEd.id, 'quantite', Math.max(1, (Number(lotEd.quantite) || 1) - 1))}>−</button>
+                      <strong aria-live="polite">{Math.max(1, Number(lotEd.quantite) || 1)}</strong>
+                      <button type="button" aria-label="Un lot de plus" disabled={lotEd.quantite >= 99} onClick={() => majLot(lotEd.id, 'quantite', Math.min(99, (Number(lotEd.quantite) || 1) + 1))}>+</button>
+                    </div>
+                  </div>
+                  <button type="button" className="rj-ajout" data-ajouter-lot onClick={ajouterLot}>+ Ajouter un autre lot</button>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+                    {lots.length > 1 && <button type="button" className="rj-lien" onClick={() => retirerLot(lotEd.id)}>Retirer ce lot</button>}
+                    <button type="button" className="rj-lien" data-sans-lot-choix onClick={() => setPersona('annonceur')}>Sans lot, simplement visible</button>
+                  </div>
+                </>
+              ) : null}
+              {tenteEtape['2'] && bLot && <div className="rj-err" role="alert">{bLot}</div>}
+            </div>
+            <div className="rj-pied">
+              <button className="rj-btn" data-valider-lot onClick={() => { if (bLot) { setTenteEtape(t => ({ ...t, '2': true })); return } setEtape(3); window.scrollTo({ top: 0 }) }}>{sansLots ? 'Valider' : 'Valider le lot'}</button>
+              <button type="button" className="rj-lien rj-bas" onClick={() => setEtape(1)}>← Retour</button>
+            </div>
+          </>
+        )}
+        {etape === 3 && (
+          <>
+            <div className="rj-corps" data-mes-billets>
+              {sansLots || !lotsNommes.length ? (
+                <>
+                  <h2 className="rj-t">Mes billets</h2>
+                  <p className="rj-s">Aucun billet : votre commerce est visible sur la carte, sans lot.</p>
+                </>
+              ) : (
+                <div className="rj-billets" aria-label="Vos billets">
+                  {lotsNommes.map((l, k) => {
+                    const n = Math.max(1, Number(l.quantite) || 1)
+                    return (
+                      <div key={l.id} className="rj-billet" data-billet={k + 1}>
+                        <div className="rj-stock" data-stock><span><b>{n}</b>{n > 1 ? 'billets en jeu' : 'billet en jeu'}</span>{lotsNommes.length > 1 && <span>{k + 1} / {lotsNommes.length}</span>}</div>
+                        <div className="rj-reduit" style={{ ['--k' as string]: K_BILLET, ['--h' as string]: `${Math.round(H_BILLET * K_BILLET)}px` } as React.CSSProperties}>
+                          <div>
+                            <BilletApercu
+                              commerce={nomAff || 'Votre commerce'}
+                              adresse={adresseBillet}
+                              logoCommerce={logoCommerce}
+                              lot={l.nom.trim()}
+                              valeur={null}
+                              conditions={l.conditions.trim() || null}
+                              operation={seId || null}
+                              operationNom={se?.nom ?? null}
+                              operationLogo={se?.logo_url ?? null}
+                              hauteur={H_BILLET}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
               {envoi === 'echec' && <div className="rj-err" role="alert">Enregistrement impossible{erreur ? ` : ${erreur.replace(/\.+$/, '')}` : ''}. Réessayez.</div>}
             </div>
             <div className="rj-pied">
               {peutEnvoyer ? (
-                <button className="rj-btn" data-publier disabled={envoi === 'envoi' || !packChoisi} onClick={envoyer}>{envoi === 'envoi' ? 'Envoi…' : 'Envoyer ma demande'}</button>
+                <button className="rj-btn" data-publier disabled={envoi === 'envoi'} onClick={envoyer}>{envoi === 'envoi' ? 'Envoi…' : 'Envoyer ma demande'}</button>
               ) : !sessionVerifiee ? (
                 <button className="rj-btn" disabled>Un instant…</button>
               ) : (
@@ -1267,7 +1343,7 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
                   <a className="rj-lien rj-bas" onClick={sauverBrouillon} href={`/pro/connexion?retour=${encodeURIComponent(retourReprise)}`}>J’ai déjà un compte</a>
                 </div>
               )}
-              <button type="button" className="rj-lien rj-bas" onClick={() => setEtape(1)}>← Retour</button>
+              <button type="button" className="rj-lien rj-bas" onClick={() => setEtape(2)}>← Retour</button>
             </div>
           </>
         )}
@@ -1724,7 +1800,6 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
                 </Champ>
               )}
 
-              {rejoindre && !sa && <GrilleTarifs valeur={packChoisi} onChange={setPackChoisi} accent={ACCENT_SUPER} packs={packsSE} />}
 
               {carFin && montre('logo') && (
                 <div data-logo>
@@ -1781,7 +1856,6 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
                   ...(sa && p.id && !estSuper ? [['Pro', p.nom ?? p.id]] : []),
                   rejoindre ? ['Super event', se?.nom ?? '—'] : ['Nom', nom || '—'],
                   ...(rejoindre ? [['Nom affiché', nomCommerce || '—']] : []),
-                  ...(rejoindre && !sa ? [['Tarif souhaité', (() => { const pk = packsSE.find(x => x.cle === packChoisi); return pk ? `${pk.nom} · ${prixAffiche(pk)} (${MENTION_TARIF_A_CONFIRMER.toLowerCase()})` : 'Aucun pack coché' })()]] : []),
                   ...(estSuper ? [['Identifiant', slugSuperEvent(nom) || '—']] : []),
                   ['Dates', dateD ? libelleDates(dateD, dateF || null) : 'Non précisées'],
                   ['Jeu', libelleModule(moduleActif)],

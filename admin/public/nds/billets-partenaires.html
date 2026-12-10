@@ -26,6 +26,10 @@ body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);background:#efe
             transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
             background:radial-gradient(ellipse,rgba(224,33,138,.55),rgba(224,33,138,0) 70%)}
 .hd > *{position:relative}
+/* Hors Nuits du Sud : billet orange Super Event, jamais violet (maquette 10/12). */
+.tk.se{--vio:#C2410C;--mag:#EA580C}
+.tk.se .hd{background:linear-gradient(120deg,#C2410C,#F97316)}
+.tk.se .hd::before{display:none}
 .hd img.nds{height:44px;width:auto;flex:none;object-fit:contain}
 .hd img.fw{height:26px;width:auto;flex:none;object-fit:contain}
 .hd .t{flex:1;min-width:0;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:2.2px;
@@ -152,7 +156,7 @@ function billet(pid,w,i){
   var nds=estNds(w), opNom=w.operation_nom||"";
   var coord=[w.partenaire_adresse,w.partenaire_tel].filter(Boolean).join(" \u00b7 ");
   var url=location.origin+"/lot.html?t="+encodeURIComponent(w.retrait_token);
-  return '<div class="tk" id="tk'+i+'">'
+  return '<div class="tk'+(nds?'':' se')+'" id="tk'+i+'">'
    +(nds
       ? '<div class="hd"><img class="nds" src="'+NDS+'" alt="Nuits du Sud">'
         +'<span class="t">Grand Jeu<br>\u00c9dition 2026</span>'
@@ -162,7 +166,8 @@ function billet(pid,w,i){
    +'<div class="shop">'+((LOGO[pid]||w.partenaire_logo)?'<img src="'+esc(LOGO[pid]||w.partenaire_logo)+'" alt="">':'')
    +'<div class="lb">Commerce partenaire</div><b>'+esc(nom)+'</b>'
    +(coord?'<div class="adr">'+esc(coord)+'</div>':'')+'</div>'
-   +'<div class="lot"><h2>'+esc(typeBon(w.lot_nom))+' \u2014 <em>valeur '+esc(w.lot_valeur)+' \u20ac</em></h2></div>'
+   /* Sans valeur (lot decrit par le commerce, parcours Rejoindre 10/12) : la description, jamais « valeur 0 € ». */
+   +'<div class="lot"><h2>'+(Number(w.lot_valeur)>0 ? esc(typeBon(w.lot_nom))+' \u2014 <em>valeur '+esc(w.lot_valeur)+' \u20ac</em>' : esc(w.lot_nom||typeBon(w.lot_nom)))+'</h2></div>'
    +'<div class="qrz"><div class="box" data-url="'+esc(url)+'"></div>'
    +'<div class="num">'+esc(w.ticket_code||"\u2014")+'</div>'
    +'<div class="cap">Le commer\u00e7ant scanne ce code pour valider</div></div>'
