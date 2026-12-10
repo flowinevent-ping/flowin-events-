@@ -47,6 +47,11 @@ Lu au début de chaque session, filtré sur ton entrée. Une ligne par point. Pr
 | Données et sécurité | Nettoyage des données TEST | bloqué |
 | Automatisation | Décisions en attente (voir `AUTOMATISATION.md`) | rien construit |
 | Entrée | Classer les points « à classer » | permanent |
+| Pro | (de Super Admin, 10/12) Parcours « rejoindre » cible pour la Fête de fin d'année 2026 : 2 gestes seulement (inscription en flashant le QR ; lot). Ajouter l'éditeur de lot (description, conditions, quantité, plusieurs lots, valider) et l'écran « Mes billets » ; retirer tout prix (grille mise de côté par Romain). Maquette : https://claude.ai/artifact/UH4BjJtWo5ePDSKE9UKCDB | maquette à valider par Romain (6 décisions en bas de page) |
+| Pro | (de Super Admin, 10/12) Import du fichier client dans le profil du pro + e-mail type au nom du commerce (logo, signature, « Venez jouer chez nous, des centaines de lots à gagner »). Aucun envoi sans go de Romain | à construire |
+| Jeux et tirages | (de Super Admin, 10/12) Banque « Fête de fin d'année 2026 » sur le compte pro Flowin Event : questions simples, thèmes Noël, culture chrétienne, culinaire, anecdote régionale, histoire et actualité, participative | à rédiger |
+| Jeux et tirages | (de Super Admin, 10/12) E-mail du gagnant : le texte Nuits du Sud est un cas particulier dans le code (`SE_NDS` dans `send-ticket-gagnant`). Le remplacer par un texte rangé avec chaque super event (nom, signature, couleurs) ; tester le tirage par commerce (`tirage_global = false`) | à faire |
+| Organisateur | (de Super Admin, 10/12) Flowin Event a son propre compte pro et organise les super events Flowin (premier : Fête de fin d'année 2026) ; chaque commerce qui rejoint = une station | à créer en base avec le go de Romain (SQL d'abord) |
 
 ## Carnet des notes ouvertes
 Une note par ligne : `[Entrée] titre : texte (date)`. Statut : ouverte, répondue, fermée.
