@@ -79,6 +79,15 @@ body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);background:#efe
 }
 body.solo .tk{display:none}
 body.solo .tk.only{display:block}
+.use li > span{flex:1;min-width:0}
+/* Toute operation autre que se-nds-2026 : charte Super Event (orange, encre bleu nuit), jamais de violet. */
+.tk.se{--vio:#C2410C;--mag:#F97316;--or:#F97316;--ink:#1B3A5C;--line:#f1e7df;--soft:#fdf8f4;color:var(--ink);
+       box-shadow:0 16px 40px rgba(27,58,92,.14)}
+.tk.se .hd{background:linear-gradient(135deg,#C2410C,#F97316)}
+.tk.se .hd::before{background:radial-gradient(ellipse,rgba(255,255,255,.22),rgba(255,255,255,0) 70%)}
+.tk.se .rule{background:linear-gradient(90deg,#C2410C,#fdba74,#C2410C)}
+body.se{background:#f5f1ec}
+body.se .acts button{border-color:#e5ddd5}
 </style></head><body>
 
 <div class="top no-print">
@@ -140,7 +149,8 @@ function puces(w, nomCommerce){
     out.push(esc(c));
   });
   if(out.length < 3){ out.push("Billet nominatif, non remboursable, validable une seule fois"); }
-  return out.map(function(p){ return "<li>"+p+"</li>"; }).join("");
+  /* le texte est enveloppe : sinon chaque morceau (texte, <b>, texte) devient une colonne du flex */
+  return out.map(function(p){ return "<li><span>"+p+"</span></li>"; }).join("");
 }
 /* UN SEUL BILLET POUR TOUTES LES OPERATIONS (16/09) : ce billet est celui de
    Nuits du Sud 2026, reference graphique. Pour une autre operation, seuls
@@ -152,13 +162,15 @@ function billet(pid,w,i){
   var nds=estNds(w), opNom=w.operation_nom||"";
   var coord=[w.partenaire_adresse,w.partenaire_tel].filter(Boolean).join(" \u00b7 ");
   var url=location.origin+"/lot.html?t="+encodeURIComponent(w.retrait_token);
-  return '<div class="tk" id="tk'+i+'">'
+  /* Titre et marque lus depuis l operation (jamais d evenement code en dur hors NDS) */
+  if(!nds){ document.title = "Billet gagnant \u2014 "+(opNom||"Flowin Event"); document.body.classList.add("se"); }
+  return '<div class="tk'+(nds?'':' se')+'" id="tk'+i+'">'
    +(nds
       ? '<div class="hd"><img class="nds" src="'+NDS+'" alt="Nuits du Sud">'
         +'<span class="t">Grand Jeu<br>\u00c9dition 2026</span>'
       : '<div class="hd">'+(w.operation_logo?'<img class="nds" src="'+esc(w.operation_logo)+'" alt="">':'')
         +'<span class="t">'+esc(opNom||"Jeu concours")+'</span>')
-   +'<img class="fw" src="'+FLOWIN+'" alt="Flowin"></div><div class="rule"></div>'
+   +'<img class="fw" src="'+FLOWIN+'" alt="Flowin Event"></div><div class="rule"></div>'
    +'<div class="shop">'+((LOGO[pid]||w.partenaire_logo)?'<img src="'+esc(LOGO[pid]||w.partenaire_logo)+'" alt="">':'')
    +'<div class="lb">Commerce partenaire</div><b>'+esc(nom)+'</b>'
    +(coord?'<div class="adr">'+esc(coord)+'</div>':'')+'</div>'
@@ -181,7 +193,7 @@ function billet(pid,w,i){
      })()
    +'<div class="use"><h4>Conditions d\'utilisation</h4><ul>'+puces(w, nom)+'</ul></div>'
    +'<div class="ment"><p>'+esc(nds ? MENTIONS : "Jeu gratuit sans obligation d'achat \u00b7 "+(opNom?opNom+" \u00b7 ":"")+"non remboursable, non \u00e9changeable contre esp\u00e8ces \u00b7 validable une seule fois.")+'</p></div>'
-   +'<div class="ft"><b>'+esc(nds ? "Grand Jeu des Nuits du Sud" : (opNom||"Flowin"))+'</b> \u00b7 flowinevent@gmail.com \u00b7 04 93 59 91 37</div>'
+   +'<div class="ft"><b>'+esc(nds ? "Grand Jeu des Nuits du Sud" : (opNom||"Flowin Event"))+'</b> \u00b7 flowinevent@gmail.com \u00b7 04 93 59 91 37</div>'
    +'</div>'
    +(w.apercu ? '' : '<div class="acts no-print"><button onclick="printOne('+i+')">\ud83d\udcc4 PDF de ce billet</button>'
    +'<button onclick="copier(\''+esc(url)+'\')">\ud83d\udd17 Copier le lien</button></div>');
