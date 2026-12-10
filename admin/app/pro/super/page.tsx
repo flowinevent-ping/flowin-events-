@@ -27,6 +27,8 @@ import PhasesOrganisateur from '@/components/pro/PhasesOrganisateur'
 import JoueursGagnantsStation from '@/components/pro/JoueursGagnantsStation'
 import MonMateriel from '@/components/pro/MonMateriel'
 import { lirePhases, compterParPhase } from '@/lib/superEventPhases'
+import { fetchStatsQr, partsProvenance } from '@/lib/qrTraces'
+import StockLotsSuperEvent from '@/components/pro/StockLotsSuperEvent'
 
 export default async function ProSuperPage({ searchParams }: { searchParams: { pro?: string; se?: string } }) {
   const proId = searchParams.pro ?? ''
@@ -174,6 +176,17 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
     .map(t => ({ valeur: t, n: joueursSe.filter(j => (j as any).age_tranche === t).length }))
     .filter(p => p.n > 0)
 
+  /* Ville (10/12) : 5 premières villes + « Autres » (mêmes joueurs que Sexe et Âge). */
+  const villes = new Map<string, number>()
+  joueursSe.forEach(j => { const v = String((j as any).ville ?? '').trim(); if (v) villes.set(v, (villes.get(v) ?? 0) + 1) })
+  const villesTri = Array.from(villes.entries()).sort((a, b) => b[1] - a[1])
+  const villeParts = villesTri.slice(0, 5).map(([valeur, n]) => ({ valeur, n }))
+  const autresVilles = villesTri.slice(5).reduce((s, x) => s + x[1], 0)
+  if (autresVilles > 0) villeParts.push({ valeur: 'Autres', n: autresVilles })
+
+  /* D'où viennent vos joueurs (10/12) : QR papier / lien digital, RPC stats_qr_evenement (comptes seuls). */
+  const provenanceParts = partsProvenance(evIds.size ? await fetchStatsQr(Array.from(evIds)) : [])
+
   /* Sécurité joueurs (19/11) : rendu serveur sans session -> agrégat par RPC (chaque visiteur une
      fois, sur sa première source) ; repli sur la lecture directe si la RPC n'existe pas encore. */
   const agr = evIds.size ? await supabase.rpc('visites_origines', { p_event_ids: Array.from(evIds), p_sans_etape: false }) : { data: [], error: null }
@@ -213,6 +226,8 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
         <Camembert titre="Sexe" parts={sexeParts} unite="joueurs" />
         <Camembert titre="Tranches d'âge" parts={ageParts} unite="joueurs" />
         <Camembert titre="Origine" parts={origParts} unite="visiteurs" />
+        <Camembert titre="D'où viennent vos joueurs" parts={provenanceParts} unite="joueurs" />
+        <Camembert titre="Ville" parts={villeParts} unite="joueurs" />
       </div>
 
       <StationsCarteGPS lieux={lieux as any} />
@@ -256,6 +271,7 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
       {!estOrganisateur && myStations.map(s => <JoueursGagnantsStation key={s.event_id} eventId={s.event_id} titre={myStations.length > 1 ? `Joueurs et gagnants · ${s.nom}` : 'Mes joueurs et mes gagnants'} />)}
       <MonMateriel proId={proId} />
       {sondage ? <SondageLandingPro s={sondage} nomsDuPro={nomsDuPro} /> : null}
+      <StockLotsSuperEvent eventIds={Array.from(evIds)} seId={seId} />
 
       <div style={{ ...CARD, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 200, display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ color: ACC }}><Ico k="dice" size={16} /></span><div><div style={{ fontWeight: 800, fontSize: 14 }}>Gagnants &amp; tirage</div><div style={{ fontSize: 12.5, ...MUTED }}>Tirage global mutualisé.</div></div></div>

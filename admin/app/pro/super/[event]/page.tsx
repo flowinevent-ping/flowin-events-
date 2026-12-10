@@ -9,6 +9,9 @@ import ParcoursMobil from '@/components/pro/ParcoursMobil'
 import { CARD, TH, TD, MUTED, H1, SUB, ACC } from '@/lib/proui'
 import { grouperParTheme } from '@/lib/themesBonus'
 import JoueursGagnantsStation from '@/components/pro/JoueursGagnantsStation'
+import { Camembert } from '@/components/dashboard/Camembert'
+import StockLotsSuperEvent from '@/components/pro/StockLotsSuperEvent'
+import { fetchStatsQr, partsProvenance } from '@/lib/qrTraces'
 
 const fr = (d: string) => { const p = d.split('-'); return p.length === 3 ? `${p[2]}/${p[1]}` : d }
 
@@ -50,6 +53,8 @@ export default async function ProStationPage({ params, searchParams }: { params:
 
   /* Tickets/gains emis sur cette station : fonction deja cablee cote SA (ProClient.tsx, onglet tirage). */
   const ticketsGains = await fetchEventSuperEventStats(ev.id)
+  /* D'où viennent les joueurs de cette station (10/12) : QR papier / lien digital. */
+  const provenanceParts = partsProvenance(await fetchStatsQr([ev.id]))
 
   /* Reponses reelles : score + bonus_answers, filtres event + jour, cles decouvertes dynamiquement (aucun nom de question code en dur) */
   let scoreDist: Record<string, number> = {}
@@ -154,6 +159,9 @@ export default async function ProStationPage({ params, searchParams }: { params:
           {kpi(ticketsGains.gainsUtilises, 'gains retirés')}
         </div>
       </div>
+
+      <StockLotsSuperEvent eventIds={[ev.id]} seId={seId} />
+      {provenanceParts.length > 0 && <div style={{ marginBottom: 14 }}><Camembert titre="D'où viennent vos joueurs" parts={provenanceParts} unite="joueurs" /></div>}
 
       <div style={{ ...CARD, marginBottom: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.05em', color: '#8a7e93', marginBottom: 10 }}>Taux de finition du quiz</div>
