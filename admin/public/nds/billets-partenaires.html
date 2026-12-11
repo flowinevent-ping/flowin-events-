@@ -176,7 +176,8 @@ function billet(pid,w,i){
    +'<div class="shop">'+((LOGO[pid]||w.partenaire_logo)?'<img src="'+esc(LOGO[pid]||w.partenaire_logo)+'" alt="">':'')
    +'<div class="lb">Commerce partenaire</div><b>'+esc(nom)+'</b>'
    +(coord?'<div class="adr">'+esc(coord)+'</div>':'')+'</div>'
-   +'<div class="lot"><h2>'+esc(typeBon(w.lot_nom))+' \u2014 <em>valeur '+esc(w.lot_valeur)+' \u20ac</em></h2></div>'
+   /* Sans valeur (lot decrit par le commerce, parcours Rejoindre 10/12) : la description, jamais « valeur 0 € ». */
+   +'<div class="lot"><h2>'+(Number(w.lot_valeur)>0 ? esc(typeBon(w.lot_nom))+' \u2014 <em>valeur '+esc(w.lot_valeur)+' \u20ac</em>' : esc(w.lot_nom||typeBon(w.lot_nom)))+'</h2></div>'
    +'<div class="qrz"><div class="box" data-url="'+esc(url)+'"></div>'
    +'<div class="num">'+esc(w.ticket_code||"\u2014")+'</div>'
    +'<div class="cap">Le commer\u00e7ant scanne ce code pour valider</div></div>'
