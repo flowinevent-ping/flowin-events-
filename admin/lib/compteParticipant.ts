@@ -3,8 +3,8 @@
  * Maquette validée : planche « E-mail compte créé + PDF ». Campagne : participants de Nuits du Sud 2026
  * (super event se-nds-2026, organisateur pro-vence), seulement ceux qui ont un e-mail ET le consentement.
  *
- * Fonctions PURES (aucun appel réseau, aucun envoi) : la future fonction d'envoi (mailer.ts) reprendra le même
- * texte et le même PDF. Le lien personnel (30 jours) vient de la table liens_compte_joueur
+ * Fonctions PURES (aucun appel réseau, aucun envoi). L'envoi réel (supabase/functions/envoi-compte-pret, 11/12/2026)
+ * utilise le même texte et le même PDF : voir le bloc « GABARIT COMMUN » plus bas, copié à l'identique côté fonction. Le lien personnel (30 jours) vient de la table liens_compte_joueur
  * (sql/2026-12-09-liens-compte-participant.sql, non appliqué) : il est créé AU MOMENT DE L'ENVOI. Avant, l'aperçu
  * montre un lien d'exemple, signalé comme tel.
  */
@@ -13,6 +13,8 @@ import type { ContactPro } from './crmPro'
 export const CAMPAGNE_COMPTE_PRET = 'compte-pret-nds-2026'
 export const PRO_ORGANISATEUR = 'pro-vence'
 export const NOM_EVENEMENT = 'Nuits du Sud 2026'
+/** Mot de liaison de l'aperçu (« participation aux Nuits du Sud 2026 »). À l'envoi, nom et liaison sont lus en base (campagnes_compte). */
+export const LIAISON_EVENEMENT = 'aux'
 export const SITE = 'https://flowin-events.vercel.app'
 export const JETON_APERCU = 'apercu'
 export const EXPEDITEUR = 'Flowin Event · flowinevent@gmail.com'
@@ -57,35 +59,45 @@ export function trierDestinataires(contacts: ContactPro[]): Tri {
   return t
 }
 
-export const lienCompte = (jeton: string) => `${SITE}/moi/lien?j=${encodeURIComponent(jeton)}`
-export const lienDesinscription = (jeton: string) => `${SITE}/moi/desinscription?j=${encodeURIComponent(jeton)}`
-export const objetEmail = (d: Destinataire) => (d.prenom ? `${d.prenom}, ton compte Flowin est prêt` : 'Ton compte Flowin est prêt')
-export const nomPdf = 'Mon-compte-Flowin.pdf'
+/* ═══ GABARIT COMMUN : DÉBUT ═══
+   Ce bloc existe À L'IDENTIQUE dans admin/lib/compteParticipant.ts (aperçu du Super Admin) et dans
+   supabase/functions/_shared/gabaritComptePret.ts (envoi réel, fonction envoi-compte-pret).
+   Toute modification se fait dans les DEUX fichiers. Contrôle : node scripts/controle/gabarit-compte-pret.mjs
+   (échoue si les deux blocs diffèrent). Aucun import, aucun appel réseau : fonctions pures. */
+export type PersonneGabarit = { prenom: string; nom: string; email: string }
+/** liaison : le petit mot avant le nom (« à », « au », « aux »), lu en base avec le nom de l'événement. */
+export type OptionsGabarit = { site: string; liaison: string; nomEvenement: string; avecPdf: boolean }
+export const NOM_PDF = 'Mon-compte-Flowin.pdf'
+export const gabaritLienCompte = (site: string, jeton: string) => `${site}/moi/lien?j=${encodeURIComponent(jeton)}`
+export const gabaritLienDesinscription = (site: string, jeton: string) => `${site}/moi/desinscription?j=${encodeURIComponent(jeton)}`
+export const gabaritObjet = (d: { prenom: string }) => (d.prenom ? `${d.prenom}, ton compte Flowin est prêt` : 'Ton compte Flowin est prêt')
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 const MARINE = '#1B3A5C', ORANGE = '#EA580C', GRIS = '#5B6B7C', SABLE = '#F6F3EE'
 
 /** Corps HTML de l'e-mail (tableaux et styles en ligne : lisible dans Gmail, Outlook, iPhone). */
-export function htmlEmail(d: Destinataire, jeton: string): string {
+export function gabaritHtml(d: PersonneGabarit, jeton: string, o: OptionsGabarit): string {
   const titre = d.prenom ? `Ton compte est créé,<br>${esc(d.prenom)}` : 'Ton compte est créé'
   const etape = (n: string, t: string) => `<tr><td style="width:22px;vertical-align:top;color:${ORANGE};font-weight:800;font-size:15px;padding:0 0 10px">${n}</td><td style="font-size:15px;line-height:1.45;padding:0 0 10px;color:${MARINE}">${t}</td></tr>`
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(objetEmail(d))}</title></head>
+  /* Sans PDF joint (échec de fabrication côté envoi) : la ligne « Pièce jointe » disparaît, l'e-mail ne promet rien de faux. */
+  const pieceJointe = o.avecPdf ? `<tr><td style="padding:14px 28px 22px"><div style="border-radius:14px;background:${SABLE};padding:12px 14px;font-size:13px">Pièce jointe : <b>${NOM_PDF}</b> (ton QR de connexion, valable 30 jours)</div></td></tr>` : `<tr><td style="padding:0 28px 12px"></td></tr>`
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(gabaritObjet(d))}</title></head>
 <body style="margin:0;padding:0;background:${SABLE};font-family:Inter,Arial,Helvetica,sans-serif;color:${MARINE}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${SABLE}"><tr><td align="center" style="padding:16px 8px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #E2DED8">
 <tr><td style="background:${MARINE};color:#ffffff;padding:28px 28px 26px">
 <div style="font-size:28px;font-weight:800;letter-spacing:-0.02em">Flow<span style="color:${ORANGE}">in</span></div>
 <div style="font-size:28px;font-weight:800;line-height:1.1;margin-top:12px">${titre}</div>
-<div style="font-size:15px;line-height:1.5;opacity:.88;margin-top:12px">Suite à ta participation aux ${esc(NOM_EVENEMENT)}, ton espace Flowin t'attend : tes tickets, tes gains et la carte des commerces.</div>
+<div style="font-size:15px;line-height:1.5;opacity:.88;margin-top:12px">Suite à ta participation ${esc(o.liaison)} ${esc(o.nomEvenement)}, ton espace Flowin t'attend : tes tickets, tes gains et la carte des commerces.</div>
 </td></tr>
 <tr><td style="padding:24px 28px 8px"><table role="presentation" cellpadding="0" cellspacing="0">
 ${etape('1', 'Joue dans les commerces Flowin près de chez toi')}${etape('2', 'Gagne des cadeaux chez tes commerces de proximité')}${etape('3', 'Découvre les offres flash et les nouveautés')}
 </table></td></tr>
-<tr><td style="padding:8px 28px 6px" align="center"><a href="${esc(lienCompte(jeton))}" style="display:block;background:${ORANGE};color:#ffffff;text-decoration:none;font-weight:800;font-size:17px;line-height:56px;border-radius:28px;text-align:center">Ouvrir mon compte</a></td></tr>
+<tr><td style="padding:8px 28px 6px" align="center"><a href="${esc(gabaritLienCompte(o.site, jeton))}" style="display:block;background:${ORANGE};color:#ffffff;text-decoration:none;font-weight:800;font-size:17px;line-height:56px;border-radius:28px;text-align:center">Ouvrir mon compte</a></td></tr>
 <tr><td style="padding:6px 28px 4px;font-size:13px;color:${GRIS};text-align:center">Installe-le sur ton téléphone en quelques gestes : plus rapide qu'une appli.</td></tr>
-<tr><td style="padding:14px 28px 22px"><div style="border-radius:14px;background:${SABLE};padding:12px 14px;font-size:13px">Pièce jointe : <b>${nomPdf}</b> (ton QR de connexion, valable 30 jours)</div></td></tr>
-<tr><td style="padding:14px 28px 22px;font-size:12px;color:${GRIS};line-height:1.5;border-top:1px solid #EEE9E2">Tes données restent chez Flowin : ni échangées, ni vendues. Ne plus recevoir nos messages : <a href="${esc(lienDesinscription(jeton))}" style="color:#C2410C">me désinscrire</a>.<br>Flowin Event · BAITA EURL</td></tr>
+${pieceJointe}
+<tr><td style="padding:14px 28px 22px;font-size:12px;color:${GRIS};line-height:1.5;border-top:1px solid #EEE9E2">Tes données restent chez Flowin : ni échangées, ni vendues. Ne plus recevoir nos messages : <a href="${esc(gabaritLienDesinscription(o.site, jeton))}" style="color:#C2410C">me désinscrire</a>.<br>Flowin Event · BAITA EURL</td></tr>
 </table></td></tr></table></body></html>`
 }
 
@@ -94,7 +106,7 @@ export type ModulesQr = { size: number; get: (x: number, y: number) => boolean }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /** PDF A4 personnel (jsPDF). Renvoie le contenu binaire. Même mise en page que la maquette. */
-export function pdfCompte(JsPDF: any, d: Destinataire, url: string, qr: ModulesQr, apercu: boolean): ArrayBuffer {
+export function pdfCompte(JsPDF: any, d: PersonneGabarit, url: string, qr: ModulesQr, apercu: boolean): ArrayBuffer {
   const doc = new JsPDF({ unit: 'pt', format: 'a4' })
   const W = 595, M = 48
   const rgb = (h: string): [number, number, number] => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]
@@ -132,3 +144,13 @@ export function pdfCompte(JsPDF: any, d: Destinataire, url: string, qr: ModulesQ
   doc.setProperties({ title: 'Mon compte Flowin' })
   return doc.output('arraybuffer') as ArrayBuffer
 }
+/* ═══ GABARIT COMMUN : FIN ═══ */
+
+/* Habillage côté aperçu (site et événement par défaut). Placé après le bloc : il en utilise les constantes. */
+export const lienCompte = (jeton: string) => gabaritLienCompte(SITE, jeton)
+export const lienDesinscription = (jeton: string) => gabaritLienDesinscription(SITE, jeton)
+export const objetEmail = (d: Destinataire) => gabaritObjet(d)
+export const nomPdf = NOM_PDF
+/** Aperçu de l'e-mail. Le nom de l'événement et la présence du PDF viennent de la fonction d'envoi quand elle répond. */
+export const htmlEmail = (d: Destinataire, jeton: string, ev?: { nom: string; liaison: string } | null, avecPdf = true) =>
+  gabaritHtml(d, jeton, { site: SITE, liaison: ev ? ev.liaison : LIAISON_EVENEMENT, nomEvenement: ev ? ev.nom : NOM_EVENEMENT, avecPdf })
