@@ -1,5 +1,6 @@
 'use client'
 
+import { cibleJeu } from '@/lib/qrPermalien'
 import { useState, useMemo, useEffect } from 'react'
 import { useDashboard } from '@/contexts/DashboardContext'
 import { upsertEvent, deleteEvent, fetchEventParticipants, fetchGagnants, type GagnantRow } from '@/lib/dashboard'
@@ -252,6 +253,17 @@ export default function EventDrawer() {
             <StatusChip status={ev.status} />
             <ModuleChip module={ev.module} />
             <span>{pro?.nom ?? '-'}</span>
+          </div>
+          {/* Accès total (Romain, 10/12) : le jeu vu par le participant (mode démo, rien n'est enregistré) et l'espace du pro. */}
+          <div data-acces-total style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+            <a className="sa-btn sm" href={cibleJeu({ id: ev.id, module: ev.module, cfg: ev.cfg }) + '&demo=1'} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>
+              <Ico k="users" size={13} style={{ marginRight: 5 }} />Vue participant
+            </a>
+            {ev.pro_id && (
+              <a className="sa-btn sm" href={`/pro?pro=${encodeURIComponent(ev.pro_id)}`} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>
+                <Ico k="building" size={13} style={{ marginRight: 5 }} />Vue pro
+              </a>
+            )}
           </div>
         </div>
         <button className="sa-drawer-close" onClick={closeDrawer}>×</button>
