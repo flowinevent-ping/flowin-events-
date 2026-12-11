@@ -7,7 +7,7 @@
  * le SA lit tout. Tant que le SQL n'est pas applique, `chargerCommandes` renvoie
  * { etat: 'indisponible' } et l'ecran affiche « bientot disponible » au lieu d'une erreur.
  */
-import { supabase, sessionOuverte, saDansEspacePro } from './supabase'
+import { supabase, sessionOuverte, saDansEspacePro, surEcranAdmin, sessionSAFraiche } from './supabase'
 import type { Facture } from './documentsAnimation'
 import { BIC, IBAN } from './documentsAnimation'
 
@@ -88,10 +88,12 @@ export interface ResultatCommandes {
 /** `proId` : les commandes rattachees au compte pro (colonne pro_id, sql/03). */
 export async function chargerCommandes(proId: string): Promise<ResultatCommandes> {
   const vide = { commandes: [], factures: {} }
-  if (!(await sessionOuverte())) return { etat: 'sans-session', ...vide }
+  /* Fiche pro du Super Admin (/dashboard) : lecture avec le jeton admin, jamais de rattachement. */
+  const sa = surEcranAdmin() && !!(await sessionSAFraiche())
+  if (!sa && !(await sessionOuverte())) return { etat: 'sans-session', ...vide }
   /* Rattache d'abord les commandes passees sans compte avec l'email de la session (sql/03, rattacher_mes_commandes).
      Fonction absente (SQL pas appliquee) ou sans effet : on lit simplement les commandes deja liees. */
-  if (!saDansEspacePro()) await supabase.rpc('rattacher_mes_commandes')
+  if (!sa && !saDansEspacePro()) await supabase.rpc('rattacher_mes_commandes')
   const rep = await supabase.from('commandes_animation').select(COLONNES).or(`pro_id.eq.${proId},espace_pro_id.eq.${proId}`).order('created_at', { ascending: false })
   if (rep.error) {
     if (TABLE_ABSENTE(rep.error.code, rep.error.message) || /column/i.test(rep.error.message)) return { etat: 'indisponible', ...vide }

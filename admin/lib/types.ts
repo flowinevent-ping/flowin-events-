@@ -221,6 +221,15 @@ export interface FlowinPro {
   auth_id: string | null
   /** Droits d'acces (sql/06-droits-pro.sql). Absent tant que le SQL n'est pas applique. */
   droits?: Record<string, boolean> | null
+  /** Fiche entreprise saisie par le pro dans /pro/compte (sql/02-pros-entreprise-onboarding.sql). */
+  nom_commercial?: string | null
+  siren?: string | null
+  forme_juridique?: string | null
+  code_naf?: string | null
+  activite_naf?: string | null
+  produits_services?: string | null
+  nb_points_vente?: number | string | null
+  date_creation_entreprise?: string | null
 }
 
 export interface FlowinSuperEvent {
