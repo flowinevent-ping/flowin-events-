@@ -29,6 +29,7 @@ import MonMateriel from '@/components/pro/MonMateriel'
 import { lirePhases, compterParPhase } from '@/lib/superEventPhases'
 import { fetchStatsQr, partsProvenance } from '@/lib/qrTraces'
 import StockLotsSuperEvent from '@/components/pro/StockLotsSuperEvent'
+import ProfilJoueursPro from '@/components/pro/ProfilJoueursPro'
 
 export default async function ProSuperPage({ searchParams }: { searchParams: { pro?: string; se?: string } }) {
   const proId = searchParams.pro ?? ''
@@ -114,7 +115,8 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
       ? { data: ((lignesSe.data ?? []) as { joueur_ref: string | null }[]).map(p => ({ joueur_id: p.joueur_ref })) }
       : await supabase.from('participations').select('joueur_id').in('event_id', Array.from(evIds))
   const idsJoueursSe = new Set(((partsSe ?? []) as { joueur_id: string | null }[]).map(p => p.joueur_id).filter(Boolean) as string[])
-  const joueursSe = data.joueurs.filter(j => idsJoueursSe.has(j.id))
+  /* Securite 10/12/2026 : le profil des joueurs (sexe, age, ville) n'est plus lu ici (rendu serveur, sans
+     session) mais dans le navigateur avec la session : <ProfilJoueursPro>. Le nombre de joueurs vient des parties. */
 
   /* Canal de collecte hors parcours (landing) — meme RPC que le SA, filtre aux points du pro */
   const sondage = seId ? await fetchSondageLanding(seId) : null
@@ -161,28 +163,11 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
         .reduce((m, s) => { const k = proDeStation.get(s.event_id) as string; const c = m.get(k) ?? { nom: s.nom, eventId: s.event_id, scans: 0, joueurs: 0, parties: 0 }; c.scans += s.scans ?? 0; c.joueurs += s.joueurs ?? 0; c.parties += s.commencees ?? 0; m.set(k, c); return m }, new Map<string, { nom: string; eventId: string; scans: number; joueurs: number; parties: number }>())
         .values()).sort((a, b) => b.scans - a.scans)
     : []
-  const joueurs = joueursSe.length
+  const joueurs = idsJoueursSe.size
   const parties = myStations.reduce((s, x) => s + (x.commencees ?? 0), 0)
   const scans = myStations.reduce((s, x) => s + (x.scans ?? 0), 0)
   const q = proId ? `?pro=${encodeURIComponent(proId)}` : ''
   const hk = (v: React.ReactNode, k: string) => <div style={{ flex: 1, minWidth: 90 }}><div style={{ fontSize: 26, fontWeight: 900, letterSpacing: '-1px' }}>{v}</div><div style={{ fontSize: 12, opacity: 0.9 }}>{k}</div></div>
-
-  const nF = joueursSe.filter(j => (j as any).genre === 'F').length
-  const nH = joueursSe.filter(j => (j as any).genre === 'H').length
-  const sexeParts = [{ valeur: 'Femmes', n: nF }, { valeur: 'Hommes', n: nH }]
-
-  const tranches = ['-18', '18-25', '26-35', '36-50', '51-65', '65+']
-  const ageParts = tranches
-    .map(t => ({ valeur: t, n: joueursSe.filter(j => (j as any).age_tranche === t).length }))
-    .filter(p => p.n > 0)
-
-  /* Ville (10/12) : 5 premières villes + « Autres » (mêmes joueurs que Sexe et Âge). */
-  const villes = new Map<string, number>()
-  joueursSe.forEach(j => { const v = String((j as any).ville ?? '').trim(); if (v) villes.set(v, (villes.get(v) ?? 0) + 1) })
-  const villesTri = Array.from(villes.entries()).sort((a, b) => b[1] - a[1])
-  const villeParts = villesTri.slice(0, 5).map(([valeur, n]) => ({ valeur, n }))
-  const autresVilles = villesTri.slice(5).reduce((s, x) => s + x[1], 0)
-  if (autresVilles > 0) villeParts.push({ valeur: 'Autres', n: autresVilles })
 
   /* D'où viennent vos joueurs (10/12) : QR papier / lien digital, RPC stats_qr_evenement (comptes seuls). */
   const provenanceParts = partsProvenance(evIds.size ? await fetchStatsQr(Array.from(evIds)) : [])
@@ -223,11 +208,9 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 14, marginBottom: 16 }}>
-        <Camembert titre="Sexe" parts={sexeParts} unite="joueurs" />
-        <Camembert titre="Tranches d'âge" parts={ageParts} unite="joueurs" />
+        <ProfilJoueursPro proId={proId} refs={Array.from(idsJoueursSe)} />
         <Camembert titre="Origine" parts={origParts} unite="visiteurs" />
         <Camembert titre="D'où viennent vos joueurs" parts={provenanceParts} unite="joueurs" />
-        <Camembert titre="Ville" parts={villeParts} unite="joueurs" />
       </div>
 
       <StationsCarteGPS lieux={lieux as any} />

@@ -6,11 +6,12 @@
  *   - « Écrire au pro » : email prerempli (Gmail), avec le lien de son espace
  *     et son code de validation ;
  *   - code PIN de validation en caisse, modifiable ici. Seule colonne PIN :
- *     partenaires.code_pin (la fiche commerce du pro).
+ *     lu et change par lib/pinCommerce.ts (table fermee depuis le 10/12/2026).
  */
 
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import { lirePinCommerce, definirPinCommerce, MESSAGE_PIN_CONNEXION } from '@/lib/pinCommerce'
 import { GMAIL_COMPOSE_BASE } from '@/lib/messaging'
 import { BASE_CANONIQUE } from '@/lib/qrPermalien'
 import type { FlowinPro } from '@/lib/types'
@@ -23,13 +24,19 @@ export default function ActionsFichePro({ pro }: { pro: FlowinPro }) {
   const [saisie, setSaisie] = useState('')
   const [edition, setEdition] = useState(false)
   const [etat, setEtat] = useState<'' | 'ok' | 'ko'>('')
+  const [msgPin, setMsgPin] = useState('')
   const ptId = pro.partenaire_id ?? null
 
   useEffect(() => {
-    setPin(null); setEdition(false); setEtat('')
+    setPin(null); setEdition(false); setEtat(''); setMsgPin('')
     if (!ptId) return
-    supabase.from('partenaires').select('code_pin').eq('id', ptId).maybeSingle()
-      .then(({ data }) => setPin(((data as { code_pin: string | null } | null)?.code_pin) ?? null))
+    let vivant = true
+    lirePinCommerce(ptId).then(l => {
+      if (!vivant) return
+      setPin(l.pin)
+      setMsgPin(l.etat === 'refuse' ? MESSAGE_PIN_CONNEXION : l.etat === 'erreur' ? 'PIN non chargé' : '')
+    })
+    return () => { vivant = false }
   }, [ptId])
 
   /* Lien relatif : l espace s ouvre sur le domaine ou le Super Admin est connecte (sa session y est). */
@@ -69,10 +76,10 @@ export default function ActionsFichePro({ pro }: { pro: FlowinPro }) {
   const gmail = `${GMAIL_COMPOSE_BASE}${pro.email ? `&to=${encodeURIComponent(pro.email)}` : ''}&su=${encodeURIComponent(`Flowin — ${pro.nom}`)}&body=${encodeURIComponent(corps)}`
 
   async function enregistrer() {
-    if (!ptId || !/^\d{4}$/.test(saisie)) { setEtat('ko'); return }
-    const { error } = await supabase.from('partenaires').update({ code_pin: saisie }).eq('id', ptId)
-    if (error) { setEtat('ko'); return }
-    setPin(saisie); setEdition(false); setEtat('ok')
+    if (!ptId || !/^\d{4}$/.test(saisie)) { setMsgPin(''); setEtat('ko'); return }
+    const refus = await definirPinCommerce(ptId, saisie)
+    if (refus) { setMsgPin(refus); setEtat('ko'); return }
+    setPin(saisie); setEdition(false); setMsgPin(''); setEtat('ok')
   }
 
   return (
@@ -94,7 +101,9 @@ export default function ActionsFichePro({ pro }: { pro: FlowinPro }) {
         {!ptId && <span className="sa-muted">— (pas de fiche commerce)</span>}
         {ptId && !edition && (
           <>
-            <code className="sa-code" style={{ letterSpacing: 3, fontWeight: 800 }}>{pin ?? '—'}</code>
+            {msgPin && !pin && etat !== 'ko'
+              ? <span data-pin-message style={{ color: '#B45309', fontWeight: 700 }}>{msgPin}</span>
+              : <code className="sa-code" style={{ letterSpacing: 3, fontWeight: 800 }}>{pin ?? '—'}</code>}
             <button className="sa-btn sm" onClick={() => { setSaisie(pin ?? ''); setEdition(true); setEtat('') }}>Modifier</button>
           </>
         )}
@@ -107,7 +116,7 @@ export default function ActionsFichePro({ pro }: { pro: FlowinPro }) {
           </>
         )}
         {etat === 'ok' && <span style={{ color: '#2f7d4f', fontWeight: 700 }}>Enregistré</span>}
-        {etat === 'ko' && <span style={{ color: '#B45309', fontWeight: 700 }}>4 chiffres</span>}
+        {etat === 'ko' && <span style={{ color: '#B45309', fontWeight: 700 }}>{msgPin || '4 chiffres'}</span>}
       </span>
     </div>
   )

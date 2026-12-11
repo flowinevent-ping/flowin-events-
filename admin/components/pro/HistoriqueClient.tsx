@@ -118,7 +118,7 @@ function DetailOperation({ op, data, onChange, proQuery }: {
 
       <div style={CARD}>
         <div style={{ fontWeight: 800, fontSize: 15, marginBottom: 10 }}>QR &amp; PIN</div>
-        {pt?.code_pin && <EncartPin pin={pt.code_pin} />}
+        {pt && <EncartPin partenaireId={pt.id} />}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(170px,1fr))', gap: 16 }}>
           {op.stations.map(s => (
             <div key={s.id} style={{ textAlign: 'center' }}>

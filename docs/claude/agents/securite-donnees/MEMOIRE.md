@@ -76,3 +76,12 @@
 - 23/07 · Règle billet : le nom du gagnant n'est transmis qu'à l'état « confirmé » (`consulter_lot` renvoie `gagnant=null` tant que `notifie_at` est nul) ; filtrage côté serveur par `partenaire_gagnants(pid, se, p_mode)` : cacher dans l'interface ne suffit pas (HUB 23/07).
 - 02/09 · Export CSV du CRM faux : filtres dans le composant, CSV sur la liste complète (3 000 lignes pour 3 affichées). Garde-fou : tout export = exactement ce que voit l'utilisateur (HUB 02/09).
 - 02/09 · `crm_participants` : jointure interne sur `joueurs` perdait les participations sans fiche (639 contre 640). Jointure externe. Garde-fou : un compteur doit retomber sur le même nombre que l'écran de référence (HUB 02/09).
+
+## PIN caisse et `pro_joueurs_stats` (11/12/2026) : CODÉ, SQL NON appliqué
+- Trous (audit 10/12) : `partenaires.code_pin` lisible par anon (18 commerces, 4 chiffres), aussi rendu par `super_event_composition` ; `pro_joueurs_stats` exécutable par anon.
+- `sql/2026-12-10-fermer-pin-et-stats-joueurs.sql` : table `partenaires_pin` (RLS sans politique, aucun droit anon / authenticated) ; `partenaire_pin_lire` (SA ou pro propriétaire), `partenaires_pins_sa`, `partenaire_pin_definir` (SA) ; `verifier_pin_pro`, `valider_lot`, `accepter_ticket_expire`, `assurer_fiche_commerce` relisent la nouvelle table ; colonne `code_pin` gardée, vidée, verrouillée par la contrainte `partenaires_code_pin_vide` ; `pro_joueurs_stats` = corps dans `_pro_joueurs_stats_interne`, appelant contrôlé (42501).
+- Pourquoi pas un REVOKE de colonne : casse tous les `select *` (dashboard.html, bon-commande-nds.html, vues security_invoker), SA compris.
+- Code (marche avant et après le SQL) : `admin/lib/pinCommerce.ts` (repli sur la colonne si la fonction est absente), `EncartPin` chargé dans le navigateur, `ProfilJoueursPro` ; `fetchProDashboard` ne charge plus les joueurs.
+- Ordre : fusion + déploiement, puis SQL devant Romain, puis `schema_reference_rafraichir()`.
+- Ouvert : PIN à 4 chiffres testable sans limite par `verifier_pin_pro` / `valider_lot` (anon) : limiter les essais ; `nds/bilan/email-partenaire.html` n'affiche plus le PIN au commerçant non connecté ; colonnes `contact_email`, `contact_tel`, `siret`, `notes`, `montant_sponsoring` de `partenaires` toujours lisibles par anon ; `pro_participations_lignes` exécutable par anon (non relu).
+- Test local : PostgreSQL 16 dans `/var/lib/postgresql/` (root ne peut pas lancer initdb ; `su postgres`), schéma stub repris de la prod.

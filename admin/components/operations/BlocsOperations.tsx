@@ -11,6 +11,7 @@
  * declarent tous les deux, le meme composant se lit donc pareil des deux cotes.
  */
 import { rpcAbsente } from '@/lib/rpcRepli'
+import { usePinCommerce, MESSAGE_PIN_CONNEXION, MESSAGE_PIN_ERREUR } from '@/lib/pinCommerce'
 import { useEffect, useState } from 'react'
 import { supabase, sessionPourTirage, MESSAGE_CONNEXION_TIRAGE } from '@/lib/supabase'
 import {
@@ -759,13 +760,20 @@ export function useOperationsPro(proId: string | null | undefined) {
   return { data, recharger: () => setN(x => x + 1) }
 }
 
-/** Le code PIN du commerce -- propre au commerce, donc affiche une fois, au-dessus des blocs. */
-export function EncartPin({ pin }: { pin: string | null }) {
+/** Le code PIN du commerce -- propre au commerce, donc affiche une fois, au-dessus des blocs.
+ *  Securite 10/12/2026 : lu dans le navigateur avec la session (pro proprietaire ou Super Admin), jamais
+ *  rendu cote serveur. Sans session : on le DIT, jamais un « — » qui ferait croire qu il n y a pas de PIN. */
+export function EncartPin({ partenaireId }: { partenaireId: string | null }) {
+  const { lecture } = usePinCommerce(partenaireId)
+  const pin = lecture?.pin ?? null
+  const message = !lecture ? null : lecture.etat === 'refuse' ? MESSAGE_PIN_CONNEXION : lecture.etat === 'erreur' ? MESSAGE_PIN_ERREUR : null
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 14, background: '#fff8ea', border: '1px solid #f2e1b6', borderRadius: 12, padding: '12px 16px', marginBottom: 14 }}>
+    <div data-encart-pin style={{ display: 'flex', alignItems: 'center', gap: 14, background: '#fff8ea', border: '1px solid #f2e1b6', borderRadius: 12, padding: '12px 16px', marginBottom: 14 }}>
       <div>
         <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: '.09em', textTransform: 'uppercase', color: '#a1690a' }}>PIN du commerce · validation en caisse</div>
-        <div style={{ fontFamily: 'ui-monospace,Menlo,monospace', fontSize: 24, fontWeight: 800, letterSpacing: 7, color: '#23142c', marginTop: 2 }}>{pin ?? '—'}</div>
+        {message
+          ? <div style={{ fontSize: 13, fontWeight: 700, color: '#a1690a', marginTop: 4 }}>{message}</div>
+          : <div style={{ fontFamily: 'ui-monospace,Menlo,monospace', fontSize: 24, fontWeight: 800, letterSpacing: 7, color: '#23142c', marginTop: 2 }}>{!lecture ? '····' : pin ?? '—'}</div>}
       </div>
       {pin && <button style={{ ...btn, marginLeft: 'auto' }} onClick={() => navigator.clipboard?.writeText(pin)}>Copier</button>}
     </div>
@@ -781,7 +789,7 @@ export function OngletOperationsSA({ proId, onglet, onStation }: {
   const pt = data.partenaire
   return (
     <>
-      {onglet === 'gagnants' && pt && <EncartPin pin={pt.code_pin} />}
+      {onglet === 'gagnants' && pt && <EncartPin partenaireId={pt.id} />}
       {data.operations.length === 0 && <AucuneOperation />}
       {operationsRangees(data.operations).map(op => (
         <BlocOperation key={op.cle} op={op} droite={onglet === 'lots' ? <BoutonGererLots op={op} partenaire={pt} onChange={recharger} /> : undefined}>

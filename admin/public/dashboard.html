@@ -2060,6 +2060,20 @@ async function loadBonsCommande(){
   render();
 }
 
+async function supaPinsPartenaires(){
+  try {
+    var r = await fetch(FLOWIN_SUPA_URL + '/rest/v1/rpc/partenaires_pins_sa', {
+      method:'POST', headers:{'apikey':FLOWIN_SUPA_ANON,'Authorization':'Bearer '+FLOWIN_AUTH,'Content-Type':'application/json'}, body:'{}'
+    });
+    if(r.status === 404) return { pins:null, refuse:false };
+    if(!r.ok) return { pins:null, refuse:true };
+    var rows = await r.json(); var m = {};
+    if(!Array.isArray(rows)) return { pins:null, refuse:false };
+    rows.forEach(function(x){ if(x && x.partenaire_id) m[x.partenaire_id] = x.code_pin || ''; });
+    return { pins:m, refuse:false };
+  } catch(e) { return { pins:null, refuse:false }; }
+}
+
 async function supaLoadAll(){
   if(!FLOWIN_SUPA_URL || !FLOWIN_SUPA_ANON) return null;
   try {
@@ -2076,6 +2090,12 @@ async function supaLoadAll(){
     ]);
     var pros = results[0].map(function(r){ return supaRowToData(r,'pro'); });
     var partenaires = results[1].map(function(r){ return supaRowToData(r,'partenaire'); });
+    /* Securite 10/12/2026 : le PIN caisse n est plus une colonne lisible de partenaires. Il arrive par la
+       fonction partenaires_pins_sa (session Super Admin). Fonction absente (SQL pas encore applique) :
+       l ancienne colonne, deja dans la ligne, reste utilisee. Refus (session expiree) : on le signale. */
+    var pinsEtat = await supaPinsPartenaires();
+    if(pinsEtat.pins){ partenaires.forEach(function(pp){ pp.code_pin = pinsEtat.pins[pp.id] || ''; }); }
+    window.FLOWIN_PIN_REFUSE = !!pinsEtat.refuse;
     var events = results[2].map(function(r){ return supaRowToData(r,'event'); });
     var superEvents = results[3].map(function(r){ return supaRowToData(r,'superEvent'); });
     var joueurs = results[4].map(function(r){ return supaRowToData(r,'joueur'); });
@@ -8641,6 +8661,7 @@ function ptPinHtml(p){
     + '<div style="font-family:ui-monospace,Menlo,monospace;font-size:26px;font-weight:800;letter-spacing:7px;color:#23142c;margin-top:4px">'
     + esc(pin || '—') + '</div></div>'
     + (pin ? '<button class="btn btn-sm" style="margin-left:auto" onclick="ptCopy(\''+escAttr(pin)+'\',\'PIN\')">📋 Copier</button>' : '')
+    + ((!pin && window.FLOWIN_PIN_REFUSE) ? '<div class="text-xs" style="margin-left:auto;color:#a1690a;font-weight:700">Session expirée : reconnectez-vous pour voir le PIN.</div>' : '')
     + '</div>'
     + '<div class="text-xs text-muted" style="margin-bottom:16px">Confidentiel. Le commerçant le saisit pour valider un billet. '
     + 'À ne jamais afficher côté client.</div>';
