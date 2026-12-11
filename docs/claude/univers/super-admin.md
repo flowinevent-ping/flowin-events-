@@ -22,11 +22,10 @@ Offres et prix affichés dans « Offres et prix » : lecture seule de `paiement.
 | Outils commerciaux, annonces | `prospection.md` |
 
 ## À faire et notes
-État au 09/12 soir, bloc 2. NDS : `pro-vence` (Ville de Vence) organise `se-nds-2026` ; 7 pros stations ; Charvolin sponsor ; `pro-nds-2026` gabarit caché. Joueurs/gagnants par station, lien d'invitation pro, CRM organisateur : en place (#123 à #128).
-**Diffusion (Commercial › Diffusion, `/dashboard/diffusion-compte`)** : e-mail « <Prénom>, ton compte Flowin est prêt » + PDF personnel avec QR (maquette E validée).
-- Destinataires : `crm_pro('pro-vence')` lu avec la session SA ; retenus = e-mail valide + consentement, hors tests (`estTest`) et doublons. En base le 09/12 : 643 contacts, 347 retenus, 0 test.
-- Aperçu e-mail et PDF par destinataire ; lien d'exemple `?j=apercu` tant que l'envoi n'a pas eu lieu.
-- Bouton d'envoi VERROUILLÉ. Reste, sur le go de Romain seulement : appliquer `sql/2026-12-09-liens-compte-participant.sql` (jetons 30 jours, désinscription), puis écrire la fonction d'envoi (mailer.ts, lots de 40, plafond Gmail 450/jour : 347 = 1 jour) qui crée les jetons via `sa_liens_compte` et joint le PDF (`pdfCompte`, même code).
-- Pages participant prêtes : `/moi/lien?j=` (ouvre le compte) et `/moi/desinscription?j=` (bouton, pas d'effet à l'ouverture).
-Reste aussi : vérification connecté par Romain (listes joueurs/gagnants, invitation Nook) ; « Brigade verte » et « Entrée A/B » absentes en base.
-Règle : le dashboard lit tout dans le navigateur avec la session SA ; filtre des vraies opérations : `operationsReelles`. Détail : `kit/A-FAIRE.md`.
+État au 11/12 : PR #146 FUSIONNÉE (réunit #132, #137 à #145), en ligne.
+- Super events : Kanban en onglets sur téléphone, cartes au style pro (Ouvrir, 3 accès, « Plus »), fiche avec « En direct », onglet Jeu, QR en vignettes, Vue participant / Vue pro / Jouer (démo), pros cliquables. Briques : `components/dashboard/SaMobile.tsx`, `AccesSuperAdmin.tsx`, `LogoSuperEvent.tsx`.
+- Fiche pro : tous les champs saisis, onglet « Bons et factures » (`BonsFacturesPro.tsx`). Menu sans doublons, couleurs de charte, plus de NDS ni de violet imposés. Accueil en carrousel, barre du bas. Hub court : 4 accès, QR en vignettes.
+- Diffusion « Ton compte Flowin est prêt » (`/dashboard/diffusion-compte`) : envoi VERROUILLÉ. Super event `se-fin-annee-2026` (organisateur `pro-flowin-event`) créé le 10/12.
+SQL écrits, NON appliqués (accord de Romain) : `sql/2026-12-10-fermer-pin-et-stats-joueurs.sql` (à passer maintenant que le code est en ligne), `sql/2026-12-09-liens-compte-participant.sql`.
+Reste : vérification par Romain avec sa vraie session (aucun écran SA n'a été vu avec de vraies données) ; logo NDS (fichier `/nds/nds-logo.webp` absent) et logo Fêtes ; pages statiques Commandes Animation et Générer une facture non adaptées au téléphone ; 5 pages longues ; ancien `dashboard.html` (emoji, NDS en dur) ; lectures publiques à fermer (bons, factures, coordonnées partenaires, noms de gagnants dans Stock des lots) ; limiter les essais de PIN. Connecteur Supabase à réautoriser.
+Règle : le dashboard lit tout dans le navigateur avec la session SA ; sur téléphone, une carte = 1 bouton Ouvrir, 3 accès au plus, le reste dans « Plus ».
