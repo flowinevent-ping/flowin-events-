@@ -26,5 +26,5 @@ Joueur : pastille « Flash » sur la carte, fiche avec temps restant, distance, 
 Admin (`/dashboard`) : liste En cours / Terminées, par offre 3 interrupteurs Carte / Appli / Parcours, état En ligne / À valider ; fin automatique à l'heure.
 Table à prévoir : `offres_flash (id, pro_id, type, texte, debut, fin, limite, diffusion_carte, diffusion_appli, diffusion_parcours, statut)`.
 
-## E. E-mail « Ton compte Flowin est prêt » + PDF : EN ATTENTE
+## E. E-mail « Ton compte Flowin est prêt » + PDF : PRÉPARÉ (envoi verrouillé, 09/12)
 Rangé dans Commercial › Diffusion. Envoi par le compte Flowin (Gmail, Resend en secours, `supabase/functions/_shared/mailer.ts`) **seulement sur le go de Romain**. PDF par participant avec QR vers un lien de connexion personnel (30 jours).

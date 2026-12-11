@@ -123,3 +123,4 @@ Ce journal n'est pas une preuve de production : l'état vérifié est dans `ETAT
 - 2026-12-09 · SA · Son du gain rejoué au retour arrière (JouerClient) corrigé ; maquettes fin de parcours (anniversaire, consentements, carte, installation) et offres flash publiées pour validation.
 - 2026-12-09 · SA · Maquettes validées (fin de parcours, profil, super event, offres flash, e-mail) consignées dans docs/claude/SPEC-maquettes-2026-12-09.md.
 - 2026-12-09 · Pro · Offres flash : table + RLS (testée sur Postgres local), écran pro /pro/flash, page SA Offres flash, pastille et fiche sur la carte ; 4 PR, tsc et build OK, Playwright 390 px (réseau simulé). SQL non appliqué en production.
+- 2026-12-09 · SA · Commercial › Diffusion : e-mail « Ton compte Flowin est prêt » NDS préparé (347 destinataires en base, aperçu e-mail + PDF QR par personne), envoi verrouillé ; SQL liens 30 jours écrit, NON appliqué ; aucun e-mail envoyé.

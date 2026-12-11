@@ -223,6 +223,8 @@ export default function Sidebar() {
         { id: 'commandes-animation', label: 'Commandes Animation', href: '/admin-commandes-animation.html', external: true },
         { id: 'nds-bon-commande', label: 'Bons de commande & factures', href: '/dashboard/nds-bon-commande' },
         { id: 'facture-nds', label: 'Générer une facture', href: '/facture-nds.html', external: true },
+        /* 09/12 : e-mail « Ton compte Flowin est prêt » (NDS 2026), préparation seulement, envoi verrouillé. */
+        { id: 'diffusion-compte', label: 'Diffusion', href: '/dashboard/diffusion-compte' },
       ],
     },
     {
