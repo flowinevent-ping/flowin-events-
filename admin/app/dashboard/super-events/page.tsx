@@ -17,10 +17,10 @@ import { OngletsKanban, useOngletKanban, periodeFr, ChiffresCarte, type ColonneK
 import { Ico } from '@/lib/proicons'
 import LogoSuperEvent from '@/components/dashboard/LogoSuperEvent'
 import { ActionsSuperEvent, usePartiesReelles } from '@/components/dashboard/AccesSuperAdmin'
-import { CarteTel, FeuilleActions, Pilule, TEINTE_SUPER, accesSuperEvent, useTelephone, type ActionTel, type Etat } from '@/components/dashboard/SaMobile'
+import { CarteTel, FeuilleActions, Pilule, COULEUR, TEINTE_SUPER, accesSuperEvent, useTelephone, type ActionTel, type Etat } from '@/components/dashboard/SaMobile'
 import {
-  fetchSuperEvents, dupliquerSuperEvent, slugSuperEvent,
-  type SuperEvent, type ResultatDuplication,
+  fetchSuperEvents, dupliquerSuperEvent, slugSuperEvent, fetchTracking,
+  type SuperEvent, type ResultatDuplication, type TrackingTotaux,
 } from '@/lib/nds'
 
 /* Le statut en base n est pas remis a jour a la fin d une edition :
@@ -126,6 +126,19 @@ export default function Page() {
     })
     return () => { on = false }
   }, [cleStats])
+
+  /* Passages par super event (RPC station_tracking, la même que la fiche) : téléphone seulement, pour la
+     tuile « passages » et la barre QR papier / digital. Illisible = rien d'affiché. */
+  const cleTrafic = tel ? superEventsReels(liste).map(se => se.id).join('|') : ''
+  const [traficSe, setTraficSe] = useState<Record<string, TrackingTotaux>>({})
+  useEffect(() => {
+    if (!cleTrafic) return
+    let on = true
+    cleTrafic.split('|').forEach(seId => {
+      fetchTracking(seId, { tout: true }).then(t => { if (on && t && t.totaux) setTraficSe(prev => ({ ...prev, [seId]: t.totaux })) }).catch(() => {})
+    })
+    return () => { on = false }
+  }, [cleTrafic])
 
   /* « Dupliquer » ouvre le formulaire en bas de page : on y amene l ecran (sur telephone il restait hors champ). */
   const formDup = useRef<HTMLDivElement | null>(null)
@@ -281,7 +294,7 @@ export default function Page() {
                   if (tel) {
                     const acces = accesSuperEvent(se.id, proVue, seEvents.map(e => ({ id: e.id, nom: e.nom, module: e.module, cfg: e.cfg })))
                     const un = (c: string) => acces.filter(a => a.cle === c)
-                    const etats: Etat[] = [{ lbl: libStatut[st], ton: st === 'en_cours' ? 'vert' : st === 'a_venir' ? 'teinte' : 'gris' }]
+                    const etats: Etat[] = [{ lbl: libStatut[st], ton: st === 'en_cours' ? 'vert' : st === 'a_venir' ? 'ambre' : 'gris' }]
                     if (se.status === 'pending') etats.push({ lbl: 'À valider', ton: 'ambre' })
                     /* Rien n'est retiré : tout ce qui n'est pas dans les trois accès est dans « Plus ». */
                     const plus: ActionTel[] = [
@@ -297,10 +310,12 @@ export default function Page() {
                       <CarteTel key={se.id} attributs={{ 'data-vignette-se': se.id }} teinte={TEINTE_SUPER} titrePlus={se.nom}
                         visuel={<LogoSuperEvent se={se} taille={44} />} nom={se.nom} sous={periodeFr(se.date_d, se.date_f) || 'Dates non renseignées'} etats={etats}
                         chiffres={[
-                          { n: seEvents.length, lbl: seEvents.length > 1 ? 'stations' : 'station' },
-                          { n: comptes.size, lbl: comptes.size > 1 ? 'pros' : 'pro' },
-                          { n: joueursSe[se.id], lbl: (joueursSe[se.id] ?? 0) > 1 ? 'joueurs' : 'joueur' },
+                          { n: seEvents.length, lbl: seEvents.length > 1 ? 'stations' : 'station', icone: 'pin', couleur: COULEUR.se },
+                          { n: comptes.size, lbl: comptes.size > 1 ? 'pros' : 'pro', icone: 'building', couleur: COULEUR.marine },
+                          { n: joueursSe[se.id], lbl: (joueursSe[se.id] ?? 0) > 1 ? 'joueurs' : 'joueur', icone: 'users', couleur: COULEUR.anim },
+                          { n: traficSe[se.id]?.flashs, lbl: 'passages', icone: 'scan', couleur: COULEUR.vert },
                         ]}
+                        barre={traficSe[se.id] ? { papier: traficSe[se.id].physique, digital: traficSe[se.id].digital } : null}
                         ouvrir={{ label: 'Ouvrir', onClick: () => openDrawer('superevent', se.id) }}
                         rapides={[...un('vue-participant'), ...un('jouer'), ...un('carte')]} plus={plus} detail={detail}>
                         {alerteValidation}

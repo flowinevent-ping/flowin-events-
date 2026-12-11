@@ -19,14 +19,14 @@ import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { operationsReelles, superEventsReels, libelleDates } from '@/lib/operations'
 import { useDashboard } from '@/contexts/DashboardContext'
-import { Ico } from '@/lib/proicons'
+import { Ico, IcoModule } from '@/lib/proicons'
 import { ACCENT_ANIM, ACCENT_SUPER } from '@/lib/charte'
 import { fetchSuperEvents, type SuperEvent } from '@/lib/nds'
 import AlerteLotsRetires from '@/components/dashboard/AlerteLotsRetires'
 import LogoSuperEvent from '@/components/dashboard/LogoSuperEvent'
 import { ActionsSuperEvent, CarrouselCamemberts, Fenetre } from '@/components/dashboard/AccesSuperAdmin'
 import CarrouselOrange, { carteBlanche, GRIS, type EcranOrange } from '@/components/pro/CarrouselOrange'
-import { GrandChiffre, LigneTel, Pilule, TEINTE_SUPER, TEINTE_ANIM, useTelephone } from '@/components/dashboard/SaMobile'
+import { GrandChiffre, LigneTel, Pilule, TuileChiffre, COULEUR, TEINTE_SUPER, TEINTE_ANIM, TEINTE_MARINE, TEINTE_VERT, useTelephone, type ChiffreTel } from '@/components/dashboard/SaMobile'
 import { periodeFr } from '@/components/dashboard/KanbanOnglets'
 import { libelleModule, libelleStatut } from '@/lib/operations'
 
@@ -117,8 +117,9 @@ export default function DashboardPage() {
 
   /* Raccourcis du haut : pictogramme, libelle et chiffre reel. Un chiffre non charge n est pas affiche. */
   const tuiles: { icone: string; lbl: string; n: number | null; href: string; couleur: string; statique?: boolean }[] = [
-    { icone: 'star', lbl: 'Super Events', n: supers ? supers.length : null, href: '/dashboard/super-events', couleur: ORANGE_SE },
+    /* Ordre d'origine (26/10) : « Animations » avant « Super Events ». */
     { icone: 'calendar', lbl: 'Animations', n: reels.length || null, href: '/dashboard/events', couleur: BLEU_ANIM },
+    { icone: 'star', lbl: 'Super Events', n: supers ? supers.length : null, href: '/dashboard/super-events', couleur: ORANGE_SE },
     { icone: 'building', lbl: 'Pros', n: pros.length || null, href: '/dashboard/pros', couleur: BLEU_ANIM },
     { icone: 'users', lbl: 'Joueurs', n: joueurs.length || null, href: '/dashboard/joueurs', couleur: BLEU_ANIM },
     { icone: 'receipt', lbl: 'Bons et factures', n: null, href: '/dashboard/nds-bon-commande', couleur: BLEU_ANIM },
@@ -153,9 +154,50 @@ export default function DashboardPage() {
     const nbAVenir = supersActifs.length - nbEnCours
     const animsVues = reels.filter(e => e.status === 'live').concat(reels.filter(e => e.status === 'upcoming')).slice(0, 3)
     const vide = (t: string) => <div style={{ ...carteBlanche, fontSize: 14, color: GRIS, textAlign: 'center' }}>{t}</div>
+    /* ORDRE D'ORIGINE (accueil du 26/10, avant le 10/12) : d'abord les chiffres (Joueurs, Pros, Partenaires,
+       Animations, Sponsoring, Lots), puis la répartition, puis les accès où « Animations » précède « Super Events ».
+       L'Animation est le cœur du produit : elle passe avant le Super Event sur tous les écrans. */
+    const tuilesChiffres: { c: ChiffreTel; sous?: string; href: string }[] = [
+      { c: { n: joueurs.length || null, lbl: 'Joueurs', icone: 'users', couleur: COULEUR.anim }, sous: joueurs.length ? `${totalOptins} opt-in · ${totalGagnants} gagnants` : undefined, href: '/dashboard/joueurs' },
+      { c: { n: pros.length || null, lbl: 'Pros', icone: 'building', couleur: COULEUR.marine }, sous: pros.length ? `${prosActifs} validés` : undefined, href: '/dashboard/pros' },
+      { c: { n: partenaires.length, lbl: 'Partenaires', icone: 'handshake', couleur: COULEUR.vert }, sous: `${partenairesActifs} actifs`, href: '/dashboard/partenaires' },
+      { c: { n: nbLive, lbl: 'Animations en cours', icone: 'game', couleur: COULEUR.anim }, sous: `${nbUpcoming} à venir`, href: '/dashboard/events' },
+      { c: { n: `${sponsoring.toLocaleString('fr-FR')} €`, lbl: 'Sponsoring', icone: 'chart', couleur: COULEUR.vert }, sous: `${partenaires.length} partenaires`, href: '/dashboard/partenaires' },
+      { c: { n: `${lotsUtilises} / ${lots.length}`, lbl: 'Lots utilisés', icone: 'gift', couleur: COULEUR.ambre }, sous: `${lots.length - lotsUtilises} disponibles`, href: '/dashboard/nds-lots' },
+    ]
     const ecrans: EcranOrange[] = [
       {
-        cle: 'super-events', titre: 'Bonjour Romain', sous: 'Super events', picto: 'star', teinte: TEINTE_SUPER,
+        cle: 'chiffres', titre: 'Bonjour Romain', sous: 'Les chiffres', picto: 'chart', teinte: TEINTE_VERT,
+        corps: (
+          <>
+            <div data-tuiles-chiffres style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8, marginBottom: 10 }}>
+              {tuilesChiffres.map(t => <TuileChiffre key={t.c.lbl} c={t.c} sous={t.sous} grand onClick={() => router.push(t.href)} />)}
+            </div>
+            <LigneTel couleur={COULEUR.anim} icone="users" attribut="data-repartition" titre="Répartition des joueurs" sous="Sexe, âge, ville" onClick={() => setRepartition(true)} />
+            <LigneTel couleur={COULEUR.marine} icone="receipt" titre="Bons et factures" onClick={() => router.push('/dashboard/nds-bon-commande')} />
+          </>
+        ),
+        pied: <Pilule href="/dashboard/statistiques" teinte={TEINTE_VERT} attribut="data-statistiques"><Ico k="chart" size={18} />Statistiques</Pilule>,
+      },
+      {
+        cle: 'animations', titre: 'Animations', sous: 'Hors super events', picto: 'calendar', teinte: TEINTE_ANIM,
+        corps: (
+          <>
+            <GrandChiffre label="Animations en cours" n={nbLive} teinte={TEINTE_ANIM} sous={`${nbUpcoming} à venir · ${reels.length} au total`} />
+            {animsVues.length === 0 && vide('Aucune animation en cours ou à venir')}
+            {animsVues.map(e => (
+              <LigneTel key={e.id} teinte={TEINTE_ANIM} visuel={<span style={{ flex: 'none', width: 44, height: 44, borderRadius: 14, background: COULEUR.anim + '1F', color: COULEUR.anim, display: 'grid', placeItems: 'center' }}><IcoModule module={e.module || 'quiz'} size={24} /></span>} titre={e.nom}
+                sous={[pros.find(p => p.id === e.pro_id)?.nom, libelleModule(e.module)].filter(Boolean).join(' · ')}
+                etat={{ lbl: libelleStatut(e.status), ton: e.status === 'live' ? 'vert' : 'ambre' }}
+                onClick={() => openDrawer('event', e.id)} />
+            ))}
+            <LigneTel couleur={COULEUR.anim} icone="game" titre="Jeux" sous="Masters de jeux" onClick={() => router.push('/dashboard/jeux')} />
+          </>
+        ),
+        pied: <Pilule href="/dashboard/events" teinte={TEINTE_ANIM} attribut="data-toutes-animations"><Ico k="calendar" size={18} />Toutes les animations</Pilule>,
+      },
+      {
+        cle: 'super-events', titre: 'Super events', sous: 'En cours et à venir', picto: 'star', teinte: TEINTE_SUPER,
         corps: (
           <>
             <GrandChiffre label="Super events en cours" n={supers ? nbEnCours : null} teinte={TEINTE_SUPER}
@@ -166,55 +208,27 @@ export default function DashboardPage() {
               return (
                 <LigneTel key={se.id} attribut="data-accueil-se" teinte={TEINTE_SUPER} visuel={<LogoSuperEvent se={se} taille={44} />}
                   titre={se.nom} sous={periodeFr(se.date_d, se.date_f) || undefined}
-                  etat={etat === 'en_cours' ? { lbl: 'En cours', ton: 'vert' } : { lbl: 'À venir', ton: 'teinte' }}
+                  etat={etat === 'en_cours' ? { lbl: 'En cours', ton: 'vert' } : { lbl: 'À venir', ton: 'ambre' }}
                   chiffre={n} unite={n > 1 ? 'stations' : 'station'} onClick={() => openDrawer('superevent', se.id)} />
               )
             })}
+            <LigneTel couleur={COULEUR.se} icone="pin" titre="Carte" sous="Réseau des commerces" onClick={() => router.push('/dashboard/carte-reseau')} />
           </>
         ),
-        pied: <Pilule href="/dashboard/super-events" teinte={TEINTE_SUPER} attribut="data-tous-se">Tous les super events</Pilule>,
+        pied: <Pilule href="/dashboard/super-events" teinte={TEINTE_SUPER} attribut="data-tous-se"><Ico k="star" size={18} />Tous les super events</Pilule>,
       },
       {
-        cle: 'animations', titre: 'Animations', sous: 'Hors super events', picto: 'calendar', teinte: TEINTE_ANIM,
+        cle: 'pros-joueurs', titre: 'Pros et joueurs', sous: 'Comptes et contacts', picto: 'users', teinte: TEINTE_MARINE,
         corps: (
           <>
-            <GrandChiffre label="Animations en cours" n={nbLive} teinte={TEINTE_ANIM} sous={`${nbUpcoming} à venir · ${reels.length} au total`} />
-            {animsVues.length === 0 && vide('Aucune animation en cours ou à venir')}
-            {animsVues.map(e => (
-              <LigneTel key={e.id} teinte={TEINTE_ANIM} icone="game" titre={e.nom}
-                sous={[pros.find(p => p.id === e.pro_id)?.nom, libelleModule(e.module)].filter(Boolean).join(' · ')}
-                etat={{ lbl: libelleStatut(e.status), ton: e.status === 'live' ? 'vert' : 'teinte' }}
-                onClick={() => openDrawer('event', e.id)} />
-            ))}
-          </>
-        ),
-        pied: <Pilule href="/dashboard/events" teinte={TEINTE_ANIM} attribut="data-toutes-animations">Toutes les animations</Pilule>,
-      },
-      {
-        cle: 'pros-joueurs', titre: 'Pros et joueurs', sous: 'Comptes et contacts', picto: 'users', teinte: TEINTE_ANIM,
-        corps: (
-          <>
-            <GrandChiffre label="Joueurs" n={joueurs.length || null} teinte={TEINTE_ANIM}
+            <GrandChiffre label="Joueurs" n={joueurs.length || null} teinte={TEINTE_MARINE}
               sous={joueurs.length ? `${totalOptins} opt-in · ${totalGagnants} gagnants` : undefined} />
-            <LigneTel teinte={TEINTE_ANIM} icone="building" titre="Pros" sous={pros.length ? `${prosActifs} validés` : undefined} chiffre={pros.length || null} onClick={() => router.push('/dashboard/pros')} />
-            <LigneTel teinte={TEINTE_ANIM} icone="handshake" titre="Partenaires" sous={`${partenairesActifs} actifs`} chiffre={partenaires.length} onClick={() => router.push('/dashboard/partenaires')} />
-            <LigneTel teinte={TEINTE_ANIM} icone="users" titre="Liste des joueurs" onClick={() => router.push('/dashboard/joueurs')} />
+            <LigneTel couleur={COULEUR.marine} icone="building" titre="Pros" sous={pros.length ? `${prosActifs} validés` : undefined} chiffre={pros.length || null} onClick={() => router.push('/dashboard/pros')} />
+            <LigneTel couleur={COULEUR.vert} icone="handshake" titre="Partenaires" sous={`${partenairesActifs} actifs`} chiffre={partenaires.length} onClick={() => router.push('/dashboard/partenaires')} />
+            <LigneTel couleur={COULEUR.anim} icone="users" titre="Liste des joueurs" onClick={() => router.push('/dashboard/joueurs')} />
           </>
         ),
-        pied: <Pilule href="/dashboard/pros" teinte={TEINTE_ANIM} attribut="data-voir-pros">Voir les pros</Pilule>,
-      },
-      {
-        cle: 'chiffres', titre: 'Chiffres', sous: 'Lots, sponsoring, répartition', picto: 'chart', teinte: TEINTE_SUPER,
-        corps: (
-          <>
-            <GrandChiffre label="Lots utilisés" n={`${lotsUtilises} / ${lots.length}`} teinte={TEINTE_SUPER} sous={`${lots.length - lotsUtilises} encore disponibles`} />
-            <LigneTel teinte={TEINTE_SUPER} icone="chart" titre="Sponsoring généré" sous={`sur ${partenaires.length} partenaires`} chiffre={`${sponsoring.toLocaleString('fr-FR')} €`} onClick={() => router.push('/dashboard/partenaires')} />
-            <LigneTel teinte={TEINTE_SUPER} icone="users" attribut="data-repartition" titre="Répartition des joueurs" sous="Sexe, âge, ville" onClick={() => setRepartition(true)} />
-            <LigneTel teinte={TEINTE_SUPER} icone="receipt" titre="Bons et factures" onClick={() => router.push('/dashboard/nds-bon-commande')} />
-            <LigneTel teinte={TEINTE_SUPER} icone="pin" titre="Carte" onClick={() => router.push('/dashboard/carte-reseau')} />
-          </>
-        ),
-        pied: <Pilule href="/dashboard/nds-lots" teinte={TEINTE_SUPER} attribut="data-stock-lots">Stock des lots</Pilule>,
+        pied: <Pilule href="/dashboard/pros" teinte={TEINTE_MARINE} attribut="data-voir-pros"><Ico k="building" size={18} />Voir les pros</Pilule>,
       },
     ]
     return (

@@ -37,7 +37,7 @@ import { ActionsSuperEvent, QrVignettes, VueDirect } from './AccesSuperAdmin'
 import { lienPortee } from '@/lib/portee'
 import { Ico } from '@/lib/proicons'
 import { ACCENT_SUPER } from '@/lib/charte'
-import { HeroFiche, TEINTE_SUPER, accesSuperEvent, useTelephone } from './SaMobile'
+import { HeroFiche, TEINTE_SUPER, accesSuperEvent, useTelephone, type Etat } from './SaMobile'
 import { periodeFr } from './KanbanOnglets'
 
 const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString('fr-FR') : '—')
@@ -356,6 +356,15 @@ export default function SuperEventDrawer() {
 
   const proVue = orgaId ?? proStations
   const tel = useTelephone()
+  /* État réel d'après les dates (le statut en base n'est pas remis à jour) : vert en cours, ambre à venir, neutre terminé. */
+  const etatSe: Etat | undefined = (() => {
+    if (!se || !se.date_d) return undefined
+    const j = new Date(); j.setHours(0, 0, 0, 0)
+    const d = new Date(se.date_d); d.setHours(0, 0, 0, 0)
+    const f = new Date(se.date_f ?? se.date_d); f.setHours(23, 59, 59, 999)
+    if (f < j) return { lbl: 'Terminé', ton: 'gris' }
+    return d > j ? { lbl: 'À venir', ton: 'ambre' } : { lbl: 'En cours', ton: 'vert' }
+  })()
   const nbJoueurs = vrais ? vrais.joueurs : null
 
   return (
@@ -365,11 +374,11 @@ export default function SuperEventDrawer() {
       {/* Téléphone (11/12) : en-tête compact comme le bandeau de l'espace pro. Les chiffres tiennent sur une
           ligne ; Vue participant, Vue pro, Jouer (démo) et Carte sont derrière le bouton « Accès ». */}
       {tel && (
-        <HeroFiche attribut="data-bandeau-se" teinte={TEINTE_SUPER} fermer={closeDrawer} titre={se?.nom ?? seId} titreAcces="Accès au super event"
+        <HeroFiche attribut="data-bandeau-se" teinte={TEINTE_SUPER} fermer={closeDrawer} etat={etatSe} titre={se?.nom ?? seId} titreAcces="Accès au super event"
           visuel={<LogoSuperEvent se={se} taille={44} bord />}
           lignes={[
-            se ? (periodeFr(se.date_d, se.date_f) || 'Dates non renseignées') + (enCours > 0 ? ` · ${enCours} en cours` : '') : 'Chargement…',
-            `${evs.length} station${evs.length > 1 ? 's' : ''} · ${comptes.length} pro${comptes.length > 1 ? 's' : ''}${nbJoueurs == null ? '' : ` · ${nbJoueurs} joueur${nbJoueurs > 1 ? 's' : ''}`}`,
+            se ? (periodeFr(se.date_d, se.date_f) || 'Dates non renseignées') : 'Chargement…',
+            `${evs.length} station${evs.length > 1 ? 's' : ''} · ${comptes.length} pro${comptes.length > 1 ? 's' : ''}`,
           ]}
           acces={accesSuperEvent(seId, proVue, evs.map(e => ({ id: e.id, nom: e.nom, module: e.module, cfg: e.cfg })))} />
       )}
