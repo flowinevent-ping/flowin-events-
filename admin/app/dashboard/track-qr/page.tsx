@@ -58,7 +58,7 @@ export default function Page() {
         <PageHeader title="Origines du trafic" subtitle="D'où viennent les visiteurs, où vont les clics" />
 
         {supers.length > 1 && (
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 18 }}>
+          <div className="sa-defile" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 18 }}>
             {supers.map(x => (
               <button key={x.id} className={`sa-btn sm${x.id === se ? ' primary' : ''}`} onClick={() => setSe(x.id)}>{x.nom}</button>
             ))}

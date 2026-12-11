@@ -25,6 +25,7 @@ import { PageHeader, SearchBar, EmptyState } from '@/components/dashboard/Dashbo
 import ParcoursMobil from '@/components/pro/ParcoursMobil'
 import { Ico } from '@/lib/proicons'
 import { ACCENT_ANIM } from '@/lib/charte'
+import { OngletsKanban, useOngletKanban, ChiffresCarte, type ColonneKanban } from '@/components/dashboard/KanbanOnglets'
 import type { FlowinEvent } from '@/lib/types'
 
 type EtatAnim = 'live' | 'upcoming' | 'past' | 'archived'
@@ -104,6 +105,14 @@ export default function Page() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [parPro])
 
+  /* Telephone (11/12) : trois onglets et une liste verticale de cartes, comme sur Super Events. */
+  const colonnesKan: ColonneKanban<ColPro>[] = [
+    { cle: 'en_cours', titre: 'En cours', n: parStatutCol.en_cours.length },
+    { cle: 'a_venir', titre: 'À venir', n: parStatutCol.a_venir.length },
+    { cle: 'passe', titre: 'Terminé', n: parStatutCol.passe.length },
+  ]
+  const [ongletKan, setOngletKan] = useOngletKanban(colonnesKan)
+
   /* Memes acces rapides que sur /dashboard/super-events, meme carte -- Romain
      demande explicitement la meme presentation. "Pros" retire ici (on est
      deja sur une vue par pro, redondant). */
@@ -140,7 +149,8 @@ export default function Page() {
           }
         />
 
-        <div style={{ display: 'flex', gap: 6, marginBottom: 16 }}>
+        <div className="sa-kan-zone" style={{ paddingTop: 14 }}>
+        <div style={{ display: 'flex', gap: 6, marginBottom: 14 }}>
           <button className={`sa-btn sm${onglet === 'kanban' ? ' primary' : ''}`} onClick={() => setOnglet('kanban')}><Ico k="list" size={12} style={{ marginRight: 5, verticalAlign: -2 }} />Kanban</button>
           <button className={`sa-btn sm${onglet === 'parcours' ? ' primary' : ''}`} onClick={() => setOnglet('parcours')}><Ico k="phone" size={12} style={{ marginRight: 5, verticalAlign: -2 }} />Parcours mobil</button>
         </div>
@@ -150,87 +160,103 @@ export default function Page() {
         )}
 
         {onglet === 'kanban' && (<>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 14, flexWrap: 'wrap' }}>
+        <div className="sa-kan-recherche" style={{ marginBottom: 14 }}>
           <SearchBar value={search} onChange={setSearch} placeholder="Rechercher…" />
         </div>
 
         {list.length === 0 && <EmptyState title="Aucun résultat" />}
 
         {list.length > 0 && (
-          <div className="sa-cols3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16 }}>
-            {([['en_cours', 'En cours'], ['a_venir', 'À venir'], ['passe', 'Terminé']] as const).map(([cle, titreCol]) => (
-              <div key={cle} style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--sa-muted)', marginBottom: 10, textTransform: 'uppercase', letterSpacing: '.04em' }}>
+          <>
+          <OngletsKanban colonnes={colonnesKan} actif={ongletKan} onChange={setOngletKan} />
+          <div className="sa-kan">
+            {([['en_cours', 'En cours', 'Aucune animation en cours'], ['a_venir', 'À venir', 'Aucune animation à venir'], ['passe', 'Terminé', 'Aucune animation terminée']] as const).map(([cle, titreCol, vide]) => (
+              <div key={cle} data-colonne={cle} {...(ongletKan === cle ? { 'data-actif': '' } : {})}>
+                <div className="sa-kan-titre">
                   {titreCol} ({parStatutCol[cle].length})
                 </div>
-                {parStatutCol[cle].length === 0 && <div style={{ fontSize: 12, color: 'var(--sa-muted)' }}>—</div>}
+                {parStatutCol[cle].length === 0 && <div className="sa-kan-vide">{vide}</div>}
                 {parStatutCol[cle].map(({ pro, pid, animations }) => {
                   const parStatut = (statut: EtatAnim) => animations.filter(a => String(a.status ?? 'past') === statut)
                   const enCours = parStatut('live').length
+                  /* Parties reelles de toutes les animations du pro ; rien si le compte n a pas pu etre lu. */
+                  const nbParties = parties ? animations.reduce((t, a) => t + (parties.get(String(a.id)) ?? 0), 0) : null
                   return (
-                    <div key={pid} className="sa-kb-vignette" style={{ cursor: 'default', marginBottom: 12 }}>
-                      <div className="sa-kb-ligne">
-                        <span className="sa-kb-pastille" style={{ background: `${ACCENT_ANIM}20`, color: ACCENT_ANIM }}>
-                          <Ico k="shop" size={14} />
+                    <div key={pid} data-vignette-pro={pid} className="sa-kc">
+                      <div className="sa-kc-tete">
+                        <span className="sa-kb-pastille" style={{ width: 40, height: 40, background: `${ACCENT_ANIM}20`, color: ACCENT_ANIM }}>
+                          <Ico k="shop" size={20} />
                         </span>
-                        <span className="sa-kb-nom">{pro?.nom ?? pid}</span>
-                        {enCours > 0 && <span className="sa-kb-date">{enCours} en cours</span>}
+                        <div className="txt">
+                          <div className="sa-kc-nom">{pro?.nom ?? pid}</div>
+                          <div className="sa-kc-dates">{pid}</div>
+                        </div>
                       </div>
-                      <div className="sa-kb-sub">
-                        {animations.length} animation{animations.length > 1 ? 's' : ''} · {pid}
-                      </div>
+                      {enCours > 0 && (
+                        <div className="sa-kc-etats"><span className="sa-kc-etat" data-etat="en_cours">{enCours} en cours</span></div>
+                      )}
                       {stationsParSe(pid).map(x => (
-                        <div key={x.se} className="sa-kb-sub" data-stations={x.se}>
-                          <a href={`/dashboard/super-events`} style={{ color: 'inherit' }}>{x.nom} · {x.n} station{x.n > 1 ? 's' : ''} (points de jeu)</a>
+                        <div key={x.se} className="sa-kc-ligne" data-stations={x.se}>
+                          <a href={`/dashboard/super-events`}>{x.nom} · {x.n} station{x.n > 1 ? 's' : ''} (points de jeu)</a>
                         </div>
                       ))}
 
-                      {/* Meme principe que l option B des cartes Super Events (validee
-                          par Romain le 28/10) : raccourcis en chips plutot qu en gros
-                          boutons pleine largeur, visibles sans ouvrir le detail. */}
-                      <div className="sa-kb-chips">
+                      <ChiffresCarte chiffres={[
+                        { n: animations.length, lbl: animations.length > 1 ? 'animations' : 'animation' },
+                        { n: enCours, lbl: 'en cours' },
+                        { n: nbParties, lbl: (nbParties ?? 0) > 1 ? 'parties' : 'partie' },
+                      ]} />
+
+                      {pro && (
+                        <button type="button" className="sa-kc-principal" data-ouvrir-fiche onClick={() => openDrawer('pro', pid)}>
+                          <Ico k="file" size={17} />Ouvrir la fiche
+                        </button>
+                      )}
+
+                      {/* Memes raccourcis qu avant (option B validee le 28/10), ranges en grille de deux colonnes. */}
+                      <div className="sa-kc-actions">
                         {accesRapides.map(a => (
-                          <a key={a.label} href={a.href} className="sa-kb-chip" data-chip={a.label}
+                          <a key={a.label} href={a.href} className="sa-kc-act" data-chip={a.label}
                             onClick={ev => {
                               if (!pro) return
                               ev.preventDefault()
                               if (a.label === 'Partenaires' && pro.partenaire_id) openDrawer('partenaire', String(pro.partenaire_id), 'infos')
                               else openDrawer('pro', pid, a.onglet)
                             }}>
-                            <Ico k={a.icone} size={12} style={{ marginRight: 4, verticalAlign: -2 }} />{a.label}
+                            <Ico k={a.icone} size={13} style={{ marginRight: 5 }} />{a.label}
                           </a>
                         ))}
-                        <button className="sa-kb-chip muted" onClick={() => setOuvert(ouvert === pid ? null : pid)}>
-                          {ouvert === pid ? '▲ Masquer' : <><Ico k="pin" size={12} style={{ marginRight: 5, verticalAlign: -2 }} />{animations.length} animation{animations.length > 1 ? 's' : ''}</>}
+                        <button type="button" className="sa-kc-act" aria-expanded={ouvert === pid} onClick={() => setOuvert(ouvert === pid ? null : pid)}>
+                          <Ico k="pin" size={13} style={{ marginRight: 5 }} />{ouvert === pid ? 'Masquer' : `${animations.length} animation${animations.length > 1 ? 's' : ''}`}
                         </button>
                       </div>
 
                       {ouvert === pid && (
-                        <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--sa-border)' }}>
+                        <div className="sa-kc-detail">
                           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>
                             {COLONNES.map(col => {
                               const cardsCol = parStatut(col.cle)
                               return (
                                 <div key={col.cle}>
-                                  <div style={{ fontSize: 10.5, fontWeight: 800, color: 'var(--sa-muted)', marginBottom: 6 }}>{col.titre} ({cardsCol.length})</div>
+                                  <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--sa-muted)', marginBottom: 6 }}>{col.titre} ({cardsCol.length})</div>
                                   <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                                    {cardsCol.length === 0 && <div style={{ fontSize: 11, color: 'var(--sa-muted)' }}>—</div>}
+                                    {cardsCol.length === 0 && <div style={{ fontSize: 13, color: 'var(--sa-muted)' }}>—</div>}
                                     {cardsCol.map(ev => (
                                       <div
                                         key={String(ev.id)}
                                         onClick={() => openDrawer('event', String(ev.id))}
                                         style={{ background: 'var(--sa-subtle)', border: '1px solid var(--sa-border)', borderRadius: 8, padding: '7px 9px', cursor: 'pointer', position: 'relative' }}
                                       >
-                                        <div style={{ fontWeight: 700, fontSize: 14, paddingRight: 30, overflowWrap: 'anywhere' }}>{String(ev.nom ?? '—')}</div>
+                                        <div style={{ fontWeight: 700, fontSize: 14, paddingRight: 50, overflowWrap: 'anywhere' }}>{String(ev.nom ?? '—')}</div>
                                         {parties && <div style={{ fontSize: 13, color: 'var(--sa-muted)' }}><Ico k="users" size={12} style={{ marginRight: 3, verticalAlign: -2 }} />{parties.get(String(ev.id)) ?? 0}</div>}
                                         <div style={{ marginTop: 6 }} onClick={e => e.stopPropagation()}>
                                           <JouerDemo stations={[{ id: String(ev.id), nom: String(ev.nom ?? ''), module: ev.module as string | null, cfg: ev.cfg }]} />
                                         </div>
                                         <button
                                           className="sa-btn icon sm"
-                                          title="Éditer"
+                                          title="Éditer" aria-label="Éditer"
                                           onClick={e => { e.stopPropagation(); openDrawerEdit('event', String(ev.id)) }}
-                                          style={{ position: 'absolute', top: 5, right: 5, opacity: 0.6 }}
+                                          style={{ position: 'absolute', top: 5, right: 5 }}
                                         ><Ico k="edit" size={12} /></button>
                                       </div>
                                     ))}
@@ -247,8 +273,10 @@ export default function Page() {
               </div>
             ))}
           </div>
+          </>
         )}
         </>)}
+        </div>
       </div>
     </div>
   )

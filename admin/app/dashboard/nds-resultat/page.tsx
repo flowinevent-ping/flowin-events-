@@ -112,7 +112,7 @@ export default function Page() {
         <PageHeader title="Résultat journalier" subtitle="Stations de jeu et commerces partenaires, par jour" />
 
         {supers.length > 0 && (
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
+          <div className="sa-defile" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
             {supers.map(x => (
               <button key={x.id} className={`sa-btn sm${x.id === se ? ' primary' : ''}`} onClick={() => setSe(x.id)}>
                 {x.nom}

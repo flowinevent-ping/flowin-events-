@@ -167,7 +167,7 @@ export default function Page() {
 
         {/* Meme selecteur que /dashboard/statistiques, a l identique. */}
         {supers.length > 0 && (
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 18 }}>
+          <div className="sa-defile" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 18 }}>
             {supers.map(x => (
               <button key={x.id} className={`sa-btn sm${x.id === se ? ' primary' : ''}`} onClick={() => setSe(x.id)}>
                 {x.nom}
@@ -216,7 +216,7 @@ export default function Page() {
             )}
 
             {l.gagnants.map(g => (
-              <div key={g.tirage_id} style={{
+              <div key={g.tirage_id} className="sa-pile-tel" style={{
                 display: 'grid', gridTemplateColumns: 'minmax(140px,1.6fr) minmax(90px,.7fr) minmax(120px,.8fr)', gap: '2px 12px',
                 alignItems: 'center', padding: '9px 12px', background: 'var(--sa-subtle)', borderRadius: 9, marginBottom: 5,
               }}>

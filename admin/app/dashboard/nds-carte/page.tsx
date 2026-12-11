@@ -159,7 +159,7 @@ export default function Page() {
       {/* Une carte PAR super event : sans ce choix, les stations de deux
           operations distinctes se superposaient sur la meme carte. */}
       {choix.length > 1 && (
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
+        <div className="sa-defile" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
           <span style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--sa-muted)', marginRight: 4 }}>
             Super event
           </span>

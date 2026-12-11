@@ -1384,7 +1384,7 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
               <Champ label={estSuper ? 'Nom du super event' : 'Nom de l’animation'}>
                 <input style={CHAMP} value={nom} onChange={e => setNom(e.target.value)} placeholder={estSuper ? 'Ex. Fête des commerçants 2027' : 'Ex. Jeu d’été chez nous'} />
               </Champ>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 12 }}>
                 <Champ label="Du"><input style={CHAMP} type="date" value={dateD} onChange={e => { setDateD(e.target.value); if (dateF && e.target.value && dateF < e.target.value) setDateF(e.target.value) }} /></Champ>
                 <Champ label="Au"><input style={CHAMP} type="date" value={dateF} min={dateD || undefined} onChange={e => setDateF(e.target.value)} /></Champ>
               </div>
@@ -1464,7 +1464,7 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
               {persona === 'commerce' && (
                 <div style={{ fontSize: 12, ...MUTED, marginTop: -4, marginBottom: 12 }}>La station est placée sur la carte à partir de cette adresse.</div>
               )}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 12 }}>
                 <Champ label="Participation du"><input style={CHAMP} type="date" value={dateD} onChange={e => setDateD(e.target.value)} /></Champ>
                 <Champ label="Au"><input style={CHAMP} type="date" value={dateF} min={dateD || undefined} onChange={e => setDateF(e.target.value)} /></Champ>
               </div>
