@@ -29,6 +29,24 @@ import { Fenetre, JouerDemo, type StationJeu } from './AccesSuperAdmin'
 export { TEINTE_SUPER, TEINTE_ANIM }
 export type { Teinte }
 
+/* CODE COULEUR (Romain, 11/12 : « très peu de pictos, très peu de couleurs ») : constant sur tous les écrans.
+   bleu = animations, orange = super events, vert = en ligne / payé / gagné, ambre = à venir / en attente,
+   rouge = alerte / suppression, marine = neutre. Jamais de violet. */
+export const COULEUR = { anim: '#3B5CC4', se: '#C2410C', vert: VERT, ambre: '#B45309', rouge: '#C62F2F', marine: ENCRE } as const
+export const TEINTE_MARINE: Teinte = { c1: '#1B3A5C', c2: '#2F5480' }
+export const TEINTE_VERT: Teinte = { c1: '#15803D', c2: '#1FA055' }
+
+/** Couleur d'une action d'après sa clé : la même action a la même couleur partout. */
+const COULEUR_ACTION: Record<string, string> = {
+  'vue-participant': COULEUR.anim, joueurs: COULEUR.anim, animations: COULEUR.anim, participants: COULEUR.anim,
+  'vue-pro': COULEUR.marine, pros: COULEUR.marine, qr: COULEUR.marine, dupliquer: COULEUR.marine, organisateur: COULEUR.marine,
+  jouer: COULEUR.vert, gagnants: COULEUR.vert, partenaires: COULEUR.vert,
+  lots: COULEUR.ambre, demandes: COULEUR.ambre,
+  carte: COULEUR.se, stations: COULEUR.se, 'fiche-complete': COULEUR.se, modele: COULEUR.se,
+}
+export const couleurAction = (cle: string, defaut: string): string => COULEUR_ACTION[cle] ?? (cle.indexOf('se-') === 0 ? COULEUR.se : defaut)
+const fond = (c: string) => c + '1F'
+
 export const LARGEUR_TEL = 700
 
 /** Vrai sur téléphone (≤ 700 px). Le dashboard n'est rendu que dans le navigateur (GardeSA). */
@@ -51,15 +69,19 @@ const fondClair = (t: Teinte) => t.c1 + '14'
 
 /* ── Puce d'état (celle des lignes de l'accueil pro) ─────────────────────────── */
 
-export type Ton = 'vert' | 'teinte' | 'gris' | 'ambre'
+export type Ton = 'vert' | 'teinte' | 'gris' | 'ambre' | 'rouge'
 export interface Etat { lbl: string; ton: Ton }
 
 export function PuceEtat({ etat, teinte = TEINTE_SUPER }: { etat: Etat; teinte?: Teinte }) {
   const s: Record<Ton, [string, string]> = {
-    vert: ['#E3F3EC', VERT], teinte: [fondClair(teinte), teinte.c1], gris: ['#EEF1F5', GRIS], ambre: ['#FEF3C7', '#92400E'],
+    vert: ['#DCF5E6', VERT], teinte: [fondClair(teinte), teinte.c1], gris: ['#E3E9F2', ENCRE], ambre: ['#FEF3C7', '#92400E'], rouge: ['#FDE4E4', COULEUR.rouge],
   }
-  const [fond, couleur] = s[etat.ton]
-  return <span data-etat={etat.ton} style={{ display: 'inline-block', flex: 'none', fontSize: 13, fontWeight: 800, borderRadius: 99, padding: '2px 10px', background: fond, color: couleur, whiteSpace: 'nowrap' }}>{etat.lbl}</span>
+  const [f, couleur] = s[etat.ton]
+  return (
+    <span data-etat={etat.ton} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flex: 'none', fontSize: 13, fontWeight: 800, borderRadius: 99, padding: '3px 10px', background: f, color: couleur, whiteSpace: 'nowrap' }}>
+      <span aria-hidden style={{ width: 8, height: 8, borderRadius: 4, background: couleur }} />{etat.lbl}
+    </span>
+  )
 }
 
 /* ── Grand chiffre ───────────────────────────────────────────────────────────── */
@@ -75,9 +97,60 @@ export function GrandChiffre({ label, n, sous, teinte = TEINTE_SUPER }: { label:
   )
 }
 
+/* ── Tuile de chiffre et mini-barre ──────────────────────────────────────────── */
+
+export interface ChiffreTel { n: number | string | null | undefined; lbl: string; icone?: string; couleur?: string }
+
+/** Un chiffre clé dans une tuile de couleur, avec son pictogramme. `onClick` : la tuile ouvre la liste. */
+export function TuileChiffre({ c, defaut = COULEUR.marine, onClick, sous, grand }: { c: ChiffreTel; defaut?: string; onClick?: () => void; sous?: string; grand?: boolean }) {
+  const couleur = c.couleur ?? defaut
+  const contenu = (
+    <>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        {c.icone && <span aria-hidden style={{ flex: 'none', width: grand ? 32 : 26, height: grand ? 32 : 26, borderRadius: 9, background: '#fff', color: couleur, display: 'grid', placeItems: 'center' }}><Ico k={c.icone} size={grand ? 18 : 15} /></span>}
+        <b style={{ fontSize: grand ? 26 : 20, fontWeight: 900, lineHeight: 1, color: couleur, fontVariantNumeric: 'tabular-nums', minWidth: 0, overflowWrap: 'anywhere' }}>{c.n == null ? '…' : typeof c.n === 'number' ? nombre(c.n) : c.n}</b>
+      </span>
+      <span style={{ display: 'block', fontSize: 13, fontWeight: 800, color: ENCRE, marginTop: 4, lineHeight: 1.15 }}>{c.lbl}</span>
+      {sous && <span style={{ display: 'block', fontSize: 13, color: GRIS, lineHeight: 1.15, marginTop: 1 }}>{sous}</span>}
+    </>
+  )
+  const st: CSSProperties = { display: 'block', minWidth: 0, textAlign: 'left', border: 0, borderRadius: 14, padding: grand ? '10px 10px' : '8px 7px', background: fond(couleur), fontFamily: 'inherit', boxSizing: 'border-box', width: '100%' }
+  if (onClick) return <button type="button" data-chiffre={c.lbl} onClick={onClick} style={{ ...st, cursor: 'pointer' }}>{contenu}</button>
+  return <div data-chiffre={c.lbl} style={st}>{contenu}</div>
+}
+
+/** Rangée de tuiles : un chiffre non lu (null ou undefined) n'est pas affiché. */
+export function TuilesChiffres({ chiffres, defaut, colonnes }: { chiffres: ChiffreTel[]; defaut?: string; colonnes?: number }) {
+  const lus = chiffres.filter(c => c.n != null)
+  if (lus.length === 0) return null
+  return (
+    <div data-chiffres-carte style={{ display: 'grid', gridTemplateColumns: `repeat(${colonnes ?? Math.min(lus.length, 4)},minmax(0,1fr))`, gap: 6, marginTop: 10 }}>
+      {lus.map(c => <TuileChiffre key={c.lbl} c={c} defaut={defaut} />)}
+    </div>
+  )
+}
+
+/** D'où viennent les passages : QR papier (marine) et lien digital (bleu), en une barre. Rien si aucun passage. */
+export function MiniBarreQr({ papier, digital }: { papier: number; digital: number }) {
+  const t = papier + digital
+  if (!t) return null
+  const pp = Math.round((papier / t) * 100)
+  return (
+    <div data-barre-qr style={{ marginTop: 8 }}>
+      <div aria-hidden style={{ display: 'flex', height: 10, borderRadius: 5, overflow: 'hidden', background: '#E2E7EE' }}>
+        <span style={{ width: `${pp}%`, background: COULEUR.marine }} /><span style={{ flex: 1, background: COULEUR.anim }} />
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13, fontWeight: 800, marginTop: 3 }}>
+        <span style={{ color: COULEUR.marine }}>QR papier {nombre(papier)} · {pp} %</span>
+        <span style={{ color: COULEUR.anim }}>Digital {nombre(digital)} · {100 - pp} %</span>
+      </div>
+    </div>
+  )
+}
+
 /* ── Ligne simple ────────────────────────────────────────────────────────────── */
 
-export function LigneTel({ icone, visuel, titre, sous, etat, chiffre, unite, onClick, teinte = TEINTE_SUPER, attribut }: {
+export function LigneTel({ icone, visuel, titre, sous, etat, chiffre, unite, onClick, teinte = TEINTE_SUPER, attribut, couleur }: {
   icone?: string
   visuel?: ReactNode
   titre: string
@@ -88,19 +161,22 @@ export function LigneTel({ icone, visuel, titre, sous, etat, chiffre, unite, onC
   onClick: () => void
   teinte?: Teinte
   attribut?: string
+  /** Couleur du pictogramme et du chiffre (code couleur) ; sinon la teinte de l'écran. */
+  couleur?: string
 }) {
+  const c = couleur ?? teinte.c1
   return (
     <button type="button" onClick={onClick} {...(attribut ? { [attribut]: '' } : {})} data-ligne-tel
       style={{ ...carteBlanche, width: '100%', display: 'flex', alignItems: 'center', gap: 12, minHeight: 64, padding: '10px 12px', textAlign: 'left', fontFamily: 'inherit', color: ENCRE, cursor: 'pointer', boxSizing: 'border-box' }}>
-      {visuel ?? <span style={{ flex: 'none', width: 44, height: 44, borderRadius: 14, background: fondClair(teinte), color: teinte.c1, display: 'grid', placeItems: 'center' }}><Ico k={icone ?? 'chevronRight'} size={22} /></span>}
+      {visuel ?? <span style={{ flex: 'none', width: 44, height: 44, borderRadius: 14, background: fond(c), color: c, display: 'grid', placeItems: 'center' }}><Ico k={icone ?? 'chevronRight'} size={22} /></span>}
       <span style={{ flex: 1, minWidth: 0 }}>
         <b style={{ display: 'block', fontSize: 16, lineHeight: 1.2, overflowWrap: 'anywhere' }}>{titre}</b>
         {sous && <span style={{ display: 'block', fontSize: 13, color: GRIS, marginTop: 1 }}>{sous}</span>}
         {etat && <span style={{ display: 'block', marginTop: 3 }}><PuceEtat etat={etat} teinte={teinte} /></span>}
       </span>
       {chiffre != null
-        ? <span style={{ flex: 'none', textAlign: 'right', fontWeight: 900, fontSize: 22, fontVariantNumeric: 'tabular-nums' }}>{typeof chiffre === 'number' ? nombre(chiffre) : chiffre}{unite && <small style={{ display: 'block', fontSize: 13, color: GRIS, fontWeight: 700 }}>{unite}</small>}</span>
-        : <span aria-hidden style={{ flex: 'none', color: '#9AA5B4', display: 'inline-flex' }}><Ico k="chevronRight" size={20} /></span>}
+        ? <span style={{ flex: 'none', textAlign: 'right', fontWeight: 900, fontSize: 22, fontVariantNumeric: 'tabular-nums', color: c }}>{typeof chiffre === 'number' ? nombre(chiffre) : chiffre}{unite && <small style={{ display: 'block', fontSize: 13, color: GRIS, fontWeight: 700 }}>{unite}</small>}</span>
+        : <span aria-hidden style={{ flex: 'none', color: c, display: 'inline-flex' }}><Ico k="chevronRight" size={20} /></span>}
     </button>
   )
 }
@@ -125,17 +201,22 @@ export interface ActionTel {
   /** Ouvre dans un nouvel onglet (vues participant et pro). */
   externe?: boolean
   onClick?: () => void
-  /** Rendu propre (« Jouer (démo) » porte son choix de station) : reçoit la classe à appliquer. */
-  rendu?: (className: string) => ReactNode
+  /** Rendu propre (« Jouer (démo) » porte son choix de station) : reçoit la classe et la couleur à appliquer. */
+  rendu?: (className: string, style: CSSProperties) => ReactNode
+  /** Couleur du pictogramme ; sinon celle de la clé (couleurAction). */
+  couleur?: string
 }
 
-function BoutonAction({ a, className, apres }: { a: ActionTel; className: string; apres?: () => void }) {
-  if (a.rendu) return <>{a.rendu(className)}</>
+/* Le pictogramme de chaque action est dans une pastille de sa couleur (CSS .sa-ct-rap svg, .sa-ct-tuile svg). */
+function BoutonAction({ a, className, apres, defaut }: { a: ActionTel; className: string; apres?: () => void; defaut: string }) {
+  const c = a.couleur ?? couleurAction(a.cle, defaut)
+  const st = { ['--ct' as string]: c, ['--ctf' as string]: fond(c) } as CSSProperties
+  if (a.rendu) return <>{a.rendu(className, st)}</>
   const contenu = <><Ico k={a.icone} size={18} /><span>{a.label}</span></>
   if (a.href) {
-    return <a className={className} data-action={a.cle} href={a.href} onClick={apres} {...(a.externe ? { target: '_blank', rel: 'noreferrer' } : {})}>{contenu}</a>
+    return <a className={className} style={st} data-action={a.cle} href={a.href} onClick={apres} {...(a.externe ? { target: '_blank', rel: 'noreferrer' } : {})}>{contenu}</a>
   }
-  return <button type="button" className={className} data-action={a.cle} onClick={() => { if (apres) apres(); if (a.onClick) a.onClick() }}>{contenu}</button>
+  return <button type="button" className={className} style={st} data-action={a.cle} onClick={() => { if (apres) apres(); if (a.onClick) a.onClick() }}>{contenu}</button>
 }
 
 /** Feuille du bas : toutes les autres actions, en tuiles de 52 px sur deux colonnes. */
@@ -145,7 +226,7 @@ export function FeuilleActions({ titre, actions, fermer, teinte = TEINTE_SUPER, 
   return (
     <Fenetre titre={titre} fermer={fermer} attribut="data-feuille-fermer">
       <div className="sa-ct-feuille" {...{ [attribut]: '' }} style={{ ['--ct' as string]: teinte.c1 } as CSSProperties}>
-        {actions.map(a => <BoutonAction key={a.cle} a={a} className="sa-ct-tuile" apres={a.rendu ? undefined : fermer} />)}
+        {actions.map(a => <BoutonAction key={a.cle} a={a} className="sa-ct-tuile" apres={a.rendu ? undefined : fermer} defaut={teinte.c1} />)}
       </div>
     </Fenetre>
   )
@@ -156,7 +237,7 @@ export function accesSuperEvent(seId: string, proId: string | null | undefined, 
   const q = encodeURIComponent(seId)
   const l: ActionTel[] = [{ cle: 'vue-participant', icone: 'users', label: 'Vue participant', href: `/se/${q}`, externe: true }]
   if (proId) l.push({ cle: 'vue-pro', icone: 'building', label: 'Vue pro', href: `/pro/super?pro=${encodeURIComponent(proId)}&se=${q}`, externe: true })
-  if (stations.length > 0) l.push({ cle: 'jouer', icone: 'game', label: 'Jouer (démo)', rendu: cn => <JouerDemo stations={stations} className={cn} /> })
+  if (stations.length > 0) l.push({ cle: 'jouer', icone: 'game', label: 'Jouer (démo)', rendu: (cn, st) => <JouerDemo stations={stations} className={cn} style={st} /> })
   l.push({ cle: 'carte', icone: 'pin', label: 'Carte', href: `/dashboard/nds-carte?se=${q}` })
   return l
 }
@@ -167,14 +248,16 @@ export function accesSuperEvent(seId: string, proId: string | null | undefined, 
  * La carte d'un super event ou d'un pro, comme une carte de l'espace pro : visuel, nom, dates, puce d'état,
  * UNE ligne de chiffres, UN bouton « Ouvrir », trois accès au plus, et « Plus » pour tout le reste.
  */
-export function CarteTel({ attributs, visuel, nom, sous, etats, chiffres, ouvrir, rapides, plus, titrePlus, teinte = TEINTE_SUPER, children, detail }: {
+export function CarteTel({ attributs, visuel, nom, sous, etats, chiffres, barre, ouvrir, rapides, plus, titrePlus, teinte = TEINTE_SUPER, children, detail }: {
   attributs?: Record<string, string>
   visuel: ReactNode
   nom: string
   sous?: string
   etats?: Etat[]
-  /** Un chiffre non lu (null ou undefined) n'est pas affiché. */
-  chiffres: { n: number | null | undefined; lbl: string }[]
+  /** Chiffres clés en tuiles de couleur. Un chiffre non lu (null ou undefined) n'est pas affiché. */
+  chiffres: ChiffreTel[]
+  /** Passages par QR papier et par lien digital, si lus. */
+  barre?: { papier: number; digital: number } | null
   ouvrir?: { label: string; onClick: () => void }
   rapides: ActionTel[]
   plus: ActionTel[]
@@ -186,7 +269,6 @@ export function CarteTel({ attributs, visuel, nom, sous, etats, chiffres, ouvrir
   detail?: ReactNode
 }) {
   const [feuille, setFeuille] = useState(false)
-  const lus = chiffres.filter(c => typeof c.n === 'number')
   return (
     <div {...attributs} data-carte-tel className="sa-ct" style={{ ...carteBlanche, padding: 12, marginBottom: 12, color: ENCRE, ['--ct' as string]: teinte.c1 } as CSSProperties}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
@@ -197,24 +279,16 @@ export function CarteTel({ attributs, visuel, nom, sous, etats, chiffres, ouvrir
         </div>
         {etats && etats.length > 0 && <span style={{ flex: 'none', display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-end' }}>{etats.map(e => <PuceEtat key={e.lbl} etat={e} teinte={teinte} />)}</span>}
       </div>
-      {lus.length > 0 && (
-        <div data-chiffres-carte style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 14, rowGap: 2, marginTop: 10 }}>
-          {lus.map(c => (
-            <span key={c.lbl} data-chiffre={c.lbl} style={{ whiteSpace: 'nowrap' }}>
-              <b style={{ fontSize: 24, fontWeight: 900, color: teinte.c1, fontVariantNumeric: 'tabular-nums' }}>{nombre(c.n as number)}</b>
-              <span style={{ fontSize: 13, fontWeight: 700, color: GRIS, marginLeft: 4 }}>{c.lbl}</span>
-            </span>
-          ))}
-        </div>
-      )}
+      <TuilesChiffres chiffres={chiffres} defaut={teinte.c1} />
+      {barre && <MiniBarreQr papier={barre.papier} digital={barre.digital} />}
       {children}
       {ouvrir && (
         <button type="button" data-ouvrir-fiche onClick={ouvrir.onClick} style={{ ...boutonOrange(false, teinte), width: '100%', minHeight: 48, marginTop: 12 } as CSSProperties}>{ouvrir.label}</button>
       )}
       <div className="sa-ct-rapides" data-actions-rapides>
-        {rapides.slice(0, 3).map(a => <BoutonAction key={a.cle} a={a} className="sa-ct-rap" />)}
+        {rapides.slice(0, 3).map(a => <BoutonAction key={a.cle} a={a} className="sa-ct-rap" defaut={teinte.c1} />)}
         {plus.length > 0 && (
-          <button type="button" className="sa-ct-rap" data-plus aria-haspopup="dialog" onClick={() => setFeuille(true)}><Ico k="more" size={18} /><span>Plus</span></button>
+          <button type="button" className="sa-ct-rap" data-plus aria-haspopup="dialog" onClick={() => setFeuille(true)} style={{ ['--ct' as string]: COULEUR.marine, ['--ctf' as string]: fond(COULEUR.marine) } as CSSProperties}><Ico k="more" size={18} /><span>Plus</span></button>
         )}
       </div>
       {detail}
@@ -226,7 +300,7 @@ export function CarteTel({ attributs, visuel, nom, sous, etats, chiffres, ouvrir
 /* ── En-tête de fiche ────────────────────────────────────────────────────────── */
 
 /** En-tête compact d'une fiche (≤ 90 px) : visuel, nom, deux lignes courtes, « Accès » et fermer. */
-export function HeroFiche({ teinte = TEINTE_SUPER, visuel, titre, lignes, acces, titreAcces = 'Accès', fermer, attribut }: {
+export function HeroFiche({ teinte = TEINTE_SUPER, visuel, titre, lignes, acces, titreAcces = 'Accès', fermer, attribut, etat }: {
   teinte?: Teinte
   visuel: ReactNode
   titre: string
@@ -235,6 +309,8 @@ export function HeroFiche({ teinte = TEINTE_SUPER, visuel, titre, lignes, acces,
   titreAcces?: string
   fermer: () => void
   attribut?: string
+  /** État en puce de couleur, à côté de la première ligne. */
+  etat?: Etat
 }) {
   const [feuille, setFeuille] = useState(false)
   const rond: CSSProperties = { flex: 'none', width: 44, height: 44, borderRadius: 22, border: 0, cursor: 'pointer', display: 'grid', placeItems: 'center', padding: 0 }
@@ -244,7 +320,11 @@ export function HeroFiche({ teinte = TEINTE_SUPER, visuel, titre, lignes, acces,
       {visuel}
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 17, fontWeight: 900, lineHeight: 1.15, overflowWrap: 'anywhere' }}>{titre}</div>
-        {lignes.filter(Boolean).map((l, i) => <div key={i} style={{ fontSize: 13, fontWeight: 600, opacity: .96, marginTop: 2, lineHeight: 1.2 }}>{l}</div>)}
+        {lignes.filter(Boolean).map((l, i) => (
+          <div key={i} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 6, fontSize: 13, fontWeight: 600, marginTop: 3, lineHeight: 1.2 }}>
+            <span>{l}</span>{i === 0 && etat && <PuceEtat etat={etat} teinte={teinte} />}
+          </div>
+        ))}
       </div>
       {acces.length > 0 && (
         <button type="button" data-acces-fiche aria-label={titreAcces} aria-haspopup="dialog" onClick={() => setFeuille(true)} style={{ ...rond, background: '#fff', color: teinte.c1 }}><Ico k="more" size={22} /></button>
@@ -257,7 +337,16 @@ export function HeroFiche({ teinte = TEINTE_SUPER, visuel, titre, lignes, acces,
 
 /* ── Onglets d'une fiche ─────────────────────────────────────────────────────── */
 
-export interface OngletTel { id: string; label: string; badge?: number }
+export interface OngletTel { id: string; label: string; badge?: number; icone?: string }
+
+/* Un pictogramme par onglet de fiche (clé = identifiant de l'onglet), pour toutes les fiches. */
+const ICONE_ONGLET: Record<string, string> = {
+  apercu: 'chart', infos: 'file', jeu: 'game', stations: 'pin', joueurs: 'users', participants: 'users', lots: 'gift', pros: 'building',
+  qr: 'scan', rapports: 'receipt', outils: 'settings', stats: 'chart', export: 'download', events: 'calendar', gagne: 'star', se: 'ticket',
+  crm: 'users', contacts: 'users', bons: 'receipt', factures: 'receipt', droits: 'settings', historique: 'clock', diffusion: 'link',
+}
+const iconeOnglet = (t: OngletTel) => t.icone ?? ICONE_ONGLET[t.id] ?? (t.id.indexOf('c-') === 0 ? ICONE_ONGLET[t.id.slice(2)] : undefined) ?? 'list'
+const pastille = (taille: number): CSSProperties => ({ flex: 'none', width: taille, height: taille, borderRadius: Math.round(taille / 3), background: 'var(--sa-accent)', color: '#fff', display: 'grid', placeItems: 'center' })
 
 /** Onglets en carrousel : flèches de 44 px, nom de l'onglet (un toucher ouvre la liste), points. */
 export function OngletsTel({ tabs, active, onSelect }: { tabs: OngletTel[]; active: string; onSelect: (id: string) => void }) {
@@ -272,6 +361,7 @@ export function OngletsTel({ tabs, active, onSelect }: { tabs: OngletTel[]; acti
         <button type="button" aria-label="Onglet précédent" data-onglet-precedent disabled={i === 0} onClick={() => onSelect(tabs[i - 1].id)} style={fleche(i > 0)}>‹</button>
         <button type="button" data-onglet-liste aria-haspopup="dialog" aria-label={`${t.label}, onglet ${i + 1} sur ${tabs.length}. Voir tous les onglets`} onClick={() => setListe(true)}
           style={{ flex: 1, minWidth: 0, minHeight: 44, border: 0, background: 'none', fontFamily: 'inherit', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, color: 'var(--sa-text)' }}>
+          <span aria-hidden style={pastille(30)}><Ico k={iconeOnglet(t)} size={17} /></span>
           <b style={{ fontSize: 16, fontWeight: 900, overflowWrap: 'anywhere' }}>{t.label}</b>
           {t.badge !== undefined && t.badge > 0 && <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--sa-accent)' }}>{t.badge}</span>}
           <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--sa-muted)', whiteSpace: 'nowrap' }}>{i + 1}/{tabs.length}</span>
@@ -288,8 +378,9 @@ export function OngletsTel({ tabs, active, onSelect }: { tabs: OngletTel[]; acti
               <button key={x.id} type="button" data-onglet={x.id} aria-current={x.id === t.id} onClick={() => { setListe(false); onSelect(x.id) }}
                 style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 48, padding: '6px 14px', borderRadius: 14, fontFamily: 'inherit', fontSize: 15, fontWeight: 800, cursor: 'pointer', textAlign: 'left',
                   border: x.id === t.id ? '2px solid var(--sa-accent)' : '1.5px solid #E2E7EE', background: '#fff', color: x.id === t.id ? 'var(--sa-accent)' : ENCRE }}>
-                <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{x.label}</span>
-                {x.badge !== undefined && x.badge > 0 && <span style={{ flex: 'none', fontSize: 14, fontWeight: 800, color: GRIS }}>{x.badge}</span>}
+                <span aria-hidden style={pastille(32)}><Ico k={iconeOnglet(x)} size={18} /></span>
+                <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{x.label}</span>
+                {x.badge !== undefined && x.badge > 0 && <span style={{ flex: 'none', fontSize: 14, fontWeight: 800, color: 'var(--sa-accent)' }}>{x.badge}</span>}
               </button>
             ))}
           </div>
@@ -301,11 +392,13 @@ export function OngletsTel({ tabs, active, onSelect }: { tabs: OngletTel[]; acti
 
 /* ── Barre du bas ────────────────────────────────────────────────────────────── */
 
-const NAV_BAS: { cle: string; label: string; icone: string; href: string }[] = [
-  { cle: 'accueil', label: 'Accueil', icone: 'home', href: '/dashboard' },
-  { cle: 'super-events', label: 'Super events', icone: 'star', href: '/dashboard/super-events' },
-  { cle: 'events', label: 'Animations', icone: 'calendar', href: '/dashboard/events' },
-  { cle: 'pros', label: 'Pros', icone: 'building', href: '/dashboard/pros' },
+/* Ordre du produit : l'Animation est le cœur, le Super Event vient ensuite (accueil d'origine : « Animations »
+   puis « Super Events »). Chaque entrée garde sa couleur : bleu animations, orange super events, marine neutre. */
+const NAV_BAS: { cle: string; label: string; icone: string; href: string; couleur: string }[] = [
+  { cle: 'accueil', label: 'Accueil', icone: 'home', href: '/dashboard', couleur: COULEUR.marine },
+  { cle: 'events', label: 'Animations', icone: 'calendar', href: '/dashboard/events', couleur: COULEUR.anim },
+  { cle: 'super-events', label: 'Super events', icone: 'star', href: '/dashboard/super-events', couleur: COULEUR.se },
+  { cle: 'pros', label: 'Pros', icone: 'building', href: '/dashboard/pros', couleur: COULEUR.marine },
 ]
 
 /** Barre du bas du Super Admin sur téléphone, comme celle de l'espace pro. « Menu » ouvre le menu complet. */
@@ -322,14 +415,14 @@ export function BarreBasseSA({ onMenu }: { onMenu: () => void }) {
       {NAV_BAS.map(n => {
         const on = actif(n.href)
         return (
-          <Link key={n.cle} href={n.href} data-nav={n.cle} aria-current={on ? 'page' : undefined} style={item(on)}>
-            <span style={{ color: on ? C.accent : C.attenue, display: 'inline-flex' }}><Ico k={n.icone} size={22} /></span>
+          <Link key={n.cle} href={n.href} data-nav={n.cle} aria-current={on ? 'page' : undefined} style={{ ...item(on), color: on ? n.couleur : C.attenue }}>
+            <span style={{ color: on ? '#fff' : n.couleur, background: on ? n.couleur : fond(n.couleur), display: 'grid', placeItems: 'center', width: 40, height: 28, borderRadius: 14 }}><Ico k={n.icone} size={19} /></span>
             <span style={lib}>{n.label}</span>
           </Link>
         )
       })}
       <button type="button" data-nav="menu" onClick={onMenu} style={item(false)}>
-        <span style={{ display: 'inline-flex' }}><Ico k="list" size={22} /></span>
+        <span style={{ color: COULEUR.marine, background: fond(COULEUR.marine), display: 'grid', placeItems: 'center', width: 40, height: 28, borderRadius: 14 }}><Ico k="list" size={19} /></span>
         <span style={lib}>Menu</span>
       </button>
     </nav>

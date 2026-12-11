@@ -256,7 +256,8 @@ export default function EventDrawer() {
       {tel && (
         <HeroFiche attribut="data-bandeau-animation" teinte={TEINTE_ANIM} fermer={closeDrawer} titre={ev.nom} titreAcces="Accès à l'animation"
           visuel={<span style={{ flex: 'none', width: 44, height: 44, borderRadius: 14, background: '#fff', color: TEINTE_ANIM.c1, display: 'grid', placeItems: 'center' }}><IcoModule module={ev.module || 'quiz'} size={24} /></span>}
-          lignes={[`${libelleStatut(ev.status)} · ${libelleModule(ev.module)}`, pro?.nom]}
+          etat={{ lbl: libelleStatut(ev.status), ton: ev.status === 'live' ? 'vert' : ev.status === 'upcoming' ? 'ambre' : 'gris' }}
+          lignes={[libelleModule(ev.module), pro?.nom]}
           acces={[
             { cle: 'vue-participant', icone: 'users', label: 'Vue participant', href: cibleJeu({ id: ev.id, module: ev.module, cfg: ev.cfg }) + '&demo=1', externe: true },
             ...(ev.pro_id ? [{ cle: 'vue-pro', icone: 'building', label: 'Vue pro', href: `/pro?pro=${encodeURIComponent(ev.pro_id)}`, externe: true }] : []),

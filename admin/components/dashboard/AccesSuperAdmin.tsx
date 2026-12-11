@@ -215,11 +215,44 @@ export function CarrouselCamemberts({ vues }: { vues: { titre: string; parts: Pa
   )
 }
 
-function Chiffre({ n, lbl, grand }: { n: number | string; lbl: string; grand?: boolean }) {
+/* Code couleur du Super Admin : bleu joueurs, vert passages, ambre parties, marine QR papier. */
+/** Variante proposée : une barre horizontale de couleur par valeur, avec le nombre et le pourcentage. */
+function BarresRepartition({ vues }: { vues: { titre: string; parts: PartCamembert[] }[] }) {
   return (
-    <div className="sa-vd-chiffre" {...(grand ? { 'data-grand': '' } : {})} style={{ background: 'var(--sa-subtle)', borderRadius: 12, padding: '10px 12px', minWidth: 0 }}>
-      <div className="n" style={{ fontSize: 24, fontWeight: 900, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>{n}</div>
-      <div className="l" style={{ fontSize: 13, color: 'var(--sa-muted)', fontWeight: 600, marginTop: 2 }}>{lbl}</div>
+    <div data-barres-repartition>
+      {vues.map(v => {
+        const total = v.parts.reduce((t, p) => t + p.n, 0)
+        const max = v.parts.reduce((m, p) => Math.max(m, p.n), 0)
+        return (
+          <div key={v.titre} data-barres={v.titre} style={{ background: 'var(--sa-card)', border: '1px solid var(--sa-border)', borderRadius: 16, padding: 14, marginBottom: 10 }}>
+            <div style={{ fontSize: 14, fontWeight: 800, marginBottom: 8 }}>{v.titre}</div>
+            {total === 0 && <div style={{ fontSize: 14, color: 'var(--sa-muted)' }}>Aucune donnée</div>}
+            {v.parts.slice(0, 6).map((p, i) => (
+              <div key={p.valeur} style={{ marginBottom: 7 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 14, fontWeight: 700 }}>
+                  <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{p.valeur}</span>
+                  <span style={{ flex: 'none', fontWeight: 900, color: PALETTE_DIRECT[i % PALETTE_DIRECT.length] }}>{Math.round((p.n / total) * 1000) / 10} % <span style={{ color: 'var(--sa-muted)', fontWeight: 600 }}>· {p.n}</span></span>
+                </div>
+                <div aria-hidden style={{ height: 12, borderRadius: 6, background: '#EEF1F5', marginTop: 3 }}>
+                  <div style={{ width: `${Math.max(2, Math.round((p.n / max) * 100))}%`, height: '100%', borderRadius: 6, background: PALETTE_DIRECT[i % PALETTE_DIRECT.length] }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function Chiffre({ n, lbl, grand, icone, couleur = '#1B3A5C' }: { n: number | string; lbl: string; grand?: boolean; icone?: string; couleur?: string }) {
+  return (
+    <div className="sa-vd-chiffre" {...(grand ? { 'data-grand': '' } : {})} style={{ background: couleur + '1F', borderRadius: 14, padding: '10px 12px', minWidth: 0, ['--vd' as string]: couleur } as React.CSSProperties}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        {icone && <span aria-hidden style={{ flex: 'none', width: 30, height: 30, borderRadius: 10, background: '#fff', color: couleur, display: 'grid', placeItems: 'center' }}><Ico k={icone} size={17} /></span>}
+        <div className="n" style={{ fontSize: 24, fontWeight: 900, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums', color: couleur }}>{n}</div>
+      </div>
+      <div className="l" style={{ fontSize: 13, color: '#1B3A5C', fontWeight: 800, marginTop: 3 }}>{lbl}</div>
     </div>
   )
 }
@@ -236,6 +269,8 @@ export function VueDirect({ eventIds, seId, enLigne }: { eventIds: string[]; seI
   const [trafic, setTrafic] = useState<TrackingTotaux | null>(null)
   const [tic, setTic] = useState(0)
   const live = enLigne?.live ?? 0
+  const [barres, setBarres] = useState(false)
+  useEffect(() => { try { setBarres(/[?&]graph=barres\b/.test(window.location.search)) } catch { /* rien */ } }, [])
   useEffect(() => {
     if (!live) return
     const t = setInterval(() => setTic(x => x + 1), 60000)
@@ -263,19 +298,38 @@ export function VueDirect({ eventIds, seId, enLigne }: { eventIds: string[]; seI
         </div>
       )}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8, marginBottom: 14 }}>
-        {trafic && <Chiffre n={trafic.flashs} lbl="Passages" />}
-        {trafic && <Chiffre n={trafic.physique} lbl="QR papier" />}
-        {trafic && <Chiffre n={trafic.digital} lbl="Lien digital" />}
-        {s && typeof s.parties === 'number' && <Chiffre n={s.parties} lbl="Parties" />}
-        {s && typeof s.joueurs === 'number' && <Chiffre n={s.joueurs} lbl="Joueurs" grand />}
+        {trafic && <Chiffre n={trafic.flashs} lbl="Passages" icone="scan" couleur="#15803D" />}
+        {trafic && <Chiffre n={trafic.physique} lbl="QR papier" icone="file" couleur="#1B3A5C" />}
+        {trafic && <Chiffre n={trafic.digital} lbl="Lien digital" icone="link" couleur="#3B5CC4" />}
+        {s && typeof s.parties === 'number' && <Chiffre n={s.parties} lbl="Parties" icone="game" couleur="#B45309" />}
+        {s && typeof s.joueurs === 'number' && <Chiffre n={s.joueurs} lbl="Joueurs" icone="users" couleur="#3B5CC4" grand />}
       </div>
+      {/* D'où viennent les passages, d'un coup d'œil : QR papier (marine) et lien digital (bleu). */}
+      {trafic && trafic.physique + trafic.digital > 0 && (
+        <div data-barre-qr style={{ margin: '-4px 0 14px' }}>
+          <div aria-hidden style={{ display: 'flex', height: 12, borderRadius: 6, overflow: 'hidden', background: '#E2E7EE' }}>
+            <span style={{ width: `${Math.round((trafic.physique / (trafic.physique + trafic.digital)) * 100)}%`, background: '#1B3A5C' }} /><span style={{ flex: 1, background: '#3B5CC4' }} />
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 800, marginTop: 3 }}>
+            <span style={{ color: '#1B3A5C' }}>QR papier {Math.round((trafic.physique / (trafic.physique + trafic.digital)) * 100)} %</span>
+            <span style={{ color: '#3B5CC4' }}>Digital {100 - Math.round((trafic.physique / (trafic.physique + trafic.digital)) * 100)} %</span>
+          </div>
+        </div>
+      )}
       {!s && !trafic && <div style={{ fontSize: 14, color: 'var(--sa-muted)', marginBottom: 12 }}>Aucune donnée</div>}
-      {s && (
-        <CarrouselCamemberts vues={[
-          { titre: 'Sexe', parts: propre(s.sexe), unite: 'joueurs' },
-          { titre: 'Âge', parts: propre(s.age), unite: 'joueurs' },
-          { titre: 'Ville (code postal)', parts: propre(s.code_postal), unite: 'joueurs' },
-        ]} />
+      {/* PROPOSITION À VALIDER (11/12) : ajouter « ?graph=barres » à l'adresse montre les mêmes répartitions en barres
+          horizontales avec pourcentage. Sans ce paramètre, les camemberts restent (Romain avait refusé les barres). */}
+      {s && (barres
+        ? <BarresRepartition vues={[
+            { titre: 'Sexe', parts: propre(s.sexe) },
+            { titre: 'Âge', parts: propre(s.age) },
+            { titre: 'Ville (code postal)', parts: propre(s.code_postal) },
+          ]} />
+        : <CarrouselCamemberts vues={[
+            { titre: 'Sexe', parts: propre(s.sexe), unite: 'joueurs' },
+            { titre: 'Âge', parts: propre(s.age), unite: 'joueurs' },
+            { titre: 'Ville (code postal)', parts: propre(s.code_postal), unite: 'joueurs' },
+          ]} />
       )}
     </div>
   )
