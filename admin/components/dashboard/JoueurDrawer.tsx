@@ -234,7 +234,7 @@ export default function JoueurDrawer() {
             <SectionHeader>{tirages.length} lot{tirages.length > 1 ? 's' : ''} gagné{tirages.length > 1 ? 's' : ''} par tirage</SectionHeader>
             {tirages.length === 0 && <div className="sa-empty-inline">Aucun lot gagné par tirage (table tirages)</div>}
             {tirages.map(t => {
-              const partenaire = t.partenaire_id ? t.partenaire_id.replace(/^pt-/, '') : 'Nuits du Sud'
+              const partenaire = t.partenaire_id ? t.partenaire_id.replace(/^pt-/, '') : operationNom(t)
               const date = t.created_at ? new Date(t.created_at).toLocaleDateString('fr-FR') : '—'
               const lien = t.retrait_token ? `/nds/billets-partenaires.html?t=${t.retrait_token}` : null
               const annule = t.statut === 'annule'

@@ -21,10 +21,8 @@ interface NavItem {
 }
 
 /**
- * Ton du groupe -> couleur de son en-tete. Romain, captures a l appui :
- * « il manque de rangement, on ne voit pas bien Events et Super Event,
- * agrandis les en-tetes en couleur ». Les en-tetes faisaient 10px en gris
- * terne, identiques entre eux.
+ * Ton du groupe -> couleur de son en-tete (charte) : 'se' orange Super Event,
+ * 'ev' bleu Animation et Jeux, les autres en encre neutre.
  */
 type TonGroupe = 'se' | 'ev' | 'crm' | 'out' | 'sys'
 
@@ -79,7 +77,7 @@ const ICON_BY_ID: Record<string, string> = {
   'theme-parcours': 'layout',
   'demandes-rattachement': 'handshake',
   'facture-nds': 'receipt', commercial: 'receipt',
-  'nds-bon-commande-co': 'receipt', 'commandes-animation-co': 'receipt', 'facture-nds-co': 'receipt', 'nds-packs-co': 'gift', 'cgv-co': 'receipt', 'visite-guidee': 'globe',
+  'visite-guidee': 'globe',
   roadmap: 'map', parametres: 'settings', maintenance: 'wrench', controle: 'check', 'emails-connexion': 'mail',
 }
 function SbIcon({ id }: { id: string }) {
@@ -119,31 +117,15 @@ export default function Sidebar() {
   }, [])
 
   /**
-   * REGROUPEMENT SEUL — aucune entree n est supprimee, aucune route ne dispa-
-   * rait. Les 45 entrees sont toutes la ; elles changent de groupe et gagnent
-   * une couleur. La profondeur (sous-onglets, fiches) est portee par les
-   * drawers, pas par le menu.
-   */
-  /**
-   * REGROUPEMENT SEUL — aucune entree n est supprimee, aucune route ne dispa-
-   * rait. Elles changent de groupe et gagnent une couleur. La profondeur
+   * RANGEMENT DU MENU. Une entree = un seul endroit (Romain, 10/12 : plus de
+   * doublon entre « Commercial » et « Comm & outils »). La profondeur
    * (sous-onglets, fiches) est portee par les drawers, pas par le menu.
-   *
-   * MAJ 02/09, demandes de Romain :
-   *  - « tout ce qui appartient seulement a NDS doit etre range dans un onglet
-   *    NDS » -> groupe « NDS 2026 » en bas, qui rassemble les 10 outils propres
-   *    a cette operation (tirage HTML borne a se-nds-2026, front, kit com,
-   *    plaquettes, visuels, dossiers partenaires). Ils etaient jusqu ici
-   *    melanges aux outils generiques, ce qui laissait croire qu ils
-   *    marchaient pour n importe quelle operation.
-   *  - « les jeux sont a part et peuvent fonctionner pour events et super
-   *    events » -> groupe « Jeux » a lui seul, hors du groupe Events.
-   *  - « il manque les sections CRM » -> le CRM rassemble desormais TOUTES les
-   *    listes de personnes et d entreprises, y compris « CRM Participants »
-   *    qui vivait sous Super events alors que c est une liste de gens.
-   *
-   * Ce qui reste sous « Super events » est ce qui se lit PAR operation et
-   * fonctionne pour n importe laquelle — plus seulement pour NDS.
+   *  - « Super events » : ce qui se lit PAR operation, pour n importe quel
+   *    super event (il n y a plus de groupe reserve a une operation).
+   *  - « Jeux » a part : un jeu sert aux animations comme aux super events.
+   *  - « CRM » : toutes les listes de personnes et d entreprises.
+   * Couleurs (charte) : orange = Super events, bleu = Animations et Jeux,
+   * encre neutre pour les autres groupes (globals.css, .sa-sb-group.ton-*).
    */
   const groups: NavGroup[] = [
     {
@@ -196,7 +178,7 @@ export default function Sidebar() {
       group: 'CRM',
       ton: 'crm',
       items: [
-        { id: 'nds-participants', label: 'CRM — Passages par station', href: '/dashboard/nds-participants' },
+        { id: 'nds-participants', label: 'Passages par station', href: '/dashboard/nds-participants' },
         { id: 'crm-pro', label: 'CRM pro (toutes ses opérations)', href: '/dashboard/crm-pro' },
         { id: 'joueurs', label: 'Joueurs — fiches contact', count: joueurs.length, href: '/dashboard/joueurs' },
         { id: 'pros', label: 'Pros', count: pros.length, href: '/dashboard/pros' },
@@ -233,13 +215,8 @@ export default function Sidebar() {
         { id: 'videotheque', label: 'Vidéothèque', href: '/dashboard/videotheque' },
         { id: 'envoi-masse', label: 'Envoi en masse', href: '/dashboard/envoi-masse' },
         { id: 'visite-guidee', label: 'Visite guidée Flowin', href: '/visite-guidee/index.html', nouvelOnglet: true },
-        /* REGRESSION 10/11 : ces entrees etaient ici avant le groupe « Commercial ». Elles restent
-           AUSSI a leur ancienne place (ids distincts) : rien ne disparait de l endroit ou Romain les cherche. */
-        { id: 'nds-bon-commande-co', label: 'Bons de commande & factures', href: '/dashboard/nds-bon-commande' },
-        { id: 'commandes-animation-co', label: 'Commandes Animation', href: '/admin-commandes-animation.html', external: true },
-        { id: 'facture-nds-co', label: 'Générer une facture', href: '/facture-nds.html', external: true },
-        { id: 'nds-packs-co', label: 'Packs de participation', href: '/dashboard/nds-packs' },
-        { id: 'cgv-co', label: 'CGV & légal', href: '/dashboard/cgv' },
+        /* 10/12 (Romain) : un seul endroit. Bons de commande, factures, packs et CGV ne sont plus
+           repetes ici : ils vivent dans « Commercial ». */
         { id: 'pilotage', label: 'Pilotage', href: '/dashboard/pilotage' },
       ],
     },

@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
+import { ACCENT_SUPER } from '@/lib/charte'
+import { superEventsReels } from '@/lib/operations'
 import { PageHeader, KpiCard, StatusChip, EmptyState } from '@/components/dashboard/DashboardUI'
 
 export const revalidate = 30 // ISR
@@ -24,7 +26,7 @@ export default async function OperationsPage() {
     .select('*')
     .order('date_d', { ascending: false })
 
-  const rows = (data ?? []) as Row[]
+  const rows = superEventsReels((data ?? []) as Row[]) /* ni gabarit ni donnees de test */
 
   return (
     <div className="sa-content">
@@ -38,18 +40,18 @@ export default async function OperationsPage() {
           {!error && rows.length === 0 && <EmptyState title="Aucun super event" />}
 
           {rows.map((r) => {
-            const nds = r.id === 'se-nds-2026'
+            const enCours = r.status === 'live'
             return (
               <div
                 key={r.id}
                 className="sa-card"
-                style={{ marginBottom: 14, border: '1.5px solid', borderColor: nds ? 'var(--sa-accent)' : 'var(--sa-border)' }}
+                style={{ marginBottom: 14, border: '1.5px solid', borderColor: enCours ? ACCENT_SUPER : 'var(--sa-border)' }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '16px 20px 0' }}>
                   <div>
                     <div style={{ fontWeight: 800, fontSize: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <span style={{ width: 9, height: 9, borderRadius: 999, background: ACCENT_SUPER, flexShrink: 0 }} />
                       {r.nom}
-                      {nds && <span className="sa-chip purple">NDS</span>}
                     </div>
                     <div className="sa-muted" style={{ fontSize: 11.5, marginTop: 3 }}>
                       {r.id} · {r.date_d || '?'} → {r.date_f || '?'} · geofence {n(r.geofence_m)} m

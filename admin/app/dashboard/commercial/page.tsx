@@ -19,6 +19,7 @@
 import { useEffect, useState } from 'react'
 import { PageHeader, SectionHeader } from '@/components/dashboard/DashboardUI'
 import { OFFRES_ANIMATION, PRIX_ANIMATION, OPTION_QUIZ_FLOWIN, OPTION_CUSTOMISATION } from '@/lib/reglement'
+import { fetchSuperEvents, SE_DEFAUT } from '@/lib/nds'
 import { PACKS_DEMANDE, fetchPacksParticipation, type PackParticipation } from '@/lib/commercial'
 
 const BLEU = '#3B5CC4'
@@ -88,6 +89,8 @@ export default function Page() {
   const [table, setTable] = useState<PackParticipation[] | null | undefined>(undefined)
   const [cgvAnim, setCgvAnim] = useState<string | null | undefined>(undefined)
   const [cgvNds, setCgvNds] = useState<string | null | undefined>(undefined)
+  /* Nom LU en base de l operation a laquelle ces documents publies sont rattaches (jamais ecrit en dur). */
+  const [nomOperation, setNomOperation] = useState('')
 
   useEffect(() => {
     lireFichier('/bon-commande-pdf.js').then(t => setPdf(lirePrixPdf(t)))
@@ -95,6 +98,7 @@ export default function Page() {
     lireFichier('/nds-partenaire.html').then(t => setPartenaire(lirePacksPartenaire(t)))
     lireFichier('/bon-commande-animation.html').then(t => setCgvAnim(versionCgv(t)))
     fetchPacksParticipation().then(p => setTable(p.length ? p : null)).catch(() => setTable(null))
+    fetchSuperEvents().then(l => setNomOperation(l.find(s => s.id === SE_DEFAUT)?.nom ?? '')).catch(() => {})
   }, [])
 
   const lignesAnim: { cle: keyof PublieAnimation; nom: string; detail: string; ht: number; unite: string }[] = [
@@ -224,8 +228,8 @@ export default function Page() {
             <a style={lienBtn} href="/cgv-animation-magasin.html" target="_blank" rel="noopener">Voir les CGV Animation</a>
           </div>
           <div style={carte}>
-            <div style={{ fontWeight: 800, marginBottom: 4 }}>CGV Super Event (Nuits du Sud 2026)</div>
-            <div style={{ fontSize: 13, color: '#5a6b80', marginBottom: 10 }}>Version acceptée sur le bon de commande NDS : <b>{cgvNds === undefined ? '…' : cgvNds || 'non lue'}</b></div>
+            <div style={{ fontWeight: 800, marginBottom: 4 }}>CGV Super Event{nomOperation ? ` (${nomOperation})` : ''}</div>
+            <div style={{ fontSize: 13, color: '#5a6b80', marginBottom: 10 }}>Version acceptée sur le bon de commande : <b>{cgvNds === undefined ? '…' : cgvNds || 'non lue'}</b></div>
             <a style={lienBtn} href="/cgv-nds.html" target="_blank" rel="noopener">Voir les CGV Super Event</a>
           </div>
           <div style={carte}>
@@ -244,10 +248,10 @@ export default function Page() {
             <a style={lienBtn} href="/bon-commande-animation.html" target="_blank" rel="noopener">Bon de commande Animation (vierge)</a>
           </div>
           <div style={carte}>
-            <div style={{ fontWeight: 800, marginBottom: 6 }}>Super Event (Nuits du Sud 2026)</div>
-            <a style={lienBtn} href="/dashboard/nds-bon-commande">Bons de commande et factures NDS</a>
-            <a style={lienBtn} href="/bons-commande-liste.html" target="_blank" rel="noopener">Liste des bons NDS</a>
-            <a style={lienBtn} href="/bon-commande-nds.html" target="_blank" rel="noopener">Bon de commande NDS (vierge)</a>
+            <div style={{ fontWeight: 800, marginBottom: 6 }}>Super Event{nomOperation ? ` (${nomOperation})` : ''}</div>
+            <a style={lienBtn} href="/dashboard/nds-bon-commande">Bons de commande et factures</a>
+            <a style={lienBtn} href="/bons-commande-liste.html" target="_blank" rel="noopener">Liste des bons</a>
+            <a style={lienBtn} href="/bon-commande-nds.html" target="_blank" rel="noopener">Bon de commande Super Event (vierge)</a>
           </div>
         </>
       )}

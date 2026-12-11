@@ -725,12 +725,12 @@ export default function EventDrawer() {
                 >
                   <Ico k="phone" size={13} style={{ marginRight: 5, verticalAlign: -2 }} />QR multi-stations & liens à usage unique <span>→</span>
                 </div>
-                <a
-                  href="/dashboard/nds-comm" target="_blank" rel="noreferrer"
+                {ev.super_event_id && <a
+                  href={`/dashboard/nds-comm?se=${encodeURIComponent(ev.super_event_id)}`} target="_blank" rel="noreferrer"
                   style={{ background: 'var(--sa-subtle)', border: '1px solid var(--sa-border)', borderRadius: 10, padding: '10px 12px', fontSize: 12.5, fontWeight: 700, display: 'flex', justifyContent: 'space-between', textDecoration: 'none', color: 'inherit' }}
                 >
                   <Ico k="camera" size={13} style={{ marginRight: 5, verticalAlign: -2 }} />Logo, kit com et visuels du partenaire <span>→</span>
-                </a>
+                </a>}
               </div>
             )}
           </div>

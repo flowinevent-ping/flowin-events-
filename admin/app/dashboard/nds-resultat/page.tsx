@@ -18,6 +18,7 @@ import {
   type OptinJour, type EngagementJour, type RepondantsJour,
 } from '@/lib/nds'
 import { useDashboard } from '@/contexts/DashboardContext'
+import { superEventInitial, superEventsReels } from '@/lib/operations'
 import { Ico } from '@/lib/proicons'
 
 const fr = (d: string) => {
@@ -41,13 +42,14 @@ export default function Page() {
   useEffect(() => {
     fetchSuperEvents().then(l => {
       // Le Master est un gabarit de duplication, jamais joue reellement.
-      const reels = l /* gabarit deja exclu par fetchSuperEvents */
+      const reels = superEventsReels(l) /* ni gabarit ni donnees de test */
       setSupers(reels)
       /* Jamais le super event le plus RECENT (date_d) par defaut : un super
          event a venir n a aucune donnee et affiche un ecran vide, pris pour
          une panne. superEventParDefaut() prefere live > past > upcoming. */
-      const defaut = superEventParDefaut(reels)
-      if (defaut) setSe(defaut.id)
+      const seUrl = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('se')
+      const defaut = superEventInitial(reels, seUrl) || superEventParDefaut(reels)?.id
+      if (defaut) setSe(defaut)
     })
   }, [])
 
@@ -109,8 +111,8 @@ export default function Page() {
       <div className="sa-page">
         <PageHeader title="Résultat journalier" subtitle="Stations de jeu et commerces partenaires, par jour" />
 
-        {supers.length > 1 && (
-          <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
+        {supers.length > 0 && (
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
             {supers.map(x => (
               <button key={x.id} className={`sa-btn sm${x.id === se ? ' primary' : ''}`} onClick={() => setSe(x.id)}>
                 {x.nom}
@@ -176,7 +178,7 @@ export default function Page() {
         )}
 
         {courant && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 10, marginBottom: 20 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))', gap: 10, marginBottom: 20 }}>
             {([['Flashs', courant.flashs],
                ['Parties terminées', courant.terminees],
                ['Parties commencées', courant.commencees],
@@ -198,7 +200,7 @@ export default function Page() {
         {optin && (
           <div style={{ marginBottom: 20 }}>
             <SectionHeader>Conformité RGPD & complétion</SectionHeader>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 10, marginBottom: 14 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))', gap: 10, marginBottom: 14 }}>
               {([
                 [`${optin.taux_optin ?? 0} %`, 'Opt-in du jour'],
                 [`${optin.cumul?.taux_optin ?? 0} %`, 'Opt-in cumulé'],

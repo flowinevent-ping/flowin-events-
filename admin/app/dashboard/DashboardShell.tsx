@@ -33,7 +33,7 @@ export default function DashboardShell({
       initialPros={initialPros}
       initialLots={initialLots}
     >
-      {/* Jetons de theme communs (accent violet) : public/flowin-theme.css */}
+      {/* Jetons de theme communs (accent bleu) : public/flowin-theme.css */}
       <link rel="stylesheet" href="/flowin-theme.css" />
       <GardeSA>
         <div className="sa-shell">

@@ -12,12 +12,14 @@ import { useDashboard } from '@/contexts/DashboardContext'
 import { PageHeader, SectionHeader, EmptyState } from '@/components/dashboard/DashboardUI'
 import {
   fetchGagnantsPartenaire, fetchEtatPartenaire, confirmerGagnant, annulerEtRetirer,
-  lienBillet, mailPartenaireUrl, SE_DEFAUT, fetchSuperEvents,
+  lienBillet, mailPartenaireUrl, fetchSuperEvents,
   type GagnantPartenaire, type EtatPartenaire, type SuperEvent,
 } from '@/lib/nds'
 import { useMailGagnant } from '@/lib/mailGagnant'
 
 import { usePorteeInitiale } from '@/lib/portee'
+import { superEventInitial, superEventsReels } from '@/lib/operations'
+import { CHARTE } from '@/lib/charte'
 import { Ico } from '@/lib/proicons'
 
 const dateHeureFr = (iso: string | null) =>
@@ -65,21 +67,20 @@ export default function Page() {
   const [lignes, setLignes] = useState<Ligne[] | null>(null)
   useMailGagnant()
 
-  /* PORTEE. Cette page etait figee sur SE_DEFAUT : elle ne pouvait montrer que
-     les lots de NDS 2026, quel que soit le nombre de super events en base. Le
-     selecteur reprend exactement le motif de /dashboard/statistiques — meme
-     source (fetchSuperEvents), meme rendu — plutot que d en inventer un autre.
-     SE_DEFAUT reste la valeur de depart : aucun changement de comportement
-     tant qu on ne touche pas au selecteur. */
-  const [se, setSe] = useState<string>(SE_DEFAUT)
+  /* PORTEE. Plus aucun super event ecrit en dur : celui de l URL (?se=), sinon
+     celui qui se joue aujourd hui, sinon le plus recent (superEventInitial).
+     Le selecteur est toujours visible. */
+  const [se, setSe] = useState<string>('')
   /* Portee recue de la fiche qui nous a ouverts : on arrive DEJA cadre sur son
      super event. Sans ca, ouvrir ce module depuis « Jazz a Nice 2027 » affichait
      Nuits du Sud. Les boutons de l ecran restent maitres ensuite. */
   const porteeUrl = usePorteeInitiale()
-  useEffect(() => { if (porteeUrl.se) setSe(porteeUrl.se) }, [porteeUrl.se])
-
   const [supers, setSupers] = useState<SuperEvent[]>([])
-  useEffect(() => { fetchSuperEvents().then(setSupers) }, [])
+  useEffect(() => { fetchSuperEvents().then(l => setSupers(superEventsReels(l))) }, [])
+  useEffect(() => {
+    if (porteeUrl.se) { setSe(porteeUrl.se); return }
+    setSe(actuel => actuel || superEventInitial(supers))
+  }, [porteeUrl.se, supers])
 
   /* Seuls les partenaires dotes d au moins un lot nous interessent ici.
      AVANT : filtrait seulement sur le jsonb `partenaires.lots`, qui peut
@@ -95,6 +96,7 @@ export default function Page() {
     // Vider AVANT de recharger : sinon, en changeant de super event, on lit les
     // lots du precedent sous le nom du nouveau pendant toute la requete.
     setLignes(null)
+    if (!se) return
     const res = await Promise.all(
       dotes.map(async p => {
         const [gagnants, etat] = await Promise.all([
@@ -164,7 +166,7 @@ export default function Page() {
         />
 
         {/* Meme selecteur que /dashboard/statistiques, a l identique. */}
-        {supers.length > 1 && (
+        {supers.length > 0 && (
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 18 }}>
             {supers.map(x => (
               <button key={x.id} className={`sa-btn sm${x.id === se ? ' primary' : ''}`} onClick={() => setSe(x.id)}>
@@ -180,7 +182,7 @@ export default function Page() {
           </div>
         )}
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 10, marginBottom: 18 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))', gap: 10, marginBottom: 18 }}>
           {([['Lots tirés', total.tires], ['Gagnants distincts', gagnantsDistincts], ['À appeler', total.a_confirmer],
              ['Confirmés', total.confirmes], ['Utilisés en caisse', total.retires]] as [string, number][])
             .map(([lib, val]) => (
@@ -222,7 +224,7 @@ export default function Page() {
                   <b style={{ fontSize: 13 }}>{g.etat === 'a_confirmer' ? 'À attribuer' : (g.joueur_nom ?? '—')}</b>
                   <span style={{ fontSize: 11.5, color: 'var(--sa-muted)' }}> · {g.lot_nom}</span>
                 </span>
-                <span style={{ fontFamily: 'ui-monospace,Menlo,monospace', fontSize: 11.5, fontWeight: 700, color: '#2563EB' }}>{g.ticket_code ?? '—'}</span>
+                <span style={{ fontFamily: 'ui-monospace,Menlo,monospace', fontSize: 11.5, fontWeight: 700, color: CHARTE.accent }}>{g.ticket_code ?? '—'}</span>
                 <div>
                   <ChipEtat etat={g.etat as 'a_confirmer' | 'confirme' | 'retire'} />
                   {g.etat === 'retire' && dateHeureFr(g.retire_at) && (
