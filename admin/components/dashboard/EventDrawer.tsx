@@ -1,6 +1,7 @@
 'use client'
 
 import { cibleJeu } from '@/lib/qrPermalien'
+import { usePartiesReelles, QrVignettes, VueDirect } from './AccesSuperAdmin'
 import { useState, useMemo, useEffect } from 'react'
 import { useDashboard } from '@/contexts/DashboardContext'
 import { upsertEvent, deleteEvent, fetchEventParticipants, fetchGagnants, type GagnantRow } from '@/lib/dashboard'
@@ -28,6 +29,8 @@ function fmtDT(d?: string | null) {
 
 export default function EventDrawer() {
   const { drawer, closeDrawer, setDrawerTab, events, setEvents, pros, lots, partenaires, openDrawer } = useDashboard()
+  /* Vrai nombre de parties (la colonne events.participants est périmée) ; null = chiffre non lu, rien n'est affiché. */
+  const partiesReelles = usePartiesReelles(drawer.id ? [drawer.id] : [])
   const [edit, setEdit] = useState(drawer.edit)
   const [form, setForm] = useState<Partial<FlowinEvent>>({})
   const [saving, setSaving] = useState(false)
@@ -235,7 +238,7 @@ export default function EventDrawer() {
     ...(isQuizFamily ? [{ id: 'jeu', label: 'Contenu du jeu', badge: totalDispo }] : []),
     ...(ev.module === 'vote' ? [{ id: 'jeu', label: 'Contenu du jeu', badge: manches.length }] : []),
     { id: 'stats', label: 'Stats' },
-    { id: 'participants', label: 'Participants', badge: ev.participants },
+    { id: 'participants', label: 'Participants', badge: partiesReelles?.get(ev.id) ?? (participants.length || undefined) },
     { id: 'lots', label: 'Lots', badge: gagnants.length || evLots.length },
     { id: 'qr', label: 'QR' },
     /* FAMILLE I — regle des apercus : un event qui EXISTE se previsualise par
@@ -563,12 +566,15 @@ export default function EventDrawer() {
         )}
 
         {drawer.tab === 'stats' && (
-          <div className="sa-kpi-grid-2">
-            <div className="sa-kpi"><div className="sa-kpi-val">{ev.participants}</div><div className="sa-kpi-lbl">Participants</div></div>
-            <div className="sa-kpi"><div className="sa-kpi-val">{ev.joueurs_optin}</div><div className="sa-kpi-lbl">Opt-in</div></div>
-            <div className="sa-kpi"><div className="sa-kpi-val">{gagnants.length || ev.gagnants}</div><div className="sa-kpi-lbl">Gagnants</div></div>
-            <div className="sa-kpi"><div className="sa-kpi-val">{gagnants.length || evLots.length}</div><div className="sa-kpi-lbl">Lots</div></div>
-          </div>
+          <>
+            {/* Vue en direct : vrais chiffres calculés en base, jamais les compteurs périmés de l'animation. */}
+            <VueDirect eventIds={[ev.id]} seId={ev.super_event_id} enLigne={{ live: ev.status === 'live' ? 1 : 0, total: 1 }} />
+            <div className="sa-kpi-grid-2" style={{ padding: '12px 0 0' }}>
+              {participants.length > 0 && <div className="sa-kpi"><div className="sa-kpi-val">{participants.filter(j => j.optin).length}</div><div className="sa-kpi-lbl">Opt-in</div></div>}
+              {gagnants.length > 0 && <div className="sa-kpi"><div className="sa-kpi-val">{gagnants.length}</div><div className="sa-kpi-lbl">Gagnants</div></div>}
+              <div className="sa-kpi"><div className="sa-kpi-val">{evLots.length}</div><div className="sa-kpi-lbl">Lots</div></div>
+            </div>
+          </>
         )}
 
         {drawer.tab === 'participants' && (() => {
@@ -728,12 +734,11 @@ export default function EventDrawer() {
         )}
 
         {drawer.tab === 'qr' && (
-          <div style={{ textAlign: 'center', padding: 24 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 12, color: 'var(--sa-muted)' }}>QR CODE D&apos;ACCÈS</div>
-            {/* QR genere dans le navigateur : telechargeable (PNG/SVG/A4), plus aucun appel a un tiers. */}
-            <Diffusion ancienFormat url={qrUrl} titre={ev.nom} sousTitre="Scannez pour jouer" />
+          <div>
+            {/* 11/12 : plus de grand QR au milieu ; une vignette par QR, un toucher l'ouvre en grand (télécharger, copier le lien). */}
+            <QrVignettes eventId={ev.id} module={ev.module} titre={ev.nom} />
             {pro && (
-              <div style={{ marginTop: 20, paddingTop: 20, borderTop: '1px solid var(--sa-border)', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid var(--sa-border)', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div
                   onClick={() => openDrawer('pro', pro.id, 'qrliens')}
                   style={{ background: 'var(--sa-subtle)', border: '1px solid var(--sa-border)', borderRadius: 10, padding: '10px 12px', cursor: 'pointer', fontSize: 12.5, fontWeight: 700, display: 'flex', justifyContent: 'space-between' }}

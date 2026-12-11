@@ -93,9 +93,34 @@ export default function Drawer() {
       <div className="sa-drawer-bd" onClick={closeDrawer} />
       <div className="sa-drawer wide" style={{ width: `min(${largeur}px, 96vw)` }}>
         <div className="sa-drawer-resize" onPointerDown={demarrer} title="Glisser pour redimensionner" />
-        {drawerCanGoBack && (
+        {/* Lisibilité sur téléphone, pour toutes les fiches : onglets en carrousel aimanté, 44 px, 14 px. */}
+        <style dangerouslySetInnerHTML={{ __html: `
+.sa-drawer .sa-drawer-tabs,.sa-drawer .sa-sous-onglets{scroll-snap-type:x proximity;scrollbar-width:none}
+.sa-drawer .sa-drawer-tabs::-webkit-scrollbar,.sa-drawer .sa-sous-onglets::-webkit-scrollbar{display:none}
+.sa-drawer .sa-drawer-tab,.sa-drawer .sa-sous-onglet{scroll-snap-align:start;flex:0 0 auto}
+@media (max-width:900px){
+  .sa-drawer .sa-drawer-tabs{padding:0 10px;scroll-padding:0 10px}
+  .sa-drawer .sa-drawer-tab{min-height:44px;font-size:14px;padding:10px 12px}
+  .sa-drawer .sa-sous-onglets{scroll-padding:0 10px}
+  .sa-drawer .sa-sous-onglet{min-height:44px;font-size:14px;padding:5px 14px}
+  .sa-drawer .sa-sous-onglets-lbl,.sa-drawer .sa-fil-drawer{display:none}
+  .sa-drawer .sa-drawer-body{padding:14px 12px;font-size:14px}
+  .sa-drawer .sa-drawer-close{width:44px;height:44px;font-size:22px}
+  .sa-drawer .sa-ligne{min-height:44px}
+  .sa-drawer .sa-ligne .n,.sa-drawer .sa-field-value{font-size:14px}
+  .sa-drawer .sa-ligne .d,.sa-drawer .sa-ligne .r,.sa-drawer .sa-kpi-lbl,.sa-drawer .sa-field-label,.sa-drawer .sa-sous-onglet-vide .d,.sa-drawer .sa-tab-badge,.sa-drawer .sa-sous-onglet-n,.sa-drawer .sa-chip,.sa-drawer .sa-section-h,.sa-drawer .sa-drawer-sub,.sa-drawer .sa-muted{font-size:13px}
+  .sa-drawer .sa-section-h{letter-spacing:.04em}
+  .sa-drawer .sa-ligne .r{white-space:normal}
+  .sa-drawer .sa-field-row{flex-direction:column;gap:2px}
+  .sa-drawer .sa-field-label{width:auto;text-transform:none;letter-spacing:0}
+  .sa-drawer .sa-btn,.sa-drawer .sa-drawer-body button,.sa-drawer .sa-drawer-body select,.sa-drawer .sa-drawer-body input:not([type=checkbox]):not([type=radio]){min-height:44px;font-size:14px}
+}
+` }} />
+        {/* 11/12 (Romain) : « ← Retour » toujours visible en haut à gauche ; fiche précédente, sinon la page. */}
+        {(
           <button
-            onClick={goBackDrawer}
+            data-retour-fiche
+            onClick={drawerCanGoBack ? goBackDrawer : closeDrawer}
             /* 11/12 : le bouton flottait sur le titre de la fiche (capture de Romain). Il a maintenant sa propre ligne. */
             style={{ alignSelf: 'flex-start', flex: 'none', margin: '10px 14px 0', minHeight: 44, background: 'var(--sa-card)', border: '1px solid var(--sa-border)', borderRadius: 8, padding: '6px 14px', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
           >

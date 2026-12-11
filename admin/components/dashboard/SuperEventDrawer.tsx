@@ -33,6 +33,7 @@ import { SousOnglets, SousOngletVide, sousOngletActif, type SousOnglet } from '.
 import TirageSuperEvent from './TirageSuperEvent'
 import LogoSuperEvent from './LogoSuperEvent'
 import JoueursGagnantsStation from '@/components/pro/JoueursGagnantsStation'
+import { ActionsSuperEvent, QrVignettes, VueDirect } from './AccesSuperAdmin'
 import { lienPortee } from '@/lib/portee'
 import { Ico } from '@/lib/proicons'
 import { ACCENT_SUPER } from '@/lib/charte'
@@ -48,18 +49,18 @@ const CSS_FICHE = `
 .se-fiche .sa-drawer-tabs,.se-fiche .sa-sous-onglets{scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .se-fiche .sa-drawer-tabs::-webkit-scrollbar,.se-fiche .sa-sous-onglets::-webkit-scrollbar{display:none}
 .se-fiche .sa-drawer-tab,.se-fiche .sa-sous-onglet{scroll-snap-align:start;flex:0 0 auto}
-.se-fiche .se-carte{border:1px solid var(--sa-border);border-radius:12px;background:var(--sa-card);padding:12px;margin-bottom:8px;min-width:0;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
-.se-fiche .se-carte .t{font-weight:800;font-size:14px;color:var(--sa-text)}
-.se-fiche .se-carte .m{color:var(--sa-muted)}
+.se-fiche .se-carte{border:1px solid var(--sa-border);border-radius:12px;background:var(--sa-card);padding:12px;margin-bottom:8px;min-width:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.se-fiche .se-carte .t{font-weight:800;font-size:15px;color:var(--sa-text)}
+.se-fiche .se-carte .m{color:var(--sa-muted);font-size:13px}
 .se-fiche .se-chiffres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
 .se-fiche .se-chiffres>div{background:var(--sa-subtle);border-radius:9px;padding:7px 6px;text-align:center;min-width:0}
-.se-fiche .se-chiffres b{display:block;font-size:17px;font-weight:900;line-height:1.1}
+.se-fiche .se-chiffres b{display:block;font-size:20px;font-weight:900;line-height:1.1}
 .se-fiche .se-chiffres span{display:block;font-size:13px;color:var(--sa-muted)}
 .se-fiche .se-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .se-fiche .se-actions .sa-btn{min-height:44px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
 .se-fiche .se-choix{width:100%;min-height:44px;font-size:14px;font-family:inherit;border:1px solid var(--sa-border);border-radius:10px;padding:0 10px;background:var(--sa-card);color:var(--sa-text);margin-bottom:12px}
-.se-fiche .se-note{font-size:13px;color:var(--sa-muted);line-height:1.5;margin:0 0 12px}
-.se-bandeau-btn{min-height:44px;padding:0 14px;border-radius:12px;background:#fff;color:#C2410C;font-weight:800;font-size:13px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;box-sizing:border-box}
+.se-fiche .se-note{font-size:14px;color:var(--sa-muted);line-height:1.5;margin:0 0 12px}
+.se-bandeau-btn{min-height:44px;padding:0 12px;border-radius:12px;background:#fff;color:#C2410C;font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;box-sizing:border-box}
 .se-bandeau-btn:hover{background:#FFF3EA}
 @media (max-width:900px){
   .se-fiche .sa-drawer-tabs{padding:0 10px;scroll-padding:0 10px}
@@ -83,6 +84,7 @@ const CSS_FICHE = `
    ce qui existait ailleurs, ou renvoie vers la page qui le porte deja. */
 const ONGLETS: { id: string; label: string; sous: SousOnglet[] }[] = [
   { id: 'apercu', label: "Vue d'ensemble", sous: [
+    { id: 'direct', label: 'En direct' },
     { id: 'chiffres', label: 'Chiffres clés' },
     { id: 'infos', label: 'Informations' },
   ] },
@@ -112,6 +114,9 @@ const ONGLETS: { id: string; label: string; sous: SousOnglet[] }[] = [
     { id: 'organisateur', label: 'Organisateur' },
     { id: 'stations', label: 'Stations' },
     { id: 'partenaires', label: 'Partenaires' },
+  ] },
+  { id: 'qr', label: 'QR', sous: [
+    { id: 'acces', label: 'QR' },
   ] },
   { id: 'rapports', label: 'Rapports', sous: [
     { id: 'acces', label: 'Les quatre rapports' },
@@ -168,7 +173,7 @@ interface CompteSe { cle: string; nom: string; roles: string[]; stations: number
 const cleNom = (s: string | null | undefined) => (s ?? '').trim().toLowerCase()
 
 export default function SuperEventDrawer() {
-  const { drawer, closeDrawer, setDrawerTab, events, lots, pros, partenaires, openDrawer, drawerCanGoBack } = useDashboard()
+  const { drawer, closeDrawer, setDrawerTab, events, lots, pros, partenaires, openDrawer } = useDashboard()
   const [sous, setSous] = useState<Record<string, string>>({})
   const [supers, setSupers] = useState<SuperEvent[]>([])
 
@@ -246,9 +251,9 @@ export default function SuperEventDrawer() {
     }
     return () => { on = false }
   }, [seId, cleEvs])
-  const totalParticipants = vrais ? vrais.parties : evs.reduce((s, e) => s + (e.participants ?? 0), 0)
-  const totalGagnants = tirages ? tirages.length : evs.reduce((s, e) => s + (e.gagnants ?? 0), 0)
-  const totalOptin = vrais && vrais.optin != null ? vrais.optin : evs.reduce((s, e) => s + (e.joueurs_optin ?? 0), 0)
+  const totalParticipants = vrais ? vrais.parties : null
+  const totalGagnants = tirages ? tirages.length : null
+  const totalOptin = vrais && vrais.optin != null ? vrais.optin : null
   const enCours = evs.filter(e => e.status === 'live').length
   const suiviDe = (id: string) => (suivi ?? []).find(s => s.event_id === id)
 
@@ -260,9 +265,10 @@ export default function SuperEventDrawer() {
     { id: 'apercu', label: "Vue d'ensemble" },
     { id: 'jeu', label: 'Jeu' },
     { id: 'stations', label: 'Stations', badge: evs.length },
-    { id: 'joueurs', label: 'Joueurs', badge: totalParticipants },
+    { id: 'joueurs', label: 'Joueurs', badge: totalParticipants ?? undefined },
     { id: 'lots', label: 'Lots & tirages', badge: lotsSe.length },
     { id: 'pros', label: 'Pros', badge: comptes.length },
+    { id: 'qr', label: 'QR' },
     { id: 'rapports', label: 'Rapports' },
     { id: 'outils', label: 'Outils' },
   ]
@@ -354,7 +360,7 @@ export default function SuperEventDrawer() {
       <style dangerouslySetInnerHTML={{ __html: CSS_FICHE }} />
 
       {/* Bandeau Super Event : meme orange que la page publique, logo, nom, dates, compteurs. */}
-      <div data-bandeau-se style={{ background: BANDEAU_SE, color: '#fff', padding: drawerCanGoBack ? '56px 14px 12px' : '12px 14px', flexShrink: 0 }}>
+      <div data-bandeau-se style={{ background: BANDEAU_SE, color: '#fff', padding: '12px 14px', flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <LogoSuperEvent se={se} taille={44} bord />
           <div style={{ minWidth: 0, flex: 1 }}>
@@ -374,11 +380,7 @@ export default function SuperEventDrawer() {
           ))}
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-          <a className="se-bandeau-btn" href={`/se/${encodeURIComponent(seId)}`} target="_blank" rel="noreferrer"><Ico k="users" size={14} />Vue participant</a>
-          {proVue && (
-            <a className="se-bandeau-btn" href={`/pro/super?pro=${encodeURIComponent(proVue)}&se=${encodeURIComponent(seId)}`} target="_blank" rel="noreferrer"><Ico k="building" size={14} />Vue pro</a>
-          )}
-          <a className="se-bandeau-btn" href={`/dashboard/nds-carte?se=${encodeURIComponent(seId)}`} target="_blank" rel="noreferrer"><Ico k="pin" size={14} />Carte</a>
+          <ActionsSuperEvent seId={seId} proId={proVue} className="se-bandeau-btn" stations={evs.map(e => ({ id: e.id, nom: e.nom, module: e.module, cfg: e.cfg }))} />
         </div>
       </div>
 
@@ -388,14 +390,27 @@ export default function SuperEventDrawer() {
       <div className="sa-drawer-body">
         <div className="sa-fil-drawer">Super event › <b>{ong.label}</b> › <b>{ong.sous.find(x => x.id === sActif)?.label}</b></div>
 
+        {ong.id === 'apercu' && sActif === 'direct' && (
+          <VueDirect eventIds={evs.map(e => e.id)} seId={seId} enLigne={{ live: enCours, total: evs.length }} />
+        )}
+
+        {ong.id === 'qr' && (
+          stationChoisie ? (
+            <>
+              {ChoixStation}
+              <QrVignettes eventId={stationChoisie.id} module={stationChoisie.module} titre={stationChoisie.nom} />
+            </>
+          ) : <SousOngletVide libelle="QR" raison="Aucune donnée" />
+        )}
+
         {ong.id === 'apercu' && sActif === 'chiffres' && (
           <>
             <div className="sa-kpi-grid" style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--sa-border)', gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))' }}>
               <div className="sa-kpi"><div className="sa-kpi-val">{evs.length}</div><div className="sa-kpi-lbl">Stations</div></div>
-              <div className="sa-kpi"><div className="sa-kpi-val">{totalParticipants}</div><div className="sa-kpi-lbl">Parties</div></div>
-              <div className="sa-kpi"><div className="sa-kpi-val">{nbJoueurs == null ? '…' : nbJoueurs}</div><div className="sa-kpi-lbl">Joueurs</div></div>
-              <div className="sa-kpi"><div className="sa-kpi-val">{totalOptin}</div><div className="sa-kpi-lbl">Opt-in</div></div>
-              <div className="sa-kpi"><div className="sa-kpi-val">{totalGagnants}</div><div className="sa-kpi-lbl">Gagnants</div></div>
+              {totalParticipants != null && <div className="sa-kpi"><div className="sa-kpi-val">{totalParticipants}</div><div className="sa-kpi-lbl">Parties</div></div>}
+              {nbJoueurs != null && <div className="sa-kpi"><div className="sa-kpi-val">{nbJoueurs}</div><div className="sa-kpi-lbl">Joueurs</div></div>}
+              {totalOptin != null && <div className="sa-kpi"><div className="sa-kpi-val">{totalOptin}</div><div className="sa-kpi-lbl">Opt-in</div></div>}
+              {totalGagnants != null && <div className="sa-kpi"><div className="sa-kpi-val">{totalGagnants}</div><div className="sa-kpi-lbl">Gagnants</div></div>}
             </div>
             <p className="se-note" style={{ marginTop: 12 }}>
               Chiffres calculés en base. Flashs et chiffres publiables : onglet Rapports.
@@ -566,7 +581,7 @@ export default function SuperEventDrawer() {
 
         {ong.id === 'joueurs' && (
           <>
-            <SectionHeader>{totalParticipants} participations · {totalOptin} opt-in</SectionHeader>
+            {totalParticipants != null && <SectionHeader>{totalParticipants} participations{totalOptin != null ? ` · ${totalOptin} opt-in` : ''}</SectionHeader>}
             <p className="se-note">La liste nominative vit sur sa page, déjà cadrée sur ce super event.</p>
             <Raccourci se={seId} href="/dashboard/nds-participants" titre="Participants du super event" desc="Recherche, opt-in, fidèles, export CSV" />
             <Raccourci se={seId} href="/dashboard/joueurs" titre="Tous les joueurs" desc="Base complète, toutes opérations" />

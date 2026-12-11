@@ -6,6 +6,7 @@ import Drawer from '@/components/dashboard/Drawer'
 import GardeSA from '@/components/dashboard/GardeSA'
 import ChargeurDonneesSA from '@/components/dashboard/ChargeurDonneesSA'
 import TablesMobiles from '@/components/dashboard/TablesMobiles'
+import { RetourEcran } from '@/components/dashboard/AccesSuperAdmin'
 import type { FlowinJoueur, FlowinEvent, FlowinPartenaire, FlowinPro, FlowinLot } from '@/lib/types'
 
 interface Props {
@@ -40,6 +41,7 @@ export default function DashboardShell({
           <ChargeurDonneesSA />
           <Sidebar />
           <div className="sa-main">
+            <RetourEcran />
             {children}
           </div>
           <Drawer />

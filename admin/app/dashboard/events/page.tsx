@@ -15,6 +15,7 @@
  * peuvent toujours coexister sur un event) -- seul le FILTRE D'AFFICHAGE de
  * cette page applique l'exclusivite, pas une contrainte structurelle.
  */
+import { usePartiesReelles, JouerDemo } from '@/components/dashboard/AccesSuperAdmin'
 import { useState, useMemo, useEffect } from 'react'
 import { fetchSuperEvents } from '@/lib/nds'
 import Link from 'next/link'
@@ -61,6 +62,9 @@ export default function Page() {
   const base = useMemo(() =>
     operationsReelles(events).filter((e: FlowinEvent & Record<string, unknown>) => !e.super_event_id && !!e.pro_id && String(e.status) !== 'archived'),
   [events])
+
+  /* Vraies parties par animation : events.participants n'est pas tenu à jour (0 affiché à tort). */
+  const parties = usePartiesReelles(base.map(e => String(e.id)))
 
   const list = useMemo(() => {
     if (!search.trim()) return base
@@ -153,10 +157,10 @@ export default function Page() {
         {list.length === 0 && <EmptyState title="Aucun résultat" />}
 
         {list.length > 0 && (
-          <div className="sa-cols3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
+          <div className="sa-cols3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16 }}>
             {([['en_cours', 'En cours'], ['a_venir', 'À venir'], ['passe', 'Terminé']] as const).map(([cle, titreCol]) => (
-              <div key={cle}>
-                <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--sa-muted)', marginBottom: 10, textTransform: 'uppercase', letterSpacing: '.04em' }}>
+              <div key={cle} style={{ minWidth: 0 }}>
+                <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--sa-muted)', marginBottom: 10, textTransform: 'uppercase', letterSpacing: '.04em' }}>
                   {titreCol} ({parStatutCol[cle].length})
                 </div>
                 {parStatutCol[cle].length === 0 && <div style={{ fontSize: 12, color: 'var(--sa-muted)' }}>—</div>}
@@ -202,8 +206,8 @@ export default function Page() {
                       </div>
 
                       {ouvert === pid && (
-                        <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--sa-border)', marginLeft: 34 }}>
-                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
+                        <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--sa-border)' }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>
                             {COLONNES.map(col => {
                               const cardsCol = parStatut(col.cle)
                               return (
@@ -217,8 +221,11 @@ export default function Page() {
                                         onClick={() => openDrawer('event', String(ev.id))}
                                         style={{ background: 'var(--sa-subtle)', border: '1px solid var(--sa-border)', borderRadius: 8, padding: '7px 9px', cursor: 'pointer', position: 'relative' }}
                                       >
-                                        <div style={{ fontWeight: 700, fontSize: 12 }}>{String(ev.nom ?? '—')}</div>
-                                        <div style={{ fontSize: 10, color: 'var(--sa-muted)' }}><Ico k="users" size={11} style={{ marginRight: 3, verticalAlign: -2 }} />{String(ev.participants ?? 0)}</div>
+                                        <div style={{ fontWeight: 700, fontSize: 14, paddingRight: 30, overflowWrap: 'anywhere' }}>{String(ev.nom ?? '—')}</div>
+                                        {parties && <div style={{ fontSize: 13, color: 'var(--sa-muted)' }}><Ico k="users" size={12} style={{ marginRight: 3, verticalAlign: -2 }} />{parties.get(String(ev.id)) ?? 0}</div>}
+                                        <div style={{ marginTop: 6 }} onClick={e => e.stopPropagation()}>
+                                          <JouerDemo stations={[{ id: String(ev.id), nom: String(ev.nom ?? ''), module: ev.module as string | null, cfg: ev.cfg }]} />
+                                        </div>
                                         <button
                                           className="sa-btn icon sm"
                                           title="Éditer"

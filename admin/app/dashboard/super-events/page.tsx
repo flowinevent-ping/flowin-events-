@@ -15,6 +15,7 @@ import { supabase } from '@/lib/supabase'
 import { PageHeader, SectionHeader, EmptyState, StatusChip } from '@/components/dashboard/DashboardUI'
 import { Ico } from '@/lib/proicons'
 import LogoSuperEvent from '@/components/dashboard/LogoSuperEvent'
+import { ActionsSuperEvent, usePartiesReelles } from '@/components/dashboard/AccesSuperAdmin'
 import {
   fetchSuperEvents, dupliquerSuperEvent, slugSuperEvent,
   type SuperEvent, type ResultatDuplication,
@@ -67,6 +68,9 @@ export default function Page() {
 
   const nouvelId = slugSuperEvent(nom)
 
+  /* Vraies parties des stations du super event déplié (events.participants est périmé). */
+  const parties = usePartiesReelles(ouvert ? events.filter(e => e.super_event_id === ouvert).map(e => e.id) : [])
+
   async function onDupliquer() {
     if (!source || !nouvelId) return
     setEnCours(true); setRes(null)
@@ -117,7 +121,8 @@ export default function Page() {
   return (
     <div className="sa-content">
       {/* Super Event = orange : les boutons principaux de cette page ne sont pas bleus. */}
-      <div className="sa-page" style={{ ['--sa-accent' as string]: '#C2410C', ['--sa-accent-dark' as string]: '#9A3412' } as React.CSSProperties}>
+      <style>{`@media (max-width:900px){.se-liste .sa-kb-nom{font-size:15px;white-space:normal}.se-liste .sa-kb-sub{font-size:13px;white-space:normal;padding-left:0}.se-liste .sa-kb-date{font-size:13px}.se-liste .sa-kb-ligne{flex-wrap:wrap}.se-liste .sa-kb-chips{padding-left:0}.se-liste .sa-kb-chip{font-size:13px}.se-liste .sa-btn{font-size:14px}}`}</style>
+      <div className="sa-page se-liste" style={{ ['--sa-accent' as string]: '#C2410C', ['--sa-accent-dark' as string]: '#9A3412' } as React.CSSProperties}>
         <PageHeader title="Super Events" subtitle="Éditions et duplication de structure" />
 
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 18 }}>
@@ -144,7 +149,7 @@ export default function Page() {
           <div ref={grille} className="sa-cols3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16 }}>
             {([['en_cours', 'En cours', 'Aucun super event en cours'], ['a_venir', 'À venir', 'Aucun super event à venir'], ['passe', 'Terminé', 'Aucun super event terminé']] as const).map(([cle, titreCol, vide]) => (
               <div key={cle} data-colonne={cle} style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--sa-muted)', marginBottom: 10, textTransform: 'uppercase', letterSpacing: '.04em' }}>
+                <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--sa-muted)', marginBottom: 10, textTransform: 'uppercase', letterSpacing: '.04em' }}>
                   {titreCol} ({parStatut[cle].length})
                 </div>
                 {parStatut[cle].length === 0 && <div style={{ fontSize: 13, color: 'var(--sa-muted)' }}>{vide}</div>}
@@ -220,17 +225,7 @@ export default function Page() {
                         >
                           <Ico k="file" size={12} style={{ marginRight: 5, verticalAlign: -2 }} />Ouvrir la fiche
                         </button>
-                        <a href={`/se/${encodeURIComponent(se.id)}`} target="_blank" rel="noreferrer" className="sa-btn sm" style={{ textDecoration: 'none' }}>
-                          <Ico k="users" size={12} style={{ marginRight: 5, verticalAlign: -2 }} />Vue participant
-                        </a>
-                        {proVue && (
-                          <a href={`/pro/super?pro=${encodeURIComponent(proVue)}&se=${encodeURIComponent(se.id)}`} target="_blank" rel="noreferrer" className="sa-btn sm" style={{ textDecoration: 'none' }}>
-                            <Ico k="building" size={12} style={{ marginRight: 5, verticalAlign: -2 }} />Vue pro
-                          </a>
-                        )}
-                        <a href={`/dashboard/nds-carte?se=${encodeURIComponent(se.id)}`} target="_blank" rel="noreferrer" className="sa-btn sm" style={{ textDecoration: 'none' }}>
-                          <Ico k="pin" size={12} style={{ marginRight: 5, verticalAlign: -2 }} />Carte
-                        </a>
+                        <ActionsSuperEvent seId={se.id} proId={proVue} stations={seEvents.map(e => ({ id: e.id, nom: e.nom, module: e.module, cfg: e.cfg }))} />
                         <a href={`/dashboard/operations/${se.id}`} className="sa-btn sm" style={{ textDecoration: 'none' }}>
                           <Ico k="chart" size={12} style={{ marginRight: 5, verticalAlign: -2 }} />Fiche complète
                         </a>
@@ -241,7 +236,7 @@ export default function Page() {
 
                       {ouvert === se.id && (
                         <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--sa-border)' }}>
-                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>
                             {colonnes.map(col => {
                               const cardsCol = seEvents.filter(e => etatStation(e) === col.cle)
                               return (
@@ -257,9 +252,9 @@ export default function Page() {
                                           onClick={() => openDrawer('event', ev.id)}
                                           style={{ background: 'var(--sa-subtle)', border: '1px solid var(--sa-border)', borderRadius: 8, padding: '7px 9px', cursor: 'pointer' }}
                                         >
-                                          <div style={{ fontWeight: 700, fontSize: 12 }}>{ev.nom}</div>
-                                          <div style={{ fontSize: 10, color: 'var(--sa-muted)' }}>
-                                            {ev.pro_id && ev.pro_id === se.pro_id ? 'Organisateur' : (pro?.nom ?? 'Partenaire')} · {ev.participants ?? 0} <Ico k="users" size={11} style={{ verticalAlign: -2 }} />
+                                          <div style={{ fontWeight: 700, fontSize: 14, overflowWrap: 'anywhere' }}>{ev.nom}</div>
+                                          <div style={{ fontSize: 13, color: 'var(--sa-muted)' }}>
+                                            {ev.pro_id && ev.pro_id === se.pro_id ? 'Organisateur' : (pro?.nom ?? 'Partenaire')}{parties && <> · {parties.get(ev.id) ?? 0} <Ico k="users" size={11} style={{ verticalAlign: -2 }} /></>}
                                           </div>
                                         </div>
                                       )
