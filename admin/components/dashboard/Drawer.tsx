@@ -96,7 +96,8 @@ export default function Drawer() {
         {drawerCanGoBack && (
           <button
             onClick={goBackDrawer}
-            style={{ position: 'absolute', top: 14, left: 14, zIndex: 5, background: 'var(--sa-card)', border: '1px solid var(--sa-border)', borderRadius: 8, padding: '6px 12px', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
+            /* 11/12 : le bouton flottait sur le titre de la fiche (capture de Romain). Il a maintenant sa propre ligne. */
+            style={{ alignSelf: 'flex-start', flex: 'none', margin: '10px 14px 0', minHeight: 44, background: 'var(--sa-card)', border: '1px solid var(--sa-border)', borderRadius: 8, padding: '6px 14px', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
           >
             ← Retour
           </button>

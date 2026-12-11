@@ -600,12 +600,15 @@ export default function EventDrawer() {
             {vus.map(p => (
               <div key={p.id} className="sa-list-item" onClick={() => openDrawer('joueur', p.id)} style={{ cursor: 'pointer' }}>
                 <div className="sa-avatar-sm">{((p.prenom?.[0] ?? '') + (p.nom?.[0] ?? '')).toUpperCase() || '?'}</div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 700 }}>{p.prenom} {p.nom}</div>
-                  <div style={{ fontSize: 11, color: 'var(--sa-muted)' }}>{p.email}</div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.prenom} {p.nom}</div>
+                  <div style={{ fontSize: 13, color: 'var(--sa-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.email}</div>
+                  {/* 11/12 : sur telephone le code et l accord passaient a la ligne en deux morceaux ; ils sont sous le nom. */}
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
+                    {p.ticket_code && <code className="sa-code">{p.ticket_code}</code>}
+                    <span className={`sa-chip ${p.optin ? 'live' : ''}`}>{p.optin ? 'Contact autorisé' : 'Sans accord'}</span>
+                  </div>
                 </div>
-                {p.ticket_code && <code className="sa-code">{p.ticket_code}</code>}
-                {p.optin && <span className="sa-chip live">opt-in</span>}
               </div>
             ))}
           </>
