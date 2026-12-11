@@ -87,16 +87,6 @@ h2{margin:16px 0 8px}
 .acc .ic{width:46px;height:46px;border-radius:13px;flex:none}
 .acc .ic svg{width:26px;height:26px}
 .acc b{font-size:16px;line-height:1.2}
-.ses{display:flex;flex-direction:column;gap:10px}
-.sev{background:#fff;border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:16px;padding:12px 14px}
-.sev .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.sev b{font-size:16.5px}
-.sev .e{font-size:12.5px;font-weight:800;border-radius:99px;padding:3px 9px;background:#EEF1F5;color:var(--mute);white-space:nowrap}
-.sev .e.c{background:#E3F4E8;color:#15703D}.sev .e.av{background:#FDEBDD;color:var(--orange)}
-.sev small{display:block;font-size:13.5px;color:var(--mute);margin-top:2px}
-.sev .a{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.sev .a a{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;font-weight:800;font-size:14.5px;text-decoration:none;border:1.5px solid var(--orange);color:var(--orange);background:#fff}
-.sev .a a.p{background:var(--orange);color:#fff}
 .qrv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .qrv button{display:flex;align-items:center;gap:12px;min-height:72px;padding:10px 12px;border-radius:16px;background:#fff;border:1px solid var(--line);color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}
 .qrv img{width:48px;height:48px;border-radius:6px;flex:none}
@@ -121,9 +111,6 @@ h2{margin:16px 0 8px}
     <a href="/joueur-app.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span><b>Joueur</b></a>
     <a class="se" href="/dashboard/super-events"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg></span><b>Super Events</b></a>
   </div>
-
-  <h2 id="sesT" hidden>Super events</h2>
-  <div class="ses" id="ses"></div>
 
   <h2>Inviter</h2>
   <div class="qrv">
@@ -197,36 +184,6 @@ h2{margin:16px 0 8px}
   document.getElementById('qrmx').addEventListener('click', function () { qrm.hidden = true; });
   qrm.addEventListener('click', function (e) { if (e.target === qrm) qrm.hidden = true; });
 
-  /* Super events réels (lecture publique), les tests et le gabarit sont masqués. En cours, puis à venir, puis terminés. */
-  var SB = 'https://ywcqtupgoxfzkddqkztk.supabase.co/rest/v1/super_events?select=id,nom,date_d,date_f&order=date_d.desc';
-  var CLE = 'sb_publishable_yQcGyoh4UdlUCwA96RKSwg_3jMJVVb1';
-  function jour(d) { return d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''; }
-  function el(tag, cls, txt) { var x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; }
-  try {
-    fetch(SB, { headers: { apikey: CLE } }).then(function (r) { return r.ok ? r.json() : []; }).then(function (l) {
-      if (!l || !l.length) return;
-      var auj = new Date(); var a = auj.getFullYear() + '-' + ('0' + (auj.getMonth() + 1)).slice(-2) + '-' + ('0' + auj.getDate()).slice(-2);
-      var rang = function (s) { return (s.date_d && s.date_d > a) ? 1 : (s.date_f && s.date_f < a) ? 2 : 0; };
-      var vus = [];
-      for (var i = 0; i < l.length; i++) if (l[i].id.indexOf('se-test-') !== 0 && l[i].id !== 'se-master-superevent') vus.push(l[i]);
-      vus.sort(function (x, y) { return rang(x) - rang(y) || (x.date_d < y.date_d ? 1 : -1); });
-      var zone = document.getElementById('ses');
-      for (var k = 0; k < vus.length; k++) {
-        var s = vus[k], r = rang(s);
-        var c = el('div', 'sev'), t = el('div', 't');
-        t.appendChild(el('b', '', s.nom));
-        t.appendChild(el('span', 'e' + (r === 0 ? ' c' : r === 1 ? ' av' : ''), r === 0 ? 'En cours' : r === 1 ? 'À venir' : 'Terminé'));
-        c.appendChild(t);
-        c.appendChild(el('small', '', jour(s.date_d) + ' au ' + jour(s.date_f)));
-        var ac = el('div', 'a');
-        var v1 = el('a', 'p', 'Vue participant'); v1.href = '/se/' + encodeURIComponent(s.id);
-        var v2 = el('a', '', 'Fiche admin'); v2.href = '/dashboard/super-events';
-        ac.appendChild(v1); ac.appendChild(v2); c.appendChild(ac);
-        zone.appendChild(c);
-      }
-      if (vus.length) document.getElementById('sesT').hidden = false;
-    }).catch(function () {});
-  } catch (e) {}
   document.getElementById('partager').addEventListener('click', function () { var c = INV[choix]; inviter(c.titre, c.texte, c.chemin); });
 })();
 </script>
