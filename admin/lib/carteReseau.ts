@@ -74,6 +74,8 @@ function propre(data: unknown): CommerceCarte[] {
   if (!Array.isArray(data)) return []
   return (data as CommerceCarte[])
     .filter(c => c && typeof c.lat === 'number' && typeof c.lng === 'number' && isFinite(c.lat) && isFinite(c.lng))
+    /* 11/12 : jamais un compte technique (gabarit « Master » du super event) sur une carte. */
+    .filter(c => !/\(technique\)|^gabarit/i.test(String(c.nom || '')))
     .map(c => ({ ...c, jeux: Array.isArray(c.jeux) ? c.jeux : [], type: (c.type === 'animation' || c.type === 'super_event' || c.type === 'les_deux') ? c.type : 'animation' }))
 }
 
