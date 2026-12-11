@@ -32,7 +32,9 @@ export default function ActionsFichePro({ pro }: { pro: FlowinPro }) {
       .then(({ data }) => setPin(((data as { code_pin: string | null } | null)?.code_pin) ?? null))
   }, [ptId])
 
-  const espace = `${BASE}/pro?pro=${encodeURIComponent(pro.id)}`
+  /* Lien relatif : l espace s ouvre sur le domaine ou le Super Admin est connecte (sa session y est). */
+  const espaceRelatif = `/pro?pro=${encodeURIComponent(pro.id)}`
+  const espace = `${BASE}${espaceRelatif}`
   /* 09/12 : pro existant sans acces (Nook, Bergerie, Utile...) : lien a usage unique qui rattache le mot de passe
      cree a CETTE fiche (historique conserve). sql/2026-12-09-invitation-pro.sql. */
   const [invit, setInvit] = useState<{ lien: string; copie: boolean } | null>(null)
@@ -75,7 +77,7 @@ export default function ActionsFichePro({ pro }: { pro: FlowinPro }) {
 
   return (
     <div style={{ margin: '0 20px 14px', display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-      <a className="sa-btn sm" href={espace} target="_blank" rel="noopener noreferrer"><Ico k="user" size={13} style={{ marginRight: 5, verticalAlign: -2 }} />Voir son espace</a>
+      <a className="sa-btn sm" data-voir-espace href={espaceRelatif} target="_blank" rel="noopener noreferrer"><Ico k="user" size={13} style={{ marginRight: 5, verticalAlign: -2 }} />Voir son espace</a>
       <a className="sa-btn sm" href={gmail} target="_blank" rel="noopener noreferrer"><Ico k="mail" size={13} style={{ marginRight: 5, verticalAlign: -2 }} />Écrire au pro</a>
       {!pro.auth_id && <button className="sa-btn sm" data-lien-creation onClick={lienCreation}><Ico k="link" size={13} style={{ marginRight: 5, verticalAlign: -2 }} />Lien de création du compte</button>}
       {pro.auth_id && <span className="sa-muted" style={{ fontSize: 12 }}>Accès créé</span>}

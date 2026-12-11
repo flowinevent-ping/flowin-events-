@@ -14,7 +14,7 @@ import { rpcAbsente } from '@/lib/rpcRepli'
 import { useEffect, useState } from 'react'
 import { supabase, sessionPourTirage, MESSAGE_CONNEXION_TIRAGE } from '@/lib/supabase'
 import {
-  libelleDates, libelleModule, libelleStatut, fetchSuiviOperation, fetchOperationsPro, gagnantsParStation, libelleRemise, marquerRelance,
+  libelleDates, libelleModule, libelleStatut, libelleStatutBon, fetchSuiviOperation, fetchOperationsPro, gagnantsParStation, libelleRemise, marquerRelance,
   type DonneesOperation, type Operation, type OperationsPro, type SuiviOperation, type StatsOperation, type LotOperation, type PartenaireMin, type GagnantOperation,
 } from '@/lib/operations'
 import { packEnvoi, lienBillet, mailPartenaireUrl, libelleSource, supprimerSuperEvent } from '@/lib/nds'
@@ -57,7 +57,7 @@ export function Vide({ children }: { children: React.ReactNode }) {
   return <div style={{ fontSize: 12.5, color: MUT, padding: '6px 0' }}>{children}</div>
 }
 
-function Pastille({ ton, children }: { ton: 'ok' | 'warn' | 'neutre' | 'acc'; children: React.ReactNode }) {
+export function Pastille({ ton, children }: { ton: 'ok' | 'warn' | 'neutre' | 'acc'; children: React.ReactNode }) {
   const c = {
     ok: ['rgba(21,128,61,.12)', '#15803D'],
     warn: ['rgba(245,158,11,.13)', '#B45309'],
@@ -524,7 +524,7 @@ export function ContenuContrat({ op, mode, partenaireId, onChange }: {
           <div style={{ flex: 1, minWidth: 160 }}>
             <code style={{ fontWeight: 700, fontSize: 12.5 }}>{bn.id}</code>
             <div style={{ fontSize: 11, color: MUT }}>
-              {bn.statut ?? '—'}{bn.montantTtc != null ? ` · ${bn.montantTtc} € TTC` : ''}{bn.date ? ` · ${new Date(`${bn.date}T12:00:00`).toLocaleDateString('fr-FR')}` : ''}
+              {libelleStatutBon(bn.statut, bn.factureNumero)}{bn.montantTtc != null ? ` · ${bn.montantTtc} € TTC` : ''}{bn.date ? ` · ${new Date(`${bn.date}T12:00:00`).toLocaleDateString('fr-FR')}` : ''}
             </div>
           </div>
           <Pastille ton={bn.factureNumero ? 'ok' : 'neutre'}>{bn.factureNumero ? `Facture ${bn.factureNumero}` : 'Non facturé'}</Pastille>
@@ -822,11 +822,11 @@ export function ContenuStations({ op, onStation }: { op: DonneesOperation; onSta
 /** Onglets communs de la fiche pro ET de la fiche partenaire rattachee a un pro (famille J). */
 export const ONGLETS_FICHE: { id: string; label: string; onglet?: OngletOperation }[] = [
   { id: 'infos', label: 'Infos' },
+  { id: 'c-contrat', label: 'Bons et factures', onglet: 'contrat' },
   { id: 'events', label: 'Ses stations', onglet: 'stations' },
   { id: 'c-lots', label: 'Lots & stock', onglet: 'lots' },
   { id: 'c-gagnants', label: 'Gagnants & billets', onglet: 'gagnants' },
   { id: 'c-comm', label: 'Emails & com', onglet: 'comm' },
-  { id: 'c-contrat', label: 'Contrat', onglet: 'contrat' },
   { id: 'qrliens', label: 'QR & Liens', onglet: 'qr' },
   { id: 'tracking', label: 'Tracking', onglet: 'tracking' },
   { id: 'crm', label: 'CRM', onglet: 'crm' },

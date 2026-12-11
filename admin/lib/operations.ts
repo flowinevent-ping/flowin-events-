@@ -664,6 +664,26 @@ export async function fetchSuiviOperation(op: Operation, proId: string): Promise
 
 /* ── Libelles d etat ───────────────────────────────────────────────────────── */
 
+/** Statut d un bon de commande, en clair. Un bon dont la facture existe n est plus un brouillon. */
+export function libelleStatutBon(statut: string | null | undefined, factureNumero?: string | null): string {
+  const s = (statut ?? '').toLowerCase()
+  if (s === 'signe' || s === 'signé' || s === 'valide') return 'Signé'
+  if (factureNumero) return 'Facturé'
+  if (s === 'envoye' || s === 'envoyé') return 'Envoyé'
+  if (s === 'brouillon') return 'Brouillon'
+  if (s === 'annule' || s === 'annulé') return 'Annulé'
+  return 'Non renseigné'
+}
+
+/** Paiement en clair. Sans donnee exploitable : « Non renseigné » (on ne devine pas). */
+export function libellePaiement(statut: string | null | undefined): 'Payé' | 'En attente' | 'Virement déclaré' | 'Non renseigné' {
+  const s = (statut ?? '').toLowerCase()
+  if (s === 'valide' || s === 'paye' || s === 'payee') return 'Payé'
+  if (s === 'en_attente' || s === 'attente' || s === 'pending') return 'En attente'
+  if (s === 'declare') return 'Virement déclaré'
+  return 'Non renseigné'
+}
+
 export function libelleStatut(s: string | null | undefined): string {
   switch (s) {
     case 'live': return 'En cours'
