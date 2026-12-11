@@ -80,6 +80,34 @@ h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
 .dec .pl{width:38px;height:38px;flex:none}
 h2{margin:16px 0 8px}
 .inst{font-size:13px;padding:10px 12px;margin-top:14px}
+
+/* 11/12 : accès en grandes tuiles, super events en haut, QR en vignettes (demande de Romain sur iPhone) */
+.acc{grid-template-columns:1fr 1fr;gap:10px}
+.acc a{flex-direction:row;align-items:center;gap:12px;padding:12px 14px;min-height:72px;text-align:left;border-radius:16px}
+.acc .ic{width:46px;height:46px;border-radius:13px;flex:none}
+.acc .ic svg{width:26px;height:26px}
+.acc b{font-size:16px;line-height:1.2}
+.ses{display:flex;flex-direction:column;gap:10px}
+.sev{background:#fff;border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:16px;padding:12px 14px}
+.sev .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.sev b{font-size:16.5px}
+.sev .e{font-size:12.5px;font-weight:800;border-radius:99px;padding:3px 9px;background:#EEF1F5;color:var(--mute);white-space:nowrap}
+.sev .e.c{background:#E3F4E8;color:#15703D}.sev .e.av{background:#FDEBDD;color:var(--orange)}
+.sev small{display:block;font-size:13.5px;color:var(--mute);margin-top:2px}
+.sev .a{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sev .a a{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;font-weight:800;font-size:14.5px;text-decoration:none;border:1.5px solid var(--orange);color:var(--orange);background:#fff}
+.sev .a a.p{background:var(--orange);color:#fff}
+.qrv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qrv button{display:flex;align-items:center;gap:12px;min-height:72px;padding:10px 12px;border-radius:16px;background:#fff;border:1px solid var(--line);color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}
+.qrv img{width:48px;height:48px;border-radius:6px;flex:none}
+.qrv b{font-size:15px;display:block}.qrv small{font-size:12.5px;color:var(--mute)}
+.qrm{position:fixed;inset:0;z-index:60;background:rgba(11,18,32,.88);display:flex;align-items:center;justify-content:center;padding:16px}
+.qrm[hidden]{display:none}
+.qrm .box{background:#fff;border-radius:20px;padding:18px;width:min(100%,380px);text-align:center}
+.qrm h3{font-size:18px;margin-bottom:4px}
+.qrm p{font-size:14px;color:var(--mute);margin-bottom:12px}
+.qrm img{width:min(72vw,280px);height:auto;display:block;margin:0 auto 14px}
+.qrm .btn.s{margin-top:8px}
 </style>
 </head>
 <body>
@@ -91,22 +119,24 @@ h2{margin:16px 0 8px}
     <a href="/admin-app.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span><b>Admin</b></a>
     <a href="/pro-app.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/><path d="M5 12v8h14v-8"/></svg></span><b>Espace pro</b></a>
     <a href="/joueur-app.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span><b>Joueur</b></a>
-    <a class="se" href="/se/se-nds-2026"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg></span><b>Super Event</b></a>
+    <a class="se" href="/dashboard/super-events"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg></span><b>Super Events</b></a>
   </div>
 
+  <h2 id="sesT" hidden>Super events</h2>
+  <div class="ses" id="ses"></div>
+
   <h2>Inviter</h2>
-  <div class="carte">
-    <div class="seg" role="tablist">
-      <button type="button" class="on" data-inv="pro" role="tab" aria-selected="true">Un pro</button>
-      <button type="button" data-inv="joueur" role="tab" aria-selected="false">Un participant</button>
-    </div>
-    <div class="qrgrand">
-      <img id="qrImg" src="/qr/invitation-pro.png" alt="QR code à faire flasher">
-      <small id="qrTxt">À flasher : création du compte pro et vidéos de présentation.</small>
-    </div>
+  <div class="qrv">
+    <button type="button" data-qr="pro"><img src="/qr/invitation-pro.png" alt=""><span><b>QR Pro</b><small>Création du compte</small></span></button>
+    <button type="button" data-qr="joueur"><img src="/qr/invitation-participant.png" alt=""><span><b>QR Participant</b><small>Application joueur</small></span></button>
+  </div>
+  <div class="qrm" id="qrm" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="qrmT">
+    <h3 id="qrmT"></h3><p id="qrTxt"></p>
+    <img id="qrImg" src="/qr/invitation-pro.png" alt="QR code à faire flasher">
     <button class="btn" type="button" id="partager"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 15V4M8 8l4-4 4 4"/></svg>Partager le lien</button>
     <p class="msg" id="msg" role="status"></p>
-  </div>
+    <button class="btn s" type="button" id="qrmx">Fermer</button>
+  </div></div>
 
   <h2>Découvrir Flowin</h2>
   <div class="dec">
@@ -153,14 +183,50 @@ h2{margin:16px 0 8px}
     joueur: { qr: '/qr/invitation-participant.png', txt: 'À flasher : application joueur (jeu de démonstration et espace joueur).', titre: 'Flowin Event', texte: 'Joue et tente de gagner des lots près de chez toi avec Flowin Event.', chemin: '/joueur-app.html?source=hub' }
   };
   var choix = 'pro';
-  var seg = document.querySelectorAll('[data-inv]');
-  for (var n = 0; n < seg.length; n++) seg[n].addEventListener('click', function () {
-    choix = this.getAttribute('data-inv');
-    for (var m = 0; m < seg.length; m++) { var on = seg[m] === this; seg[m].classList.toggle('on', on); seg[m].setAttribute('aria-selected', on ? 'true' : 'false'); }
+  INV.pro.nom = 'QR Pro'; INV.joueur.nom = 'QR Participant';
+  var qrm = document.getElementById('qrm');
+  var bq = document.querySelectorAll('[data-qr]');
+  for (var n = 0; n < bq.length; n++) bq[n].addEventListener('click', function () {
+    choix = this.getAttribute('data-qr');
+    document.getElementById('qrmT').textContent = INV[choix].nom;
     document.getElementById('qrImg').src = INV[choix].qr;
     document.getElementById('qrTxt').textContent = INV[choix].txt;
     msg.textContent = '';
+    qrm.hidden = false;
   });
+  document.getElementById('qrmx').addEventListener('click', function () { qrm.hidden = true; });
+  qrm.addEventListener('click', function (e) { if (e.target === qrm) qrm.hidden = true; });
+
+  /* Super events réels (lecture publique), les tests et le gabarit sont masqués. En cours, puis à venir, puis terminés. */
+  var SB = 'https://ywcqtupgoxfzkddqkztk.supabase.co/rest/v1/super_events?select=id,nom,date_d,date_f&order=date_d.desc';
+  var CLE = 'sb_publishable_yQcGyoh4UdlUCwA96RKSwg_3jMJVVb1';
+  function jour(d) { return d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : ''; }
+  function el(tag, cls, txt) { var x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; }
+  try {
+    fetch(SB, { headers: { apikey: CLE } }).then(function (r) { return r.ok ? r.json() : []; }).then(function (l) {
+      if (!l || !l.length) return;
+      var auj = new Date(); var a = auj.getFullYear() + '-' + ('0' + (auj.getMonth() + 1)).slice(-2) + '-' + ('0' + auj.getDate()).slice(-2);
+      var rang = function (s) { return (s.date_d && s.date_d > a) ? 1 : (s.date_f && s.date_f < a) ? 2 : 0; };
+      var vus = [];
+      for (var i = 0; i < l.length; i++) if (l[i].id.indexOf('se-test-') !== 0 && l[i].id !== 'se-master-superevent') vus.push(l[i]);
+      vus.sort(function (x, y) { return rang(x) - rang(y) || (x.date_d < y.date_d ? 1 : -1); });
+      var zone = document.getElementById('ses');
+      for (var k = 0; k < vus.length; k++) {
+        var s = vus[k], r = rang(s);
+        var c = el('div', 'sev'), t = el('div', 't');
+        t.appendChild(el('b', '', s.nom));
+        t.appendChild(el('span', 'e' + (r === 0 ? ' c' : r === 1 ? ' av' : ''), r === 0 ? 'En cours' : r === 1 ? 'À venir' : 'Terminé'));
+        c.appendChild(t);
+        c.appendChild(el('small', '', jour(s.date_d) + ' au ' + jour(s.date_f)));
+        var ac = el('div', 'a');
+        var v1 = el('a', 'p', 'Vue participant'); v1.href = '/se/' + encodeURIComponent(s.id);
+        var v2 = el('a', '', 'Fiche admin'); v2.href = '/dashboard/super-events';
+        ac.appendChild(v1); ac.appendChild(v2); c.appendChild(ac);
+        zone.appendChild(c);
+      }
+      if (vus.length) document.getElementById('sesT').hidden = false;
+    }).catch(function () {});
+  } catch (e) {}
   document.getElementById('partager').addEventListener('click', function () { var c = INV[choix]; inviter(c.titre, c.texte, c.chemin); });
 })();
 </script>
