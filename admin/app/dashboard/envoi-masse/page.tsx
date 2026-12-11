@@ -21,6 +21,8 @@ import { PageHeader, SectionHeader, EmptyState } from '@/components/dashboard/Da
 import { fetchGagnants, type GagnantRow } from '@/lib/dashboard'
 import { lienGmailBcc, lienWhatsApp, lotsEmail, TAILLE_LOT_EMAIL as TAILLE_LOT } from '@/lib/messaging'
 import { Ico } from '@/lib/proicons'
+import { fetchSuperEvents } from '@/lib/nds'
+import { superEventInitial } from '@/lib/operations'
 
 /* Meme etat a 3 valeurs que app/dashboard/gagnants/page.tsx -- ne pas
    reinventer un autre vocabulaire (Romain, 19/09 : « il faut le complet
@@ -40,6 +42,11 @@ export default function Page() {
   const [canal, setCanal] = useState<'email' | 'whatsapp'>('email')
   const [waReferent, setWaReferent] = useState('')
   const [objet, setObjet] = useState('')
+  /* Exemple d objet : le nom de l operation, lu en base (plus de « Nuits du Sud » en dur). */
+  const [nomOperation, setNomOperation] = useState('')
+  useEffect(() => {
+    fetchSuperEvents().then(l => { const id = superEventInitial(l); setNomOperation(l.find(s => s.id === id)?.nom ?? '') }).catch(() => {})
+  }, [])
   const [message, setMessage] = useState('')
   const [filtreOptin, setFiltreOptin] = useState(true)
   const [source, setSource] = useState('')
@@ -140,7 +147,7 @@ export default function Page() {
             {canal === 'email' && (
               <div className="sa-field">
                 <label className="sa-label">Objet</label>
-                <input className="sa-input" value={objet} onChange={e => setObjet(e.target.value)} placeholder="Merci d'avoir joué aux Nuits du Sud 2026 !" style={{ width: '100%' }} />
+                <input className="sa-input" value={objet} onChange={e => setObjet(e.target.value)} placeholder={nomOperation ? `Merci d’avoir joué : ${nomOperation}` : 'Merci d’avoir joué'} style={{ width: '100%' }} />
               </div>
             )}
             <div className="sa-field" style={{ marginTop: 10 }}>

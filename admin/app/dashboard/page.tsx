@@ -20,10 +20,12 @@ import { useRouter } from 'next/navigation'
 import { operationsReelles } from '@/lib/operations'
 import { useDashboard } from '@/contexts/DashboardContext'
 import { Ico } from '@/lib/proicons'
+import { ACCENT_ANIM, ACCENT_SUPER } from '@/lib/charte'
 import AlerteLotsRetires from '@/components/dashboard/AlerteLotsRetires'
 
-const COULEURS_VILLE = ['#2563EB', '#F59E0B', '#10B981', '#A855F7', '#BE123C']
-const COULEUR_HOMME = '#2563EB'
+/* Charte : bleu animation, orange super event, jamais de violet (lib/charte.ts). */
+const COULEURS_VILLE = [ACCENT_ANIM, '#F59E0B', '#10B981', ACCENT_SUPER, '#BE123C']
+const COULEUR_HOMME = ACCENT_ANIM
 const COULEUR_FEMME = '#DB2777'
 
 type Part = { label: string; n: number }

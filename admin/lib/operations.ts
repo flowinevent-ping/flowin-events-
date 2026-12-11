@@ -64,6 +64,26 @@ export function superEventsReels<T extends { id: string }>(liste: T[] | null | u
   return (liste ?? []).filter(s => s.id !== GABARIT_SE_ID && s.id.indexOf('se-test-') !== 0)
 }
 
+/**
+ * Le super event affiche par defaut sur un ecran du Super Admin (lots,
+ * resultats, CRM…). Jamais un identifiant ecrit en dur.
+ * Ordre : celui de l URL (?se=) s il existe ; sinon celui qui se joue
+ * aujourd hui ; sinon le plus recent termine (il a des resultats a montrer,
+ * un super event a venir affiche un ecran vide pris pour une panne) ; sinon
+ * le plus recent tout court. Gabarit et donnees de test exclus.
+ */
+export function superEventInitial<T extends { id: string; status?: string | null; date_d?: string | null; date_f?: string | null }>(
+  liste: T[] | null | undefined, seUrl?: string | null, aujourdhui: string = new Date().toISOString().slice(0, 10),
+): string {
+  const tous = liste ?? []
+  if (seUrl && tous.some(s => s.id === seUrl)) return seUrl
+  const reels = superEventsReels(tous).slice().sort((a, b) => String(b.date_d ?? '').localeCompare(String(a.date_d ?? '')))
+  const enCours = reels.find(s => s.status === 'live' || (!!s.date_d && !!s.date_f && s.date_d.slice(0, 10) <= aujourdhui && aujourdhui <= s.date_f.slice(0, 10)))
+  if (enCours) return enCours.id
+  const termine = reels.find(s => s.status === 'past')
+  return (termine ?? reels[0])?.id ?? ''
+}
+
 /* ── Libelles des modules (famille A) ──────────────────────────────────────── */
 
 const MODULES: Record<string, { nom: string }> = {

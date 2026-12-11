@@ -27,11 +27,10 @@
 .sa-sb-group-label{flex:1;text-align:left}
 .sa-sb-group-chevron{flex-shrink:0;opacity:.55;transition:transform .15s}
 .sa-sb-group[aria-expanded="true"] .sa-sb-group-chevron{transform:rotate(90deg)}
-.sa-sb-group.ton-se{color:#1B3A5C}
-.sa-sb-group.ton-ev{color:#0B7A4F}
-.sa-sb-group.ton-crm{color:#3B5CC4}
-.sa-sb-group.ton-out{color:#B45309}
-.sa-sb-group.ton-sys{color:#5a6b80}
+/* Charte : orange = Super events, bleu = Animations et Jeux, encre neutre pour le reste (= lib/charte.ts). */
+.sa-sb-group.ton-se{color:#C2410C}
+.sa-sb-group.ton-ev{color:#3B5CC4}
+.sa-sb-group.ton-crm,.sa-sb-group.ton-out,.sa-sb-group.ton-sys{color:#1B3A5C}
 .sa-sb-item{display:flex;align-items:center;gap:10px;padding:9px 22px;color:var(--sa-sb-text);cursor:pointer;width:100%;font-size:13px;font-weight:600;transition:all .15s;text-align:left;border:none;background:none;border-left:3px solid transparent}
 .sa-sb-item:hover{background:var(--sa-sb-hover);color:#2E4AA3}
 .sa-sb-item.active{background:#E8EDFA;color:#2E4AA3;border-left-color:var(--sa-accent);font-weight:800}
@@ -126,7 +125,7 @@
 .sa-chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:100px;font-size:11px;font-weight:700;background:var(--sa-subtle);color:var(--sa-muted)}
 .sa-chip.live{background:rgba(34,197,94,.12);color:#15803D}
 .sa-chip.warn{background:rgba(245,158,11,.12);color:#B45309}
-.sa-chip.purple{background:rgba(59,92,196,.12);color:#2B47A8}
+.sa-chip.accent{background:rgba(59,92,196,.12);color:#2B47A8}
 .sa-chip.muted{background:var(--sa-subtle);color:var(--sa-muted)}
 /* ── Buttons ── */
 .sa-btn{padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700;border:1.5px solid var(--sa-border);background:var(--sa-card);color:var(--sa-text);cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
@@ -215,7 +214,7 @@
 .sa-empty-title{font-size:16px;font-weight:700;margin-bottom:6px}
 .sa-empty-desc{font-size:13px;color:var(--sa-muted)}
 .sa-badge-pill{display:inline-flex;padding:2px 7px;border-radius:100px;font-size:9px;font-weight:700;text-transform:none}
-.sa-badge-pill.purple{background:rgba(59,92,196,.12);color:var(--sa-accent)}
+.sa-badge-pill.accent{background:rgba(59,92,196,.12);color:var(--sa-accent)}
 .sa-badge-pill.green{background:rgba(29,155,117,.12);color:#0F6E56}
 a{color:var(--sa-accent);text-decoration:none}
 a:hover{text-decoration:underline}

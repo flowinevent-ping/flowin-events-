@@ -24,6 +24,7 @@ import { supabase } from '@/lib/supabase'
 import { useDashboard } from '@/contexts/DashboardContext'
 import { PageHeader, KpiCard, SectionHeader, EmptyState } from '@/components/dashboard/DashboardUI'
 import ListeCRM, { type ColonneCRM } from '@/components/dashboard/ListeCRM'
+import { ACCENT_SUPER } from '@/lib/charte'
 import ZoneSuppressionSE from '@/components/dashboard/ZoneSuppressionSE'
 
 type Se = any
@@ -104,11 +105,12 @@ export default function OpsDetailClient({ se: seServeur, commerces: comServeur, 
   const parrBy = (nom: string) => parr.find((p) => (p.commerce || '').toLowerCase() === (nom || '').toLowerCase())
 
   async function savePrix() {
+    if (!landing?.id) return
     setSavingPrix(true); setPrixMsg('')
     try {
       const cur = landing?.pricing || {}
       const value = prix === '' ? null : Number(prix)
-      const { error } = await supabase.from('landings').update({ pricing: { ...cur, prix: value }, updated_at: new Date().toISOString() }).eq('id', 'ld-nds-2026')
+      const { error } = await supabase.from('landings').update({ pricing: { ...cur, prix: value }, updated_at: new Date().toISOString() }).eq('id', landing.id)
       setPrixMsg(error ? 'Erreur : ' + error.message : value == null ? 'Prix retiré (affiche « Sur demande »).' : `Prix enregistré : ${value} €.`)
     } catch (e: any) { setPrixMsg('Erreur : ' + (e?.message || e)) }
     setSavingPrix(false)
@@ -122,18 +124,25 @@ export default function OpsDetailClient({ se: seServeur, commerces: comServeur, 
       const sl = slug(f.nom) || 'commerce'
       const proId = `pro-${sl}-${rand}`
       const evId = `ev-${se.id}-${sl}-${rand}`.slice(0, 60)
-      const { error: e1 } = await supabase.from('pros').insert({ id: proId, nom: f.nom.trim(), ville: 'Vence', code_postal: '06140', secteur: f.categorie || 'Commerce', tel: f.tel || null, abonne: false })
+      /* Rien d impose (plus de Vence, 06140, theme « nds », violet) : ville et code postal
+         viennent du pro organisateur du super event, sinon restent vides ; le jeu est celui
+         du super event (toujours un tirage) ; couleur = orange Super Event de la charte. */
+      const { data: seBase } = await supabase.from('super_events').select('events,module,pro_id').eq('id', se.id).single()
+      const orgaId = (seBase as any)?.pro_id as string | null | undefined
+      const { data: orga } = orgaId
+        ? await supabase.from('pros').select('ville,code_postal').eq('id', orgaId).maybeSingle()
+        : { data: null }
+      const { error: e1 } = await supabase.from('pros').insert({ id: proId, nom: f.nom.trim(), ville: (orga as any)?.ville || null, code_postal: (orga as any)?.code_postal || null, secteur: f.categorie || 'Commerce', tel: f.tel || null, abonne: false })
       if (e1) throw e1
       const { error: e2 } = await supabase.from('events').insert({
-        id: evId, pro_id: proId, nom: f.nom.trim(), module: 'spin', status: 'upcoming', super_event_id: se.id,
-        couleur: '#8B5CF6', categorie: f.categorie || null, adresse: f.adresse || null,
+        id: evId, pro_id: proId, nom: f.nom.trim(), module: (seBase as any)?.module || 'tombola', status: 'upcoming', super_event_id: se.id,
+        couleur: ACCENT_SUPER, categorie: f.categorie || null, adresse: f.adresse || null,
         lat: f.lat ? Number(f.lat) : null, lng: f.lng ? Number(f.lng) : null,
         tel: f.tel || null, site_web: f.site_web || null, client_type: 'commerce',
-        cfg: { titre: se.nom, accent: '#8B5CF6', theme: 'nds' },
+        cfg: { titre: se.nom, accent: ACCENT_SUPER },
       })
       if (e2) throw e2
-      const { data: cur } = await supabase.from('super_events').select('events').eq('id', se.id).single()
-      const evs = Array.from(new Set([...(((cur as any)?.events) || []), evId]))
+      const evs = Array.from(new Set([...(((seBase as any)?.events) || []), evId]))
       await supabase.from('super_events').update({ events: evs }).eq('id', se.id)
       setAddMsg('Commerce ajouté. Rechargement…')
       setTimeout(() => location.reload(), 700)
@@ -210,7 +219,7 @@ export default function OpsDetailClient({ se: seServeur, commerces: comServeur, 
                 <button className="sa-btn primary" onClick={savePrix} disabled={savingPrix}>{savingPrix ? '…' : 'Enregistrer'}</button>
               </div>
               <div className="sa-muted" style={{ fontSize: 11.5, marginTop: 8 }}>
-                Piloté ici → la landing /nds l'affiche aussitôt (ISR 60 s). Vide = « Sur demande ».
+                Piloté ici : la landing de ce super event l’affiche aussitôt. Vide = « Sur demande ».
               </div>
               {prixMsg && <div style={{ fontSize: 12.5, color: 'var(--sa-accent)', marginTop: 8 }}>{prixMsg}</div>}
             </div>
@@ -240,7 +249,7 @@ export default function OpsDetailClient({ se: seServeur, commerces: comServeur, 
                   {lot.map(c => {
                     const fi = ficheDe(c)
                     const p = parrBy(c.nom)
-                    const festival = c.id === 'ev-nds-2026'
+                    const festival = c.id === String(se.id).replace(/^se-/, 'ev-') /* station principale du super event */
                     return (
                       <button key={c.id} className="sa-vign" onClick={() => openDrawer('event', c.id)} title={`Ouvrir ${c.nom}`}>
                         <div className="logo" style={{ borderColor: c.couleur || 'var(--sa-border)' }}>
