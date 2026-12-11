@@ -290,3 +290,15 @@ export async function fetchStatsQr(eventIds: string[]): Promise<StatQr[]> {
   })
   return out.sort((a, b) => b.flashs + b.parties - (a.flashs + a.parties))
 }
+
+/** « D'où viennent vos joueurs » (10/12) : joueurs par canal. QR papier = QR physiques et lien principal sans QR
+ *  tracé (le QR imprimé de la station) ; lien digital = QR digitaux (`reseaux-*`) ; parrainage à part. */
+export function partsProvenance(lignes: StatQr[]): { valeur: string; n: number }[] {
+  let papier = 0, digital = 0, parrainage = 0
+  lignes.forEach(l => {
+    if (l.source === 'parrainage') parrainage += l.joueurs
+    else if (l.type === 'digital') digital += l.joueurs
+    else papier += l.joueurs
+  })
+  return [{ valeur: 'QR papier', n: papier }, { valeur: 'Lien digital', n: digital }, { valeur: 'Parrainage', n: parrainage }].filter(p => p.n > 0)
+}
