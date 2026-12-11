@@ -38,6 +38,26 @@ export function chargerMapLibre(): Promise<any> {
   return window.__maplibreLoading
 }
 
+/**
+ * Attribution repliée dès l'affichage : MapLibre l'ouvre en grand au chargement, et sur un téléphone le
+ * bandeau couvre le bas de la carte (un repère était caché dessous). Elle reste sur la carte, derrière
+ * le bouton « i » en bas à droite : un toucher l'affiche (OpenFreeMap, OpenMapTiles, OpenStreetMap).
+ */
+export function replierAttribution(map: any, conteneur: HTMLElement | null): void {
+  if (!map || !conteneur) return
+  let fait = false
+  const replier = () => {
+    if (fait) return
+    const a = conteneur.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show')
+    if (!a) return
+    a.classList.remove('maplibregl-compact-show')
+    a.removeAttribute('open')
+    fait = true
+  }
+  map.on('sourcedata', replier)
+  map.on('idle', replier)
+}
+
 /** Distance en mètres (haversine). */
 export function distanceM(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const R = 6371000, r = Math.PI / 180

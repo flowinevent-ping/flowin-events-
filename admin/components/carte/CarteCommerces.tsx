@@ -16,7 +16,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { COULEUR_TYPE, LIBELLE_TYPE, filtrer, type CommerceCarte, type FiltreCarte } from '@/lib/carteReseau'
 import { libelleModule } from '@/lib/operations'
 import { creerRepere, marquerChoisi } from './repere'
-import { CENTRE_VENCE, STYLE_CARTE, chargerMapLibre, distanceM, itineraires, libelleDistance, minutesAPied } from './maplibre'
+import { replierAttribution, CENTRE_VENCE, STYLE_CARTE, chargerMapLibre, distanceM, itineraires, libelleDistance, minutesAPied } from './maplibre'
 import { ORANGE_FLASH, tempsRestant } from '@/lib/offresFlash'
 
 /* Offres flash (09/12/2026) : filtre « Flash » (affiché seulement s'il y en a), pastille sur le repère, fiche dédiée. */
@@ -72,6 +72,7 @@ export default function CarteCommerces({ commerces, mode, hauteur = 420 }: {
         map.touchZoomRotate.disableRotation()
         map.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right')
         carte.current = map
+        replierAttribution(map, boite.current)
         map.on('load', () => { if (!annule) setEtat('ok') })
         map.on('error', () => { /* tuile manquante : sans effet sur l'usage */ })
       } catch { setEtat('erreur') }

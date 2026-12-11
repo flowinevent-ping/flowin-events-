@@ -119,10 +119,11 @@ export default function Drawer() {
         {/* 11/12 (Romain) : « ← Retour » toujours visible en haut à gauche ; fiche précédente, sinon la page. */}
         {(
           <button
+            type="button"
             data-retour-fiche
             onClick={drawerCanGoBack ? goBackDrawer : closeDrawer}
             /* 11/12 : le bouton flottait sur le titre de la fiche (capture de Romain). Il a maintenant sa propre ligne. */
-            style={{ alignSelf: 'flex-start', flex: 'none', margin: '10px 14px 0', minHeight: 44, background: 'var(--sa-card)', border: '1px solid var(--sa-border)', borderRadius: 8, padding: '6px 14px', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
+            style={{ alignSelf: 'flex-start', flex: 'none', margin: '10px 14px 0', minHeight: 44, background: 'var(--sa-card)', border: '1px solid var(--sa-border)', borderRadius: 8, padding: '6px 14px', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, color: 'var(--sa-text)', fontFamily: 'inherit' }}
           >
             ← Retour
           </button>

@@ -99,7 +99,7 @@ export function GrandChiffre({ label, n, sous, teinte = TEINTE_SUPER }: { label:
 
 /* ── Tuile de chiffre et mini-barre ──────────────────────────────────────────── */
 
-export interface ChiffreTel { n: number | string | null | undefined; lbl: string; icone?: string; couleur?: string }
+export interface ChiffreTel { n: number | string | null | undefined; lbl: string; icone?: string; couleur?: string; /** La tuile ouvre la liste qu'elle compte. */ onClick?: () => void }
 
 /** Un chiffre clé dans une tuile de couleur, avec son pictogramme. `onClick` : la tuile ouvre la liste. */
 export function TuileChiffre({ c, defaut = COULEUR.marine, onClick, sous, grand }: { c: ChiffreTel; defaut?: string; onClick?: () => void; sous?: string; grand?: boolean }) {
@@ -115,7 +115,8 @@ export function TuileChiffre({ c, defaut = COULEUR.marine, onClick, sous, grand 
     </>
   )
   const st: CSSProperties = { display: 'block', minWidth: 0, textAlign: 'left', border: 0, borderRadius: 14, padding: grand ? '10px 10px' : '8px 7px', background: fond(couleur), fontFamily: 'inherit', boxSizing: 'border-box', width: '100%' }
-  if (onClick) return <button type="button" data-chiffre={c.lbl} onClick={onClick} style={{ ...st, cursor: 'pointer' }}>{contenu}</button>
+  const clic = onClick ?? c.onClick
+  if (clic) return <button type="button" data-chiffre={c.lbl} aria-label={`${c.n == null ? '' : c.n} ${c.lbl}, voir la liste`} onClick={clic} style={{ ...st, cursor: 'pointer' }}>{contenu}</button>
   return <div data-chiffre={c.lbl} style={st}>{contenu}</div>
 }
 
@@ -304,7 +305,7 @@ export function HeroFiche({ teinte = TEINTE_SUPER, visuel, titre, lignes, acces,
   teinte?: Teinte
   visuel: ReactNode
   titre: string
-  lignes: (string | null | undefined | false)[]
+  lignes: ReactNode[]
   acces: ActionTel[]
   titreAcces?: string
   fermer: () => void

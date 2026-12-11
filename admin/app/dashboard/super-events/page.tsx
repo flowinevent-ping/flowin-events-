@@ -16,6 +16,7 @@ import { PageHeader, SectionHeader, EmptyState } from '@/components/dashboard/Da
 import { OngletsKanban, useOngletKanban, periodeFr, ChiffresCarte, type ColonneKanban } from '@/components/dashboard/KanbanOnglets'
 import { Ico } from '@/lib/proicons'
 import LogoSuperEvent from '@/components/dashboard/LogoSuperEvent'
+import { clesComptesSuperEvent } from '@/components/dashboard/TraficStation'
 import { ActionsSuperEvent, usePartiesReelles } from '@/components/dashboard/AccesSuperAdmin'
 import { CarteTel, FeuilleActions, Pilule, COULEUR, TEINTE_SUPER, accesSuperEvent, useTelephone, type ActionTel, type Etat } from '@/components/dashboard/SaMobile'
 import {
@@ -221,13 +222,7 @@ export default function Page() {
                   const proVue = se.pro_id ?? seEvents.find(e => e.pro_id)?.pro_id ?? null
                   /* Comptes du super event, comme dans la fiche : organisateur, pros des stations, partenaires
                      rattaches (un commerce a la fois partenaire et pro ne compte qu une fois). */
-                  const comptes = new Set<string>()
-                  if (se.pro_id) comptes.add('pro:' + se.pro_id)
-                  seEvents.forEach(e => { if (e.pro_id) comptes.add('pro:' + e.pro_id) })
-                  partenaires.filter(pt => pt.super_event_id === se.id).forEach(pt => {
-                    const p = pros.find(x => x.partenaire_id === pt.id)
-                    comptes.add(p ? 'pro:' + p.id : 'pt:' + pt.id)
-                  })
+                  const comptes = new Set<string>(clesComptesSuperEvent(se.id, se.pro_id, seEvents, partenaires, pros).map(c => c.cle))
                   const colonnes: { cle: EtatStation; titre: string }[] = [
                     { cle: 'live', titre: 'En cours' },
                     { cle: 'upcoming', titre: 'À venir' },
@@ -263,8 +258,8 @@ export default function Page() {
                                         <div
                                           key={ev.id}
                                           role="button" tabIndex={0}
-                                          onClick={() => openDrawer('event', ev.id)}
-                                          onKeyDown={e => { if (e.key === 'Enter') openDrawer('event', ev.id) }}
+                                          onClick={() => openDrawer('event', ev.id, 'stats')}
+                                          onKeyDown={e => { if (e.key === 'Enter') openDrawer('event', ev.id, 'stats') }}
                                           style={{ background: 'var(--sa-subtle)', border: '1px solid var(--sa-border)', borderRadius: 10, padding: '8px 10px', cursor: 'pointer', minHeight: 44, boxSizing: 'border-box' }}
                                         >
                                           <div style={{ fontWeight: 700, fontSize: 14, overflowWrap: 'anywhere' }}>{ev.nom}</div>
@@ -310,10 +305,11 @@ export default function Page() {
                       <CarteTel key={se.id} attributs={{ 'data-vignette-se': se.id }} teinte={TEINTE_SUPER} titrePlus={se.nom}
                         visuel={<LogoSuperEvent se={se} taille={44} />} nom={se.nom} sous={periodeFr(se.date_d, se.date_f) || 'Dates non renseignées'} etats={etats}
                         chiffres={[
-                          { n: seEvents.length, lbl: seEvents.length > 1 ? 'stations' : 'station', icone: 'pin', couleur: COULEUR.se },
-                          { n: comptes.size, lbl: comptes.size > 1 ? 'pros' : 'pro', icone: 'building', couleur: COULEUR.marine },
-                          { n: joueursSe[se.id], lbl: (joueursSe[se.id] ?? 0) > 1 ? 'joueurs' : 'joueur', icone: 'users', couleur: COULEUR.anim },
-                          { n: traficSe[se.id]?.flashs, lbl: 'passages', icone: 'scan', couleur: COULEUR.vert },
+                          /* Chaque tuile ouvre la liste qu'elle compte, dans la fiche (11/12). */
+                          { n: seEvents.length, lbl: seEvents.length > 1 ? 'stations' : 'station', icone: 'pin', couleur: COULEUR.se, onClick: () => openDrawer('superevent', se.id, 'stations') },
+                          { n: comptes.size, lbl: comptes.size > 1 ? 'pros' : 'pro', icone: 'building', couleur: COULEUR.marine, onClick: () => openDrawer('superevent', se.id, 'pros') },
+                          { n: joueursSe[se.id], lbl: (joueursSe[se.id] ?? 0) > 1 ? 'joueurs' : 'joueur', icone: 'users', couleur: COULEUR.anim, onClick: () => openDrawer('superevent', se.id, 'joueurs') },
+                          { n: traficSe[se.id]?.flashs, lbl: 'passages', icone: 'scan', couleur: COULEUR.vert, onClick: () => openDrawer('superevent', se.id, 'jeu') },
                         ]}
                         barre={traficSe[se.id] ? { papier: traficSe[se.id].physique, digital: traficSe[se.id].digital } : null}
                         ouvrir={{ label: 'Ouvrir', onClick: () => openDrawer('superevent', se.id) }}
@@ -346,9 +342,9 @@ export default function Page() {
                       )}
 
                       <ChiffresCarte chiffres={[
-                        { n: seEvents.length, lbl: seEvents.length > 1 ? 'stations' : 'station' },
-                        { n: comptes.size, lbl: comptes.size > 1 ? 'pros' : 'pro' },
-                        { n: joueursSe[se.id], lbl: (joueursSe[se.id] ?? 0) > 1 ? 'joueurs' : 'joueur' },
+                        { n: seEvents.length, lbl: seEvents.length > 1 ? 'stations' : 'station', onClick: () => openDrawer('superevent', se.id, 'stations') },
+                        { n: comptes.size, lbl: comptes.size > 1 ? 'pros' : 'pro', onClick: () => openDrawer('superevent', se.id, 'pros') },
+                        { n: joueursSe[se.id], lbl: (joueursSe[se.id] ?? 0) > 1 ? 'joueurs' : 'joueur', onClick: () => openDrawer('superevent', se.id, 'joueurs') },
                       ]} />
 
                       <button type="button" className="sa-kc-principal" data-ouvrir-fiche onClick={() => openDrawer('superevent', se.id)}>

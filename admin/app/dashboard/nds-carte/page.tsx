@@ -32,6 +32,7 @@ import { fetchSuperEvents, superEventParDefaut, type SuperEvent } from '@/lib/nd
 import { superEventsReels } from '@/lib/operations'
 
 import { usePorteeInitiale } from '@/lib/portee'
+import { useDashboard } from '@/contexts/DashboardContext'
 interface Point {
   id: string
   nom: string
@@ -81,6 +82,9 @@ export default function Page() {
      sur un super event ecrit en dur, meme ouvert depuis la fiche d un autre. */
   const [se, setSe] = useState<string>('')
   const porteeUrl = usePorteeInitiale()
+  const { openDrawer } = useDashboard()
+  /* Ligne touchée dans la liste : son point grossit et la carte s'y recentre. */
+  const [choisi, setChoisi] = useState<string | null>(null)
   const [supers, setSupers] = useState<SuperEvent[] | null>(null)
   useEffect(() => { if (porteeUrl.se) setSe(porteeUrl.se) }, [porteeUrl.se])
   useEffect(() => {
@@ -149,26 +153,21 @@ export default function Page() {
   }
 
   return (
-    <div className="sa-page">
+    /* Super Event = orange (bleu = animations) : onglets et boutons de cette page. */
+    <div className="sa-page" data-carte-se style={{ ['--sa-accent' as string]: '#C2410C', ['--sa-accent-dark' as string]: '#9A3412' } as React.CSSProperties}>
       <PageHeader
         title="Carte du super event"
-        subtitle={`${courant?.nom ?? (se || 'Aucun super event')} — stations et commerces partenaires`}
+        subtitle={courant?.nom ?? (se || 'Aucun super event')}
         actions={<button className="sa-btn" onClick={recharger}>Recharger</button>}
       />
 
-      {/* Une carte PAR super event : sans ce choix, les stations de deux
-          operations distinctes se superposaient sur la meme carte. */}
+      {/* Une carte PAR super event. Le choix est une liste déroulante : la rangée de boutons défilait de côté sur téléphone. */}
       {choix.length > 1 && (
-        <div className="sa-defile" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
-          <span style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--sa-muted)', marginRight: 4 }}>
-            Super event
-          </span>
-          {choix.map(x => (
-            <button key={x.id} className={`sa-btn sm${se === x.id ? ' primary' : ''}`} onClick={() => setSe(x.id)}>
-              {x.nom}
-            </button>
-          ))}
-        </div>
+        <select aria-label="Super event" data-choix-se value={se} onChange={e => setSe(e.target.value)}
+          style={{ display: 'block', width: '100%', maxWidth: 420, minHeight: 44, marginBottom: 12, padding: '0 10px', border: '1px solid var(--sa-border)', borderRadius: 10, background: 'var(--sa-card)', color: 'var(--sa-text)', fontFamily: 'inherit', fontSize: 14, fontWeight: 700 }}>
+          {!courant && <option value="">Choisir un super event</option>}
+          {choix.map(x => <option key={x.id} value={x.id}>{x.nom}</option>)}
+        </select>
       )}
 
       <div style={{ display: 'inline-flex', gap: 4, background: 'var(--sa-card)', border: '1px solid var(--sa-border)', borderRadius: 10, padding: 4, marginBottom: 12 }}>
@@ -184,10 +183,8 @@ export default function Page() {
         ))}
       </div>
 
-      <div style={{ fontSize: 11.5, color: 'var(--sa-muted)', marginBottom: 10, lineHeight: 1.5 }}>
-        <b>{places.length} placé{places.length > 1 ? 's' : ''}</b> sur {points.length} ·{' '}
-        <b>{aPlacer.length} à placer</b>. Glisse un point pour enregistrer sa position ;
-        « Placer » pose un point sans position au centre de la carte, à ajuster ensuite.
+      <div data-aide-carte style={{ fontSize: 13, color: 'var(--sa-muted)', marginBottom: 10, lineHeight: 1.4 }}>
+        <b>{places.length} placé{places.length > 1 ? 's' : ''}</b> sur {points.length}{aPlacer.length > 0 && <> · <b>{aPlacer.length} à placer</b></>}. Glisse un point pour le déplacer.
       </div>
 
       {message && (
@@ -195,14 +192,17 @@ export default function Page() {
       )}
 
       <style>{`.nds-carte-grille{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start}
-@media (max-width:760px){.nds-carte-grille{grid-template-columns:minmax(0,1fr)}.nds-carte-grille>div:first-child{height:420px!important}}`}</style>
+@media (max-width:760px){.nds-carte-grille{grid-template-columns:minmax(0,1fr)}.nds-carte-grille>div:first-child{height:420px!important}
+/* Téléphone : la liste suit la page (plus de zone qui défile dans la page : son haut paraissait coupé). */
+.nds-carte-grille>div[data-liste-carte]{max-height:none!important;overflow:visible!important}}`}</style>
       <div className="nds-carte-grille">
         <div style={{ height: 540, borderRadius: 14, overflow: 'hidden', border: '1px solid var(--sa-border)', position: 'relative', zIndex: 0 }}>
-          <SuperEventMap lieux={lieux} height="100%" reperes editable onMove={deplacer} centreRef={centreRef} />
+          <SuperEventMap lieux={lieux} height="100%" reperes editable onMove={deplacer} centreRef={centreRef} selId={choisi}
+            onSelect={couche === 'stations' ? (id => openDrawer('event', id, 'stats')) : (id => openDrawer('partenaire', id))} />
         </div>
 
-        <div style={{ background: 'var(--sa-card)', border: '1px solid var(--sa-border)', borderRadius: 14, padding: 14, maxHeight: 540, overflow: 'auto' }}>
-          <div style={{ fontSize: 12.5, fontWeight: 800, marginBottom: 9 }}>
+        <div data-liste-carte style={{ background: 'var(--sa-card)', border: '1px solid var(--sa-border)', borderRadius: 14, padding: 14, maxHeight: 540, overflow: 'auto' }}>
+          <div style={{ fontSize: 14, fontWeight: 800, marginBottom: 4 }}>
             {couche === 'stations' ? 'Stations' : 'Partenaires'}
           </div>
 
@@ -217,19 +217,23 @@ export default function Page() {
             return (
               <div
                 key={p.id}
+                data-point-liste={p.id}
                 style={{
-                  display: 'flex', alignItems: 'center', gap: 7,
-                  marginBottom: 8, paddingBottom: 8, borderBottom: '1px solid var(--sa-border)',
+                  display: 'flex', alignItems: 'center', gap: 7, minHeight: 44,
+                  borderBottom: '1px solid var(--sa-border)',
                 }}
               >
                 <span
                   aria-hidden
                   style={{
                     width: 9, height: 9, borderRadius: '50%', flex: 'none',
-                    background: place ? (couche === 'stations' ? '#5B79E0' : '#F5B544') : 'var(--sa-border)',
+                    background: place ? '#C2410C' : 'var(--sa-border)',
                   }}
                 />
-                <span style={{ flex: 1, fontSize: 12, fontWeight: 600 }}>{p.nom}</span>
+                {place
+                  ? <button type="button" aria-pressed={choisi === p.id} onClick={() => setChoisi(choisi === p.id ? null : p.id)}
+                      style={{ flex: 1, minWidth: 0, minHeight: 44, border: 0, background: 'none', padding: 0, textAlign: 'left', fontFamily: 'inherit', fontSize: 14, fontWeight: choisi === p.id ? 800 : 600, color: choisi === p.id ? 'var(--sa-accent)' : 'var(--sa-text)', cursor: 'pointer', overflowWrap: 'anywhere' }}>{p.nom}</button>
+                  : <span style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 600, overflowWrap: 'anywhere' }}>{p.nom}</span>}
                 {!place && (
                   <button className="sa-btn sm" style={{ minHeight: 44 }} onClick={() => placerAuCentre(p.id)}>Placer</button>
                 )}

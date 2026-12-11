@@ -1,7 +1,8 @@
 'use client'
 
 import { cibleJeu } from '@/lib/qrPermalien'
-import { usePartiesReelles, QrVignettes, VueDirect } from './AccesSuperAdmin'
+import { usePartiesReelles, QrVignettes } from './AccesSuperAdmin'
+import TraficStation from './TraficStation'
 import { useState, useMemo, useEffect } from 'react'
 import { useDashboard } from '@/contexts/DashboardContext'
 import { upsertEvent, deleteEvent, fetchEventParticipants, fetchGagnants, type GagnantRow } from '@/lib/dashboard'
@@ -239,7 +240,8 @@ export default function EventDrawer() {
     ...(ev.module === 'spin' ? [{ id: 'jeu', label: 'Contenu du jeu', badge: segments.length }] : []),
     ...(isQuizFamily ? [{ id: 'jeu', label: 'Contenu du jeu', badge: totalDispo }] : []),
     ...(ev.module === 'vote' ? [{ id: 'jeu', label: 'Contenu du jeu', badge: manches.length }] : []),
-    { id: 'stats', label: 'Stats' },
+    /* 11/12 : l'onglet porte le trafic de la station (ouvert depuis la liste des stations et depuis la carte). */
+    { id: 'stats', label: 'Trafic' },
     { id: 'participants', label: 'Participants', badge: partiesReelles?.get(ev.id) ?? (participants.length || undefined) },
     { id: 'lots', label: 'Lots', badge: gagnants.length || evLots.length },
     { id: 'qr', label: 'QR' },
@@ -582,7 +584,7 @@ export default function EventDrawer() {
         {drawer.tab === 'stats' && (
           <>
             {/* Vue en direct : vrais chiffres calculés en base, jamais les compteurs périmés de l'animation. */}
-            <VueDirect eventIds={[ev.id]} seId={ev.super_event_id} enLigne={{ live: ev.status === 'live' ? 1 : 0, total: 1 }} />
+            <TraficStation eventId={ev.id} seId={ev.super_event_id} enLigne={{ live: ev.status === 'live' ? 1 : 0, total: 1 }} lots={lots} partenaires={partenaires} />
             <div className="sa-kpi-grid-2" style={{ padding: '12px 0 0' }}>
               {participants.length > 0 && <div className="sa-kpi"><div className="sa-kpi-val">{participants.filter(j => j.optin).length}</div><div className="sa-kpi-lbl">Opt-in</div></div>}
               {gagnants.length > 0 && <div className="sa-kpi"><div className="sa-kpi-val">{gagnants.length}</div><div className="sa-kpi-lbl">Gagnants</div></div>}
