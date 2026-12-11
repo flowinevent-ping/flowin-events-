@@ -13,7 +13,7 @@ import {
 import type { FlowinPartenaire, FlowinEvent } from '@/lib/types'
 import { Ico } from '@/lib/proicons'
 import { uploaderLogo, redimensionnerImage } from '@/lib/upload'
-import { OngletOperationsSA, ONGLETS_FICHE } from '@/components/operations/BlocsOperations'
+import { OngletOperationsSA, ONGLETS_FICHE, EncartPin } from '@/components/operations/BlocsOperations'
 import { useMailGagnant } from '@/lib/mailGagnant'
 
 const dateHeureFr = (iso: string | null) =>
@@ -405,18 +405,7 @@ export default function PartenaireDrawer({ partenaireId, tab, onTab, inline = fa
         {(tabActif === 'gagnants' || tabActif === 'c-gagnants') && !parOperation && (
           <>
             <SectionHeader>Code de validation en caisse</SectionHeader>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14, background: '#fff8ea', border: '1px solid #f2e1b6', borderRadius: 12, padding: '14px 16px', marginBottom: 10 }}>
-              <div>
-                <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: '.09em', textTransform: 'uppercase', color: '#a1690a' }}>PIN du commerce</div>
-                <div style={{ fontFamily: 'ui-monospace,Menlo,monospace', fontSize: 26, fontWeight: 800, letterSpacing: 7, color: '#23142c', marginTop: 4 }}>
-                  {(p as unknown as Record<string, string>).code_pin ?? '—'}
-                </div>
-              </div>
-              {(p as unknown as Record<string, string>).code_pin && (
-                <button className="sa-btn sm" style={{ marginLeft: 'auto' }}
-                  onClick={() => navigator.clipboard?.writeText(String((p as unknown as Record<string, string>).code_pin))}><Ico k="copy" size={12} style={{ marginRight: 4 }} />Copier</button>
-              )}
-            </div>
+            <EncartPin partenaireId={p.id} />
             <div style={{ fontSize: 11.5, color: 'var(--sa-muted)', marginBottom: 16 }}>
               Confidentiel. Le commerçant le saisit pour valider un billet. À ne jamais afficher côté client.
             </div>

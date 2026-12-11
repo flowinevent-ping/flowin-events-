@@ -277,7 +277,8 @@ export interface DonneesOperation extends Operation {
 
 export interface PartenaireMin {
   id: string; nom: string; email: string | null; super_event_id: string | null
-  code_pin: string | null; lots: unknown
+  /* PIN caisse : plus ici (10/12/2026). Lu dans le navigateur par lib/pinCommerce.ts (session exigée). */
+  lots: unknown
   offre: string | null; montant_sponsoring: number | null; paiement_mode: string | null
   statut_paiement: string | null; facture_emise: boolean | null
 }
@@ -358,7 +359,7 @@ export async function fetchOperationsPro(proId: string): Promise<OperationsPro> 
   const [partRes, lotsRes, tirSeRes, tirEvRes, stockRes, bonsRes] = await Promise.all([
     partenaireId
       ? db.from('partenaires')
-        .select('id,nom,email,super_event_id,code_pin,lots,offre,montant_sponsoring,paiement_mode,statut_paiement,facture_emise')
+        .select('id,nom,email,super_event_id,lots,offre,montant_sponsoring,paiement_mode,statut_paiement,facture_emise')
         .eq('id', partenaireId).maybeSingle()
       : Promise.resolve({ data: null }),
     evIds.length
