@@ -12,8 +12,9 @@ import {
 } from '@/lib/nds'
 import type { FlowinPartenaire, FlowinEvent } from '@/lib/types'
 import { Ico } from '@/lib/proicons'
+import { CHARTE } from '@/lib/charte'
 import { uploaderLogo, redimensionnerImage } from '@/lib/upload'
-import { OngletOperationsSA, ONGLETS_FICHE } from '@/components/operations/BlocsOperations'
+import { OngletOperationsSA, ONGLETS_FICHE, EncartPin } from '@/components/operations/BlocsOperations'
 import { useMailGagnant } from '@/lib/mailGagnant'
 
 const dateHeureFr = (iso: string | null) =>
@@ -188,7 +189,7 @@ export default function PartenaireDrawer({ partenaireId, tab, onTab, inline = fa
   }
   const modeLabel = (m?: string | null) => (m ? (PAIEMENT_MODES[m] || m) : '—')
 
-  const typeChip = p.type === 'National' ? 'purple' : p.type === 'Récurrent' ? 'live' : 'past'
+  const typeChip = p.type === 'National' ? 'accent' : p.type === 'Récurrent' ? 'live' : 'past'
 
   /* Meme decoupage que le monolithe : 6 onglets, sans doublon.
      Les events sont dans Infos (ils decrivent le partenaire, pas une action a part). */
@@ -257,7 +258,7 @@ export default function PartenaireDrawer({ partenaireId, tab, onTab, inline = fa
                 <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                   <span className={`sa-chip ${p.actif !== false ? 'live' : ''}`}>{p.actif !== false ? 'Actif' : 'Inactif'}</span>
                   <span className="sa-chip">{p.visible !== false ? 'Visible' : 'Masqué'}</span>
-                  {p.en_avant && <span className="sa-chip purple" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Ico k="star" size={11} />En avant</span>}
+                  {p.en_avant && <span className="sa-chip accent" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Ico k="star" size={11} />En avant</span>}
                 </span>
               } />
             </div>
@@ -347,9 +348,9 @@ export default function PartenaireDrawer({ partenaireId, tab, onTab, inline = fa
                 </label>
               ))}
             </div>
-            <SectionHeader>Présence parcours joueurs <span className="sa-badge-pill purple">bottom sheet</span></SectionHeader>
+            <SectionHeader>Présence parcours joueurs <span className="sa-badge-pill accent">bottom sheet</span></SectionHeader>
             <div className="sa-field"><label className="sa-label">Description</label><textarea className="sa-input" rows={2} value={form.description ?? ''} onChange={ff('description')} /></div>
-            <div className="sa-field"><label className="sa-label">Texte promo (bandeau violet)</label><input className="sa-input" value={form.promo_text ?? ''} onChange={ff('promo_text')} /></div>
+            <div className="sa-field"><label className="sa-label">Texte promo (bandeau)</label><input className="sa-input" value={form.promo_text ?? ''} onChange={ff('promo_text')} /></div>
             <SectionHeader>Réseaux & contact <span className="sa-badge-pill green">liens parcours</span></SectionHeader>
             <div style={{ background: 'rgba(29,155,117,.06)', border: '1px solid rgba(29,155,117,.15)', borderRadius: 10, padding: '10px 12px', marginBottom: 14 }}>
               {([['site_web', 'Site web', 'globe'], ['instagram', 'Instagram', 'instagram'], ['facebook', 'Facebook', 'facebook']] as [keyof FlowinPartenaire, string, string][]).map(([k, l, ic]) => (
@@ -405,18 +406,7 @@ export default function PartenaireDrawer({ partenaireId, tab, onTab, inline = fa
         {(tabActif === 'gagnants' || tabActif === 'c-gagnants') && !parOperation && (
           <>
             <SectionHeader>Code de validation en caisse</SectionHeader>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14, background: '#fff8ea', border: '1px solid #f2e1b6', borderRadius: 12, padding: '14px 16px', marginBottom: 10 }}>
-              <div>
-                <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: '.09em', textTransform: 'uppercase', color: '#a1690a' }}>PIN du commerce</div>
-                <div style={{ fontFamily: 'ui-monospace,Menlo,monospace', fontSize: 26, fontWeight: 800, letterSpacing: 7, color: '#23142c', marginTop: 4 }}>
-                  {(p as unknown as Record<string, string>).code_pin ?? '—'}
-                </div>
-              </div>
-              {(p as unknown as Record<string, string>).code_pin && (
-                <button className="sa-btn sm" style={{ marginLeft: 'auto' }}
-                  onClick={() => navigator.clipboard?.writeText(String((p as unknown as Record<string, string>).code_pin))}><Ico k="copy" size={12} style={{ marginRight: 4 }} />Copier</button>
-              )}
-            </div>
+            <EncartPin partenaireId={p.id} />
             <div style={{ fontSize: 11.5, color: 'var(--sa-muted)', marginBottom: 16 }}>
               Confidentiel. Le commerçant le saisit pour valider un billet. À ne jamais afficher côté client.
             </div>
@@ -454,7 +444,7 @@ export default function PartenaireDrawer({ partenaireId, tab, onTab, inline = fa
                   <b style={{ fontSize: 13 }}>{g.etat === 'a_confirmer' ? 'À attribuer' : (g.joueur_nom ?? '—')}</b>
                   <span style={{ fontSize: 11.5, color: 'var(--sa-muted)' }}> · {g.lot_nom}</span>
                 </span>
-                <span style={{ fontFamily: 'ui-monospace,Menlo,monospace', fontSize: 11.5, fontWeight: 700, color: '#2563EB' }}>{g.ticket_code ?? '—'}</span>
+                <span style={{ fontFamily: 'ui-monospace,Menlo,monospace', fontSize: 11.5, fontWeight: 700, color: CHARTE.accent }}>{g.ticket_code ?? '—'}</span>
                 <div>
                   <ChipEtat etat={g.etat as 'a_confirmer' | 'confirme' | 'retire'} />
                   {g.etat === 'retire' && dateHeureFr(g.retire_at) && (

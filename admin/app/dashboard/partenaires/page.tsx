@@ -38,7 +38,7 @@ function PartenairesContenu() {
     },
     {
       id: 'type', label: 'Catégorie', valeur: p => p.type, largeur: 110,
-      rendu: p => p.type ? <span className={`sa-chip${p.type === 'National' ? ' purple' : ''}`}>{p.type}</span> : '—',
+      rendu: p => p.type ? <span className={`sa-chip${p.type === 'National' ? ' accent' : ''}`}>{p.type}</span> : '—',
     },
     { id: 'ville', label: 'Ville', valeur: p => p.ville, largeur: 130 },
     { id: 'tel', label: 'Téléphone', valeur: p => p.tel, largeur: 130 },

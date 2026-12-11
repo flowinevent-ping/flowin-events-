@@ -5,7 +5,8 @@
  * Le tableau etait code a la main : largeurs, troncature et tri propres a la
  * page, differents de Partenaires, Joueurs et Gagnants.
  */
-import { Suspense, useMemo, useState } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { useDashboard } from '@/contexts/DashboardContext'
 import ListeCRM, { type ColonneCRM } from '@/components/dashboard/ListeCRM'
 import { upsertPro } from '@/lib/dashboard'
@@ -25,6 +26,9 @@ const STATUT_STYLE: Record<string, { bg: string; c: string; label: string }> = {
 function ProsContenu() {
   const { pros, setPros, events, openDrawer, openDrawerEdit } = useDashboard()
   const [enCours, setEnCours] = useState<string | null>(null)
+  /* /dashboard/pros?pro=<id> ouvre la fiche de ce pro (lien depuis les commandes et les bons). */
+  const proDemande = useSearchParams().get('pro')
+  useEffect(() => { if (proDemande) openDrawer('pro', proDemande, 'c-contrat') }, [proDemande, openDrawer])
 
   /* Depuis la carte d un super event, on n affiche que les pros qui y tiennent
      une station. Sans ?se=, la page reste la vue d ensemble. */

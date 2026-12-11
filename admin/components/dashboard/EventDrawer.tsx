@@ -1,10 +1,13 @@
 'use client'
 
+import { cibleJeu } from '@/lib/qrPermalien'
+import { usePartiesReelles, QrVignettes, VueDirect } from './AccesSuperAdmin'
 import { useState, useMemo, useEffect } from 'react'
 import { useDashboard } from '@/contexts/DashboardContext'
 import { upsertEvent, deleteEvent, fetchEventParticipants, fetchGagnants, type GagnantRow } from '@/lib/dashboard'
 import { fetchSuperEvents, type SuperEvent } from '@/lib/nds'
-import { etatTirage, LIBELLE_ETAT_TIRAGE } from '@/lib/operations'
+import { etatTirage, LIBELLE_ETAT_TIRAGE, libelleStatut, libelleModule } from '@/lib/operations'
+import { HeroFiche, TEINTE_ANIM, useTelephone } from './SaMobile'
 import { fetchBanquesToutes, type Banque } from '@/lib/banques'
 import { uploaderLogo, redimensionnerImage } from '@/lib/upload'
 import { DrawerTabs, FieldRow, SectionHeader, StatusChip, ModuleChip } from './DashboardUI'
@@ -27,6 +30,9 @@ function fmtDT(d?: string | null) {
 
 export default function EventDrawer() {
   const { drawer, closeDrawer, setDrawerTab, events, setEvents, pros, lots, partenaires, openDrawer } = useDashboard()
+  /* Vrai nombre de parties (la colonne events.participants est périmée) ; null = chiffre non lu, rien n'est affiché. */
+  const partiesReelles = usePartiesReelles(drawer.id ? [drawer.id] : [])
+  const tel = useTelephone()
   const [edit, setEdit] = useState(drawer.edit)
   const [form, setForm] = useState<Partial<FlowinEvent>>({})
   const [saving, setSaving] = useState(false)
@@ -234,7 +240,7 @@ export default function EventDrawer() {
     ...(isQuizFamily ? [{ id: 'jeu', label: 'Contenu du jeu', badge: totalDispo }] : []),
     ...(ev.module === 'vote' ? [{ id: 'jeu', label: 'Contenu du jeu', badge: manches.length }] : []),
     { id: 'stats', label: 'Stats' },
-    { id: 'participants', label: 'Participants', badge: ev.participants },
+    { id: 'participants', label: 'Participants', badge: partiesReelles?.get(ev.id) ?? (participants.length || undefined) },
     { id: 'lots', label: 'Lots', badge: gagnants.length || evLots.length },
     { id: 'qr', label: 'QR' },
     /* FAMILLE I — regle des apercus : un event qui EXISTE se previsualise par
@@ -245,7 +251,18 @@ export default function EventDrawer() {
 
   return (
     <>
-      <div className="sa-drawer-h">
+      {/* Téléphone (11/12) : en-tête compact comme le bandeau de l'espace pro, bleu Animation. Vue participant
+          et Vue pro sont derrière le bouton « Accès ». */}
+      {tel && (
+        <HeroFiche attribut="data-bandeau-animation" teinte={TEINTE_ANIM} fermer={closeDrawer} titre={ev.nom} titreAcces="Accès à l'animation"
+          visuel={<span style={{ flex: 'none', width: 44, height: 44, borderRadius: 14, background: '#fff', color: TEINTE_ANIM.c1, display: 'grid', placeItems: 'center' }}><IcoModule module={ev.module || 'quiz'} size={24} /></span>}
+          lignes={[`${libelleStatut(ev.status)} · ${libelleModule(ev.module)}`, pro?.nom]}
+          acces={[
+            { cle: 'vue-participant', icone: 'users', label: 'Vue participant', href: cibleJeu({ id: ev.id, module: ev.module, cfg: ev.cfg }) + '&demo=1', externe: true },
+            ...(ev.pro_id ? [{ cle: 'vue-pro', icone: 'building', label: 'Vue pro', href: `/pro?pro=${encodeURIComponent(ev.pro_id)}`, externe: true }] : []),
+          ]} />
+      )}
+      {!tel && <div className="sa-drawer-h">
         <div>
           <div className="sa-drawer-title"><Ico k="calendar" size={13} style={{ marginRight: 5, verticalAlign: -2 }} />{ev.nom}</div>
           <div className="sa-drawer-sub" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -253,9 +270,20 @@ export default function EventDrawer() {
             <ModuleChip module={ev.module} />
             <span>{pro?.nom ?? '-'}</span>
           </div>
+          {/* Accès total (Romain, 10/12) : le jeu vu par le participant (mode démo, rien n'est enregistré) et l'espace du pro. */}
+          <div data-acces-total style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+            <a className="sa-btn sm" href={cibleJeu({ id: ev.id, module: ev.module, cfg: ev.cfg }) + '&demo=1'} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>
+              <Ico k="users" size={13} style={{ marginRight: 5 }} />Vue participant
+            </a>
+            {ev.pro_id && (
+              <a className="sa-btn sm" href={`/pro?pro=${encodeURIComponent(ev.pro_id)}`} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>
+                <Ico k="building" size={13} style={{ marginRight: 5 }} />Vue pro
+              </a>
+            )}
+          </div>
         </div>
         <button className="sa-drawer-close" onClick={closeDrawer}>×</button>
-      </div>
+      </div>}
 
       <DrawerTabs tabs={tabs} active={drawer.tab} onSelect={setDrawerTab} />
 
@@ -551,12 +579,15 @@ export default function EventDrawer() {
         )}
 
         {drawer.tab === 'stats' && (
-          <div className="sa-kpi-grid-2">
-            <div className="sa-kpi"><div className="sa-kpi-val">{ev.participants}</div><div className="sa-kpi-lbl">Participants</div></div>
-            <div className="sa-kpi"><div className="sa-kpi-val">{ev.joueurs_optin}</div><div className="sa-kpi-lbl">Opt-in</div></div>
-            <div className="sa-kpi"><div className="sa-kpi-val">{gagnants.length || ev.gagnants}</div><div className="sa-kpi-lbl">Gagnants</div></div>
-            <div className="sa-kpi"><div className="sa-kpi-val">{gagnants.length || evLots.length}</div><div className="sa-kpi-lbl">Lots</div></div>
-          </div>
+          <>
+            {/* Vue en direct : vrais chiffres calculés en base, jamais les compteurs périmés de l'animation. */}
+            <VueDirect eventIds={[ev.id]} seId={ev.super_event_id} enLigne={{ live: ev.status === 'live' ? 1 : 0, total: 1 }} />
+            <div className="sa-kpi-grid-2" style={{ padding: '12px 0 0' }}>
+              {participants.length > 0 && <div className="sa-kpi"><div className="sa-kpi-val">{participants.filter(j => j.optin).length}</div><div className="sa-kpi-lbl">Opt-in</div></div>}
+              {gagnants.length > 0 && <div className="sa-kpi"><div className="sa-kpi-val">{gagnants.length}</div><div className="sa-kpi-lbl">Gagnants</div></div>}
+              <div className="sa-kpi"><div className="sa-kpi-val">{evLots.length}</div><div className="sa-kpi-lbl">Lots</div></div>
+            </div>
+          </>
         )}
 
         {drawer.tab === 'participants' && (() => {
@@ -588,12 +619,15 @@ export default function EventDrawer() {
             {vus.map(p => (
               <div key={p.id} className="sa-list-item" onClick={() => openDrawer('joueur', p.id)} style={{ cursor: 'pointer' }}>
                 <div className="sa-avatar-sm">{((p.prenom?.[0] ?? '') + (p.nom?.[0] ?? '')).toUpperCase() || '?'}</div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 700 }}>{p.prenom} {p.nom}</div>
-                  <div style={{ fontSize: 11, color: 'var(--sa-muted)' }}>{p.email}</div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.prenom} {p.nom}</div>
+                  <div style={{ fontSize: 13, color: 'var(--sa-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.email}</div>
+                  {/* 11/12 : sur telephone le code et l accord passaient a la ligne en deux morceaux ; ils sont sous le nom. */}
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
+                    {p.ticket_code && <code className="sa-code">{p.ticket_code}</code>}
+                    <span className={`sa-chip ${p.optin ? 'live' : ''}`}>{p.optin ? 'Contact autorisé' : 'Sans accord'}</span>
+                  </div>
                 </div>
-                {p.ticket_code && <code className="sa-code">{p.ticket_code}</code>}
-                {p.optin && <span className="sa-chip live">opt-in</span>}
               </div>
             ))}
           </>
@@ -713,24 +747,23 @@ export default function EventDrawer() {
         )}
 
         {drawer.tab === 'qr' && (
-          <div style={{ textAlign: 'center', padding: 24 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 12, color: 'var(--sa-muted)' }}>QR CODE D&apos;ACCÈS</div>
-            {/* QR genere dans le navigateur : telechargeable (PNG/SVG/A4), plus aucun appel a un tiers. */}
-            <Diffusion ancienFormat url={qrUrl} titre={ev.nom} sousTitre="Scannez pour jouer" />
+          <div>
+            {/* 11/12 : plus de grand QR au milieu ; une vignette par QR, un toucher l'ouvre en grand (télécharger, copier le lien). */}
+            <QrVignettes eventId={ev.id} module={ev.module} titre={ev.nom} />
             {pro && (
-              <div style={{ marginTop: 20, paddingTop: 20, borderTop: '1px solid var(--sa-border)', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid var(--sa-border)', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div
                   onClick={() => openDrawer('pro', pro.id, 'qrliens')}
                   style={{ background: 'var(--sa-subtle)', border: '1px solid var(--sa-border)', borderRadius: 10, padding: '10px 12px', cursor: 'pointer', fontSize: 12.5, fontWeight: 700, display: 'flex', justifyContent: 'space-between' }}
                 >
                   <Ico k="phone" size={13} style={{ marginRight: 5, verticalAlign: -2 }} />QR multi-stations & liens à usage unique <span>→</span>
                 </div>
-                <a
-                  href="/dashboard/nds-comm" target="_blank" rel="noreferrer"
+                {ev.super_event_id && <a
+                  href={`/dashboard/nds-comm?se=${encodeURIComponent(ev.super_event_id)}`} target="_blank" rel="noreferrer"
                   style={{ background: 'var(--sa-subtle)', border: '1px solid var(--sa-border)', borderRadius: 10, padding: '10px 12px', fontSize: 12.5, fontWeight: 700, display: 'flex', justifyContent: 'space-between', textDecoration: 'none', color: 'inherit' }}
                 >
                   <Ico k="camera" size={13} style={{ marginRight: 5, verticalAlign: -2 }} />Logo, kit com et visuels du partenaire <span>→</span>
-                </a>
+                </a>}
               </div>
             )}
           </div>

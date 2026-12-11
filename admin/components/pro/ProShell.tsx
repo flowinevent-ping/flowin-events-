@@ -6,6 +6,7 @@ import { useFermetureOverlay } from '@/lib/useFermetureOverlay'
 import { supabase } from '@/lib/supabase'
 import { lireFichePro } from '@/lib/proFiche'
 import AccesBloque from './AccesBloque'
+import ProInstallation from './ProInstallation'
 import TablesMobiles from '@/components/dashboard/TablesMobiles'
 import { lireDroitsPro, peutOuvrirNouvelle, DROITS_DEFAUT, type DroitsPro } from '@/lib/droitsPro'
 import { CHARTE_PRO, POLICE_PRO, VARIABLES_CSS, VARIABLES_PRO_CSS } from '@/lib/charte'
@@ -265,6 +266,8 @@ export default function ProShell({ proName, proId, active, children }: { proName
         </div>
       </main>
       {barreBasse}
+      {/* 10/12 : « Installe Flowin » (téléphone, hors application installée, clés pro séparées). */}
+      {sansPro === null && acces === 'ok' && <ProInstallation />}
       <TablesMobiles />
     </div>
   )

@@ -320,6 +320,18 @@ export interface SuperEvent {
   cfg_jeu?: Record<string, unknown> | null
   /** Pro createur (referentiel 32), null = cree par le SA. */
   pro_id?: string | null
+  /** Habillage du parcours (hero_logo, accent...). Seul hero_logo sert de logo ; hero_bg n est jamais repris ici. */
+  theme?: Record<string, unknown> | null
+}
+
+/** Logo d un super event : logo_url, sinon theme.hero_logo, sinon null (l ecran montre alors l etoile generique). */
+export function logoSuperEvent(se: { logo_url?: string | null; theme?: unknown } | null | undefined): string | null {
+  if (!se) return null
+  const direct = (se.logo_url ?? '').trim()
+  if (direct) return direct
+  const t = (se.theme && typeof se.theme === 'object' ? se.theme : {}) as Record<string, unknown>
+  const hero = typeof t.hero_logo === 'string' ? t.hero_logo.trim() : ''
+  return hero || null
 }
 
 export interface ResultatDuplication {
@@ -338,7 +350,7 @@ export interface ResultatDuplication {
 export async function fetchSuperEvents(opts: { avecGabarit?: boolean } = {}): Promise<SuperEvent[]> {
   const { data, error } = await supabase
     .from('super_events')
-    .select('id, nom, status, date_d, date_f, description, logo_url, module, cfg_jeu, pro_id')
+    .select('id, nom, status, date_d, date_f, description, logo_url, module, cfg_jeu, pro_id, theme')
     .order('date_d', { ascending: false })
   if (error) { console.error('[fetchSuperEvents]', error.message); return [] }
   const l = (data ?? []) as SuperEvent[]

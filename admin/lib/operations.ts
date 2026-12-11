@@ -64,6 +64,26 @@ export function superEventsReels<T extends { id: string }>(liste: T[] | null | u
   return (liste ?? []).filter(s => s.id !== GABARIT_SE_ID && s.id.indexOf('se-test-') !== 0)
 }
 
+/**
+ * Le super event affiche par defaut sur un ecran du Super Admin (lots,
+ * resultats, CRM…). Jamais un identifiant ecrit en dur.
+ * Ordre : celui de l URL (?se=) s il existe ; sinon celui qui se joue
+ * aujourd hui ; sinon le plus recent termine (il a des resultats a montrer,
+ * un super event a venir affiche un ecran vide pris pour une panne) ; sinon
+ * le plus recent tout court. Gabarit et donnees de test exclus.
+ */
+export function superEventInitial<T extends { id: string; status?: string | null; date_d?: string | null; date_f?: string | null }>(
+  liste: T[] | null | undefined, seUrl?: string | null, aujourdhui: string = new Date().toISOString().slice(0, 10),
+): string {
+  const tous = liste ?? []
+  if (seUrl && tous.some(s => s.id === seUrl)) return seUrl
+  const reels = superEventsReels(tous).slice().sort((a, b) => String(b.date_d ?? '').localeCompare(String(a.date_d ?? '')))
+  const enCours = reels.find(s => s.status === 'live' || (!!s.date_d && !!s.date_f && s.date_d.slice(0, 10) <= aujourdhui && aujourdhui <= s.date_f.slice(0, 10)))
+  if (enCours) return enCours.id
+  const termine = reels.find(s => s.status === 'past')
+  return (termine ?? reels[0])?.id ?? ''
+}
+
 /* ── Libelles des modules (famille A) ──────────────────────────────────────── */
 
 const MODULES: Record<string, { nom: string }> = {
@@ -277,7 +297,8 @@ export interface DonneesOperation extends Operation {
 
 export interface PartenaireMin {
   id: string; nom: string; email: string | null; super_event_id: string | null
-  code_pin: string | null; lots: unknown
+  /* PIN caisse : plus ici (10/12/2026). Lu dans le navigateur par lib/pinCommerce.ts (session exigée). */
+  lots: unknown
   offre: string | null; montant_sponsoring: number | null; paiement_mode: string | null
   statut_paiement: string | null; facture_emise: boolean | null
 }
@@ -358,7 +379,7 @@ export async function fetchOperationsPro(proId: string): Promise<OperationsPro> 
   const [partRes, lotsRes, tirSeRes, tirEvRes, stockRes, bonsRes] = await Promise.all([
     partenaireId
       ? db.from('partenaires')
-        .select('id,nom,email,super_event_id,code_pin,lots,offre,montant_sponsoring,paiement_mode,statut_paiement,facture_emise')
+        .select('id,nom,email,super_event_id,lots,offre,montant_sponsoring,paiement_mode,statut_paiement,facture_emise')
         .eq('id', partenaireId).maybeSingle()
       : Promise.resolve({ data: null }),
     evIds.length
@@ -663,6 +684,26 @@ export async function fetchSuiviOperation(op: Operation, proId: string): Promise
 }
 
 /* ── Libelles d etat ───────────────────────────────────────────────────────── */
+
+/** Statut d un bon de commande, en clair. Un bon dont la facture existe n est plus un brouillon. */
+export function libelleStatutBon(statut: string | null | undefined, factureNumero?: string | null): string {
+  const s = (statut ?? '').toLowerCase()
+  if (s === 'signe' || s === 'signé' || s === 'valide') return 'Signé'
+  if (factureNumero) return 'Facturé'
+  if (s === 'envoye' || s === 'envoyé') return 'Envoyé'
+  if (s === 'brouillon') return 'Brouillon'
+  if (s === 'annule' || s === 'annulé') return 'Annulé'
+  return 'Non renseigné'
+}
+
+/** Paiement en clair. Sans donnee exploitable : « Non renseigné » (on ne devine pas). */
+export function libellePaiement(statut: string | null | undefined): 'Payé' | 'En attente' | 'Virement déclaré' | 'Non renseigné' {
+  const s = (statut ?? '').toLowerCase()
+  if (s === 'valide' || s === 'paye' || s === 'payee') return 'Payé'
+  if (s === 'en_attente' || s === 'attente' || s === 'pending') return 'En attente'
+  if (s === 'declare') return 'Virement déclaré'
+  return 'Non renseigné'
+}
 
 export function libelleStatut(s: string | null | undefined): string {
   switch (s) {

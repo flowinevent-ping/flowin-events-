@@ -11,10 +11,11 @@
  * declarent tous les deux, le meme composant se lit donc pareil des deux cotes.
  */
 import { rpcAbsente } from '@/lib/rpcRepli'
+import { usePinCommerce, MESSAGE_PIN_CONNEXION, MESSAGE_PIN_ERREUR } from '@/lib/pinCommerce'
 import { useEffect, useState } from 'react'
 import { supabase, sessionPourTirage, MESSAGE_CONNEXION_TIRAGE } from '@/lib/supabase'
 import {
-  libelleDates, libelleModule, libelleStatut, fetchSuiviOperation, fetchOperationsPro, gagnantsParStation, libelleRemise, marquerRelance,
+  libelleDates, libelleModule, libelleStatut, libelleStatutBon, fetchSuiviOperation, fetchOperationsPro, gagnantsParStation, libelleRemise, marquerRelance,
   type DonneesOperation, type Operation, type OperationsPro, type SuiviOperation, type StatsOperation, type LotOperation, type PartenaireMin, type GagnantOperation,
 } from '@/lib/operations'
 import { packEnvoi, lienBillet, mailPartenaireUrl, libelleSource, supprimerSuperEvent } from '@/lib/nds'
@@ -57,7 +58,7 @@ export function Vide({ children }: { children: React.ReactNode }) {
   return <div style={{ fontSize: 12.5, color: MUT, padding: '6px 0' }}>{children}</div>
 }
 
-function Pastille({ ton, children }: { ton: 'ok' | 'warn' | 'neutre' | 'acc'; children: React.ReactNode }) {
+export function Pastille({ ton, children }: { ton: 'ok' | 'warn' | 'neutre' | 'acc'; children: React.ReactNode }) {
   const c = {
     ok: ['rgba(21,128,61,.12)', '#15803D'],
     warn: ['rgba(245,158,11,.13)', '#B45309'],
@@ -524,7 +525,7 @@ export function ContenuContrat({ op, mode, partenaireId, onChange }: {
           <div style={{ flex: 1, minWidth: 160 }}>
             <code style={{ fontWeight: 700, fontSize: 12.5 }}>{bn.id}</code>
             <div style={{ fontSize: 11, color: MUT }}>
-              {bn.statut ?? '—'}{bn.montantTtc != null ? ` · ${bn.montantTtc} € TTC` : ''}{bn.date ? ` · ${new Date(`${bn.date}T12:00:00`).toLocaleDateString('fr-FR')}` : ''}
+              {libelleStatutBon(bn.statut, bn.factureNumero)}{bn.montantTtc != null ? ` · ${bn.montantTtc} € TTC` : ''}{bn.date ? ` · ${new Date(`${bn.date}T12:00:00`).toLocaleDateString('fr-FR')}` : ''}
             </div>
           </div>
           <Pastille ton={bn.factureNumero ? 'ok' : 'neutre'}>{bn.factureNumero ? `Facture ${bn.factureNumero}` : 'Non facturé'}</Pastille>
@@ -759,13 +760,20 @@ export function useOperationsPro(proId: string | null | undefined) {
   return { data, recharger: () => setN(x => x + 1) }
 }
 
-/** Le code PIN du commerce -- propre au commerce, donc affiche une fois, au-dessus des blocs. */
-export function EncartPin({ pin }: { pin: string | null }) {
+/** Le code PIN du commerce -- propre au commerce, donc affiche une fois, au-dessus des blocs.
+ *  Securite 10/12/2026 : lu dans le navigateur avec la session (pro proprietaire ou Super Admin), jamais
+ *  rendu cote serveur. Sans session : on le DIT, jamais un « — » qui ferait croire qu il n y a pas de PIN. */
+export function EncartPin({ partenaireId }: { partenaireId: string | null }) {
+  const { lecture } = usePinCommerce(partenaireId)
+  const pin = lecture?.pin ?? null
+  const message = !lecture ? null : lecture.etat === 'refuse' ? MESSAGE_PIN_CONNEXION : lecture.etat === 'erreur' ? MESSAGE_PIN_ERREUR : null
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 14, background: '#fff8ea', border: '1px solid #f2e1b6', borderRadius: 12, padding: '12px 16px', marginBottom: 14 }}>
+    <div data-encart-pin style={{ display: 'flex', alignItems: 'center', gap: 14, background: '#fff8ea', border: '1px solid #f2e1b6', borderRadius: 12, padding: '12px 16px', marginBottom: 14 }}>
       <div>
         <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: '.09em', textTransform: 'uppercase', color: '#a1690a' }}>PIN du commerce · validation en caisse</div>
-        <div style={{ fontFamily: 'ui-monospace,Menlo,monospace', fontSize: 24, fontWeight: 800, letterSpacing: 7, color: '#23142c', marginTop: 2 }}>{pin ?? '—'}</div>
+        {message
+          ? <div style={{ fontSize: 13, fontWeight: 700, color: '#a1690a', marginTop: 4 }}>{message}</div>
+          : <div style={{ fontFamily: 'ui-monospace,Menlo,monospace', fontSize: 24, fontWeight: 800, letterSpacing: 7, color: '#23142c', marginTop: 2 }}>{!lecture ? '····' : pin ?? '—'}</div>}
       </div>
       {pin && <button style={{ ...btn, marginLeft: 'auto' }} onClick={() => navigator.clipboard?.writeText(pin)}>Copier</button>}
     </div>
@@ -781,7 +789,7 @@ export function OngletOperationsSA({ proId, onglet, onStation }: {
   const pt = data.partenaire
   return (
     <>
-      {onglet === 'gagnants' && pt && <EncartPin pin={pt.code_pin} />}
+      {onglet === 'gagnants' && pt && <EncartPin partenaireId={pt.id} />}
       {data.operations.length === 0 && <AucuneOperation />}
       {operationsRangees(data.operations).map(op => (
         <BlocOperation key={op.cle} op={op} droite={onglet === 'lots' ? <BoutonGererLots op={op} partenaire={pt} onChange={recharger} /> : undefined}>
@@ -822,11 +830,11 @@ export function ContenuStations({ op, onStation }: { op: DonneesOperation; onSta
 /** Onglets communs de la fiche pro ET de la fiche partenaire rattachee a un pro (famille J). */
 export const ONGLETS_FICHE: { id: string; label: string; onglet?: OngletOperation }[] = [
   { id: 'infos', label: 'Infos' },
+  { id: 'c-contrat', label: 'Bons et factures', onglet: 'contrat' },
   { id: 'events', label: 'Ses stations', onglet: 'stations' },
   { id: 'c-lots', label: 'Lots & stock', onglet: 'lots' },
   { id: 'c-gagnants', label: 'Gagnants & billets', onglet: 'gagnants' },
   { id: 'c-comm', label: 'Emails & com', onglet: 'comm' },
-  { id: 'c-contrat', label: 'Contrat', onglet: 'contrat' },
   { id: 'qrliens', label: 'QR & Liens', onglet: 'qr' },
   { id: 'tracking', label: 'Tracking', onglet: 'tracking' },
   { id: 'crm', label: 'CRM', onglet: 'crm' },

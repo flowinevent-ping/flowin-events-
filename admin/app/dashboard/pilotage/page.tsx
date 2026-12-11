@@ -74,9 +74,9 @@ export default function Page() {
                 <span className="sa-kb-nom">{e.nom}</span>
                 {e.date_d && <span className="sa-kb-date">{dateFr(e.date_d)}</span>}
               </div>
-              {(e.lieu || e.participants > 0 || e.super_event_id) && (
+              {(e.lieu || e.super_event_id) && (
                 <div className="sa-kb-sub">
-                  {[e.super_event_id ? 'Station de super event' : '', e.lieu, e.participants > 0 ? `${e.participants} participant${e.participants > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ')}
+                  {[e.super_event_id ? 'Station de super event' : '', e.lieu].filter(Boolean).join(' · ')}
                 </div>
               )}
             </button>

@@ -26,7 +26,7 @@ import { useState } from 'react'
 import BandeauEtapes from '@/components/parcours/BandeauEtapes'
 
 /** La teinte du parcours — convention deja etablie dans RejoindreWizard :
- *  bleu = pro, orange = super event, violet = l accent Flowin. */
+ *  bleu = pro, orange = super event, bleu Flowin = l accent. */
 export type TeinteParcours = 'event' | 'super' | 'pro'
 const CLASSE_TEINTE: Record<TeinteParcours, string> = { event: '', super: ' t-super', pro: ' t-pro' }
 

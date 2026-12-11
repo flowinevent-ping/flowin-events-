@@ -22,11 +22,11 @@ Offres et prix affichés dans « Offres et prix » : lecture seule de `paiement.
 | Outils commerciaux, annonces | `prospection.md` |
 
 ## À faire et notes
-État au 09/12 soir (fusionnées : #123 à #128 ; SQL appliqués : invitation pros, vidéothèque, compte Vence unifié, CRM organisateur, joueurs/gagnants par station).
-Architecture NDS (Romain, 09/12) : pro `pro-vence` « Ville de Vence — Service événementiel » = organisateur de `se-nds-2026` ; stations du festival (bar, caisses, écrans, tablettes, digitale) sur ce pro ; 7 pros stations de jeu (Nook, Bergerie, Utile, Giordano, Carrosserie GP, Pégase, SAFER) ; Charvolin = sponsor (`partenaires.offre = 'sponsor'`) ; `pro-nds-2026` = gabarit technique caché.
-- Admin dans l'espace d'un pro (`/pro?pro=`) : jeton SA si aucune session pro (`saDansEspacePro`).
-- `/pro/super` organisateur : bilan global, pros participants, sponsors, stations cliquables ; station : joueurs et gagnants (`joueurs_station`, `gagnants_station`).
-- Pro station : participation, camemberts, carte, Mon matériel, ses joueurs et gagnants.
-- Lien de création du compte (fiche pro SA) : rattache le mot de passe à la fiche existante.
-Reste : vérification connecté par Romain (listes joueurs/gagnants, lien d'invitation pour Nook) ; « Brigade verte » et « Entrée A/B » n'existent pas comme stations en base ; Croix-Rouge et Cycles 963 laissés tels quels.
+État au 09/12 soir, bloc 2. NDS : `pro-vence` (Ville de Vence) organise `se-nds-2026` ; 7 pros stations ; Charvolin sponsor ; `pro-nds-2026` gabarit caché. Joueurs/gagnants par station, lien d'invitation pro, CRM organisateur : en place (#123 à #128).
+**Diffusion (Commercial › Diffusion, `/dashboard/diffusion-compte`)** : e-mail « <Prénom>, ton compte Flowin est prêt » + PDF personnel avec QR (maquette E validée).
+- Destinataires : `crm_pro('pro-vence')` lu avec la session SA ; retenus = e-mail valide + consentement, hors tests (`estTest`) et doublons. En base le 09/12 : 643 contacts, 347 retenus, 0 test.
+- Aperçu e-mail et PDF par destinataire ; lien d'exemple `?j=apercu` tant que l'envoi n'a pas eu lieu.
+- Bouton d'envoi VERROUILLÉ. Reste, sur le go de Romain seulement : appliquer `sql/2026-12-09-liens-compte-participant.sql` (jetons 30 jours, désinscription), puis écrire la fonction d'envoi (mailer.ts, lots de 40, plafond Gmail 450/jour : 347 = 1 jour) qui crée les jetons via `sa_liens_compte` et joint le PDF (`pdfCompte`, même code).
+- Pages participant prêtes : `/moi/lien?j=` (ouvre le compte) et `/moi/desinscription?j=` (bouton, pas d'effet à l'ouverture).
+Reste aussi : vérification connecté par Romain (listes joueurs/gagnants, invitation Nook) ; « Brigade verte » et « Entrée A/B » absentes en base.
 Règle : le dashboard lit tout dans le navigateur avec la session SA ; filtre des vraies opérations : `operationsReelles`. Détail : `kit/A-FAIRE.md`.

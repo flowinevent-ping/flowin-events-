@@ -160,11 +160,44 @@
     return;
   }
 
-  fetch(SUPA+"/rest/v1/partenaires?id=eq."+encodeURIComponent(pid)+"&select=nom,code_pin",{headers:H})
-    .then(function(r){ return r.ok ? r.json() : []; })
-    .then(function(j){
+  /* Securite 10/12/2026 : le PIN n est plus lisible avec la cle publique. Il se lit par la fonction
+     partenaire_pin_lire avec la session ouverte dans ce navigateur (Super Admin, ou le pro du commerce).
+     Fonction absente (SQL pas encore applique) : ancienne colonne. Sans session : on le dit. */
+  function jetonSession(){
+    try{ var a=JSON.parse(localStorage.getItem('flowin_admin_session')||'null'); if(a&&a.access_token&&a.expires_at&&Math.floor(Date.now()/1000)<a.expires_at-30) return a.access_token; }catch(e){}
+    try{ var b=JSON.parse(localStorage.getItem('sb-ywcqtupgoxfzkddqkztk-auth-token')||'null'); if(b&&b.access_token&&b.expires_at&&Math.floor(Date.now()/1000)<b.expires_at-30) return b.access_token; }catch(e){}
+    return null;
+  }
+  function lirePin(){
+    var jeton=jetonSession();
+    return fetch(SUPA+"/rest/v1/rpc/partenaire_pin_lire",{method:'POST',headers:{apikey:ANON,Authorization:"Bearer "+(jeton||ANON),'Content-Type':'application/json'},body:JSON.stringify({p_partenaire:pid})})
+      .then(function(r){
+        if(r.status===404){
+          return fetch(SUPA+"/rest/v1/partenaires?id=eq."+encodeURIComponent(pid)+"&select=code_pin",{headers:H})
+            .then(function(r2){ return r2.ok ? r2.json() : []; })
+            .then(function(j2){ return { pin:(j2&&j2[0]&&j2[0].code_pin)||'', refuse:false }; });
+        }
+        if(!r.ok) return { pin:'', refuse:true };
+        return r.json().then(function(v){ return { pin:(typeof v==='string'?v:''), refuse:false }; });
+      })
+      .catch(function(){ return { pin:'', refuse:false }; });
+  }
+  Promise.all([
+    fetch(SUPA+"/rest/v1/partenaires?id=eq."+encodeURIComponent(pid)+"&select=nom",{headers:H}).then(function(r){ return r.ok ? r.json() : []; }),
+    lirePin()
+  ])
+    .then(function(res){
+      var j=res[0], lp=res[1];
       var p=(j&&j[0])||{};
+      p.code_pin = lp.pin;
       document.getElementById('pin').textContent = p.code_pin || '----';
+      if(lp.refuse){
+        var av=document.createElement('div');
+        av.setAttribute('data-pin-refuse','1');
+        av.style.cssText='font-size:13px;font-weight:700;color:#a1690a;margin-top:6px';
+        av.textContent='Connectez-vous pour afficher le code PIN.';
+        document.getElementById('pin').parentNode.appendChild(av);
+      }
       if(p.nom){
         document.title = 'Merci ' + p.nom + ' — Nuits du Sud 2026';
         document.getElementById('titre').innerHTML = 'Merci ' + p.nom.split(' ')[0] + '<br>pour votre participation.';

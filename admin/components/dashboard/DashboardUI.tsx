@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { libelleModule } from '@/lib/operations'
 import { Ico, IcoModule } from '@/lib/proicons'
 import { ACCENT_SUPER, ACCENT_ANIM } from '@/lib/charte'
+import { OngletsTel, useTelephone } from './SaMobile'
 
 /* ── KPI Card ── */
 interface KpiProps {
@@ -95,14 +96,16 @@ export function StatusChip({ status }: { status: string }) {
   const map: Record<string, string> = {
     live: 'live', upcoming: 'warn', past: 'muted',
   }
-  return <span className={`sa-chip ${map[status] ?? ''}`}>{status}</span>
+  /* Libelles en francais (11/12) : « past » s affichait tel quel. */
+  const libelle: Record<string, string> = { live: 'En cours', upcoming: 'À venir', past: 'Terminé', pending: 'En attente', draft: 'Brouillon' }
+  return <span className={`sa-chip ${map[status] ?? ''}`}>{libelle[status] ?? status}</span>
 }
 
 /* ── Module chip ── */
 /* FAMILLE A : la pastille affichait l identifiant brut (« nds2026 »). Libelle
    et icone viennent de lib/operations.ts, source unique. */
 export function ModuleChip({ module }: { module: string }) {
-  return <span className="sa-chip purple" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><IcoModule module={module} size={11} /> {libelleModule(module)}</span>
+  return <span className="sa-chip accent" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><IcoModule module={module} size={11} /> {libelleModule(module)}</span>
 }
 
 /* ── Type chip (Super event / Event) ── */
@@ -144,6 +147,9 @@ interface DrawerTabsProps {
   onSelect: (id: string) => void
 }
 export function DrawerTabs({ tabs, active, onSelect }: DrawerTabsProps) {
+  /* Téléphone (11/12) : les onglets d'une fiche deviennent un carrousel (flèches, points, liste). */
+  const tel = useTelephone()
+  if (tel) return <OngletsTel tabs={tabs} active={active} onSelect={onSelect} />
   return (
     <div className="sa-drawer-tabs">
       {tabs.map(t => (

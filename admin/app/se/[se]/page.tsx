@@ -18,7 +18,7 @@ export default async function Page({ params }: Props) {
   const seId = params.se
 
   const [seRes, lotsRes, lotsPhasesRes, lieuxRes, sponsorsRes] = await Promise.all([
-    supabase.from('super_events').select('id,nom,description,date_d,date_f,social,cfg_jeu').eq('id', seId).single(),
+    supabase.from('super_events').select('id,nom,description,date_d,date_f,social,cfg_jeu,logo_url,theme').eq('id', seId).single(),
     fetchLotsSuperEvent(seId),
     fetchLotsSuperEventPhases(seId),
     supabase.from('events').select('id,nom,module,lat,lng,couleur,gain_immediat,gain_ticket,adresse,description,categorie,tel,site_web,photo_url,horaires').eq('super_event_id', seId).neq('status','pending'),

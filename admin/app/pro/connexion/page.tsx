@@ -21,6 +21,8 @@ export default function ConnexionProPage() {
   const [oubli, setOubli] = useState(false)
   const [retourParam, setRetourParam] = useState<string | null>(null)
   useEffect(() => { try { setRetourParam(retourSur(new URLSearchParams(window.location.search).get('retour'))) } catch { /* rien */ } }, [])
+  /* ?oubli=1 (lien « Mot de passe oublié ? » de l'e-mail de bienvenue) : ouvre directement le formulaire. */
+  useEffect(() => { try { if (new URLSearchParams(window.location.search).get('oubli') === '1') setOubli(true) } catch { /* rien */ } }, [])
   const [info, setInfo] = useState('')
 
   async function connecter() {

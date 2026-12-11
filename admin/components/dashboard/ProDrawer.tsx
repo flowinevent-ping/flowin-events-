@@ -10,14 +10,62 @@ import { OngletOperationsSA, ONGLETS_FICHE } from '@/components/operations/Blocs
 import type { FlowinPro } from '@/lib/types'
 import ActionsFichePro from './ActionsFichePro'
 import DroitsPro from './DroitsPro'
+import BonsFacturesPro from './BonsFacturesPro'
+import { supabase } from '@/lib/supabase'
 import { Ico } from '@/lib/proicons'
 
 import { libelleSecteur } from '@/lib/proCreation'
+/* Libelles de l onglet Infos : les memes que ceux que le pro remplit dans /pro/compte « Mon entreprise ». */
+type ChampPro = { k: keyof FlowinPro; l: string; type?: 'number' | 'date' }
+const CHAMPS_ETABLISSEMENT: ChampPro[] = [
+  { k: 'nom', l: 'Établissement' }, { k: 'secteur', l: 'Secteur' }, { k: 'adresse', l: 'Adresse' },
+  { k: 'code_postal', l: 'Code postal' }, { k: 'ville', l: 'Ville' }, { k: 'siret', l: 'SIRET' },
+]
+const CHAMPS_ENTREPRISE: ChampPro[] = [
+  { k: 'nom_commercial', l: 'Nom commercial (enseigne)' }, { k: 'forme_juridique', l: 'Forme juridique' },
+  { k: 'siren', l: 'SIREN' }, { k: 'code_naf', l: 'Code NAF' }, { k: 'activite_naf', l: 'Activité' },
+  { k: 'produits_services', l: 'Produits et services' }, { k: 'nb_points_vente', l: 'Nombre de points de vente', type: 'number' },
+  { k: 'date_creation_entreprise', l: 'Date de création', type: 'date' },
+]
+const CHAMPS_CONTACT: ChampPro[] = [
+  { k: 'contact', l: 'Nom du contact' }, { k: 'role_contact', l: 'Fonction' }, { k: 'email', l: 'Email' }, { k: 'tel', l: 'Téléphone' },
+]
+const NR = <span className="sa-muted">Non renseigné</span>
+const ou = (v: unknown) => (v === null || v === undefined || String(v).trim() === '' ? NR : String(v))
+
+/** RIB du pro : seulement « renseigné ou non » et les derniers caracteres, jamais l IBAN entier. */
+function RibPro({ proId }: { proId: string }) {
+  const [etat, setEtat] = useState<'charge' | 'oui' | 'non' | 'ko'>('charge')
+  const [fin, setFin] = useState('')
+  useEffect(() => {
+    let on = true
+    setEtat('charge'); setFin('')
+    supabase.from('pros_rib').select('iban_masque').eq('pro_id', proId).maybeSingle().then(({ data, error }) => {
+      if (!on) return
+      if (error) { setEtat('ko'); return }
+      if (!data) { setEtat('non'); return }
+      setFin(String((data as { iban_masque: string | null }).iban_masque ?? '').replace(/[^A-Za-z0-9]/g, '').slice(-4))
+      setEtat('oui')
+    })
+    return () => { on = false }
+  }, [proId])
+  return (
+    <FieldRow label="RIB" value={
+      etat === 'charge' ? '…'
+        : etat === 'ko' ? <span className="sa-muted">Lecture impossible</span>
+        : etat === 'non' ? NR
+        : <span data-rib>Renseigné{fin ? ` (se termine par ${fin})` : ''}</span>
+    } />
+  )
+}
+
 export default function ProDrawer() {
   const { drawer, closeDrawer, setDrawerTab, pros, setPros, events, openDrawer } = useDashboard()
   const [edit, setEdit] = useState(drawer.edit)
   const [form, setForm] = useState<Partial<FlowinPro>>({})
   const [saving, setSaving] = useState(false)
+  const [erreur, setErreur] = useState('')
+  useEffect(() => { setErreur('') }, [drawer.id])
   /* Noms des super events, pour grouper les stations. Un pro peut en avoir 33
      reparties sur plusieurs operations : a plat, la liste est illisible. */
   const [supers, setSupers] = useState<SuperEvent[]>([])
@@ -55,16 +103,23 @@ export default function ProDrawer() {
   }
 
   async function save() {
-    setSaving(true)
-    const ok = await upsertPro({ ...form, id: p.id })
-    if (ok) setPros(pros.map(x => x.id === p.id ? { ...x, ...form } as FlowinPro : x))
+    setSaving(true); setErreur('')
+    /* Nombre et date : une saisie vide part en « vide » (null), jamais en texte. */
+    const nb = parseInt(String(form.nb_points_vente ?? ''), 10)
+    const envoi = { ...form, id: p.id, nb_points_vente: nb > 0 ? nb : null, date_creation_entreprise: form.date_creation_entreprise || null }
+    const ok = await upsertPro(envoi)
     setSaving(false)
+    if (!ok) { setErreur('Enregistrement impossible. Rien n’a été modifié.'); return }
+    setPros(pros.map(x => x.id === p.id ? { ...x, ...envoi } as FlowinPro : x))
     setEdit(false)
   }
 
   async function del() {
     if (!confirm(`Supprimer le pro « ${p.nom} » ?`)) return
-    await deletePro(p.id)
+    setErreur('')
+    const ok = await deletePro(p.id)
+    /* La fiche ne quitte la liste que si la base l a vraiment supprimee. */
+    if (!ok) { setErreur('Suppression impossible : ce pro est toujours enregistré.'); return }
     setPros(pros.filter(x => x.id !== p.id))
     closeDrawer()
   }
@@ -107,6 +162,18 @@ export default function ProDrawer() {
         </div>
       )}
 
+      {/* Telephone : zones tactiles de 44 px, onglets en carrousel sans texte coupe, pas de defilement lateral du contenu. */}
+      <style dangerouslySetInnerHTML={{ __html: `
+        @media (max-width: 640px) {
+          .sa-drawer .sa-drawer-tabs { scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+          .sa-drawer .sa-drawer-tab { min-height: 44px; white-space: nowrap; flex-shrink: 0; scroll-snap-align: start; }
+          .sa-drawer .sa-btn, .sa-drawer .sa-drawer-close { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+          .sa-drawer .sa-drawer-body { overflow-x: hidden; }
+          .sa-drawer .sa-field-row { flex-direction: column; gap: 2px; }
+          .sa-drawer .sa-field-label { width: auto; }
+          .sa-drawer .sa-field-value { font-size: 14px; }
+        }
+      ` }} />
       <ActionsFichePro pro={p} />
 
       <DrawerTabs tabs={tabs} active={drawer.tab} onSelect={setDrawerTab} />
@@ -114,36 +181,39 @@ export default function ProDrawer() {
       <div className="sa-drawer-body">
         {drawer.tab === 'infos' && !edit && (
           <>
-            <FieldRow label="Nom" value={<strong>{p.nom}</strong>} />
-            <FieldRow label="Secteur" value={libelleSecteur(p.secteur, p.tags)} />
-            <FieldRow label="Ville" value={p.ville} />
-            <FieldRow label="Code postal" value={p.code_postal} />
-            <FieldRow label="Adresse" value={p.adresse} />
-            <FieldRow label="SIRET" value={p.siret ? <code className="sa-code">{p.siret}</code> : '-'} />
+            <FieldRow label="Établissement" value={<strong>{p.nom}</strong>} />
+            <FieldRow label="Secteur" value={ou(libelleSecteur(p.secteur, p.tags))} />
+            <FieldRow label="Adresse" value={ou(p.adresse)} />
+            <FieldRow label="Code postal" value={ou(p.code_postal)} />
+            <FieldRow label="Ville" value={ou(p.ville)} />
+            <FieldRow label="SIRET" value={p.siret ? <code className="sa-code">{p.siret}</code> : NR} />
+            <SectionHeader>Fiche entreprise</SectionHeader>
+            {CHAMPS_ENTREPRISE.map(c => (
+              <FieldRow key={c.k} label={c.l} value={c.type === 'date' && p[c.k] ? new Date(`${String(p[c.k]).slice(0, 10)}T12:00:00`).toLocaleDateString('fr-FR') : ou(p[c.k])} />
+            ))}
+            <RibPro proId={p.id} />
             <SectionHeader>Contact</SectionHeader>
-            <FieldRow label="Nom" value={p.contact} />
-            <FieldRow label="Rôle" value={p.role_contact} />
-            <FieldRow label="Email" value={p.email ? <a href={`mailto:${p.email}`}>{p.email}</a> : '-'} />
-            <FieldRow label="Téléphone" value={p.tel ? <a href={`tel:${p.tel}`}>{p.tel}</a> : '-'} />
+            <FieldRow label="Nom du contact" value={ou(p.contact)} />
+            <FieldRow label="Fonction" value={ou(p.role_contact)} />
+            <FieldRow label="Email" value={p.email ? <a href={`mailto:${p.email}`}>{p.email}</a> : NR} />
+            <FieldRow label="Téléphone" value={p.tel ? <a href={`tel:${p.tel}`}>{p.tel}</a> : NR} />
             <SectionHeader>Notes</SectionHeader>
-            <div className="sa-text-block">{p.notes || '-'}</div>
+            <div className="sa-text-block">{p.notes || NR}</div>
           </>
         )}
 
         {drawer.tab === 'infos' && edit && (
           <>
-            <div className="sa-alert info"><Ico k="edit" size={13} style={{ marginRight: 5, verticalAlign: -2 }} />Mode édition</div>
-            {(['nom', 'secteur', 'ville', 'code_postal', 'adresse', 'siret'] as (keyof FlowinPro)[]).map(k => (
-              <div key={k} className="sa-field">
-                <label className="sa-label">{k.replace(/_/g, ' ')}</label>
-                <input className="sa-input" value={form[k] as string ?? ''} onChange={ff(k)} />
-              </div>
-            ))}
-            <SectionHeader>Contact</SectionHeader>
-            {(['contact', 'role_contact', 'email', 'tel'] as (keyof FlowinPro)[]).map(k => (
-              <div key={k} className="sa-field">
-                <label className="sa-label">{k.replace(/_/g, ' ')}</label>
-                <input className="sa-input" value={form[k] as string ?? ''} onChange={ff(k)} />
+            <div className="sa-alert" style={{ background: 'rgba(59,92,196,.08)', border: '1px solid rgba(59,92,196,.2)', color: '#3B5CC4' }}><Ico k="edit" size={13} style={{ marginRight: 5, verticalAlign: -2 }} />Mode édition</div>
+            {([['', CHAMPS_ETABLISSEMENT], ['Fiche entreprise', CHAMPS_ENTREPRISE], ['Contact', CHAMPS_CONTACT]] as [string, ChampPro[]][]).map(([t, champs]) => (
+              <div key={t}>
+                {t && <SectionHeader>{t}</SectionHeader>}
+                {champs.map(c => (
+                  <div key={c.k} className="sa-field">
+                    <label className="sa-label">{c.l}</label>
+                    <input className="sa-input" type={c.type ?? 'text'} value={String(form[c.k] ?? '')} onChange={ff(c.k)} />
+                  </div>
+                ))}
               </div>
             ))}
             <div className="sa-field">
@@ -162,7 +232,8 @@ export default function ProDrawer() {
             Généré et publié par vous — le pro n&apos;y accède qu&apos;une fois « Publié » activé.
           </p>
         )}
-        {ongletActif && (
+        {drawer.tab === 'c-contrat' && <BonsFacturesPro proId={p.id} />}
+        {ongletActif && drawer.tab !== 'c-contrat' && (
           <OngletOperationsSA
             proId={p.id}
             onglet={ongletActif}
@@ -172,6 +243,7 @@ export default function ProDrawer() {
 
       </div>
 
+      {erreur && <div role="alert" data-erreur-pro style={{ margin: '0 20px 8px', padding: '9px 12px', borderRadius: 8, background: 'rgba(245,158,11,.13)', color: '#B45309', fontSize: 13, fontWeight: 700 }}>{erreur}</div>}
       <div className="sa-drawer-footer">
         {edit ? (
           <>

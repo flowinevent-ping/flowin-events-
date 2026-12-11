@@ -9,9 +9,13 @@
  * Les fleches, coches et symboles typographiques (→ ✓ × • …) ne sont pas des
  * emojis au sens de cette regle et restent autorises.
  *
+ * AVERTISSEMENT (sans echec) : le dashboard SA vanilla public/dashboard.html
+ * est aussi lu ; ses emojis sont listes pour etre remplaces lot par lot, sans
+ * bloquer le build (le fichier a un miroir static/ a garder identique).
+ *
  * Usage : node scripts/verifier-emojis.mjs
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -44,19 +48,37 @@ function sansCommentaires(src) {
   return s
 }
 
+/** Les emojis d un fichier, une ligne de rapport par ligne fautive. */
+function emojisDe(f, src) {
+  const out = []
+  sansCommentaires(src).split('\n').forEach((l, i) => {
+    for (const ch of l.match(new RegExp(EMOJI.source, 'gu')) ?? []) {
+      const base = ch.replace(/\u{FE0F}/u, '')
+      if (ch !== '\u{FE0F}' && ADMIS.has(base)) continue
+      out.push(`${relative(RACINE, f)}:${i + 1}  ${ch}  ${l.trim().slice(0, 110)}`)
+      break
+    }
+  })
+  return out
+}
+
 const fautes = []
 for (const d of DOSSIERS) {
-  for (const f of fichiers(join(RACINE, d))) {
-    const lignes = sansCommentaires(readFileSync(f, 'utf8')).split('\n')
-    lignes.forEach((l, i) => {
-      for (const ch of l.match(new RegExp(EMOJI.source, 'gu')) ?? []) {
-        const base = ch.replace(/\u{FE0F}/u, '')
-        if (ch !== '\u{FE0F}' && ADMIS.has(base)) continue
-        fautes.push(`${relative(RACINE, f)}:${i + 1}  ${ch}  ${l.trim().slice(0, 110)}`)
-        break
-      }
-    })
-  }
+  for (const f of fichiers(join(RACINE, d))) fautes.push(...emojisDe(f, readFileSync(f, 'utf8')))
+}
+
+/* Avertissement seulement : dashboard SA vanilla (commentaires HTML ignores aussi). */
+const AVERTIR = ['public/dashboard.html']
+for (const rel of AVERTIR) {
+  const f = join(RACINE, rel)
+  if (!existsSync(f)) continue
+  const src = readFileSync(f, 'utf8').replace(/<!--[\s\S]*?-->/g, m => m.replace(/[^\n]/g, ' '))
+  const av = emojisDe(f, src)
+  if (av.length) {
+    console.warn(`AVERTISSEMENT : ${av.length} ligne(s) avec emoji dans ${rel} (non bloquant) :`)
+    av.slice(0, 40).forEach(x => console.warn('  ' + x))
+    if (av.length > 40) console.warn(`  … et ${av.length - 40} autre(s).`)
+  } else console.log(`Aucun emoji dans ${rel}.`)
 }
 
 if (fautes.length) {

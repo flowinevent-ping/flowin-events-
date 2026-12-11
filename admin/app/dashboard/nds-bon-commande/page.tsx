@@ -17,6 +17,7 @@ import { PageHeader, EmptyState } from '@/components/dashboard/DashboardUI'
 import { fetchBonsCommande, majBonCommande, estSigne, remise, type BonCommande } from '@/lib/commercial'
 import { fetchFacturePartenaire, type FacturePartenaire } from '@/lib/dashboard'
 import { Ico } from '@/lib/proicons'
+import { useDashboard } from '@/contexts/DashboardContext'
 
 const euros = (n: number | null) =>
   n == null ? '—' : n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
@@ -37,6 +38,20 @@ export default function Page() {
   const [factureReelle, setFactureReelle] = useState<FacturePartenaire | null>(null)
   const [triCle, setTriCle] = useState<keyof BonCommande>('created_at')
   const [triAsc, setTriAsc] = useState(false)
+
+  /* Le nom du client ouvre la fiche du pro (onglet Bons et factures). Le bon ne porte pas de pro :
+     on passe par sa fiche commerce, sinon par l event du bon. Aucun pro trouve : nom sans lien. */
+  const { pros, events, openDrawer } = useDashboard()
+  const proDuBon = (b: BonCommande): string | null =>
+    (b.partenaire_id ? pros.find(p => p.partenaire_id === b.partenaire_id)?.id : null)
+    ?? (b.event_id ? events.find(e => e.id === b.event_id)?.pro_id : null) ?? null
+  const lienPro: React.CSSProperties = { background: 'none', border: 'none', padding: 0, font: 'inherit', fontWeight: 'inherit', color: 'var(--sa-accent)', textDecoration: 'underline', cursor: 'pointer', textAlign: 'left' }
+  const nomClient = (b: BonCommande) => {
+    const id = proDuBon(b)
+    return id
+      ? <button type="button" data-fiche-pro={id} style={lienPro} title="Ouvrir la fiche du pro" onClick={e => { e.stopPropagation(); setOuvert(null); openDrawer('pro', id, 'c-contrat') }}>{b.raison_sociale ?? b.id}</button>
+      : <>{b.raison_sociale ?? b.id}</>
+  }
 
   const recharger = () => fetchBonsCommande().then(setList).finally(() => setCharge(false))
   useEffect(() => { recharger() }, [])
@@ -190,7 +205,7 @@ export default function Page() {
                 return (
                   <tr key={b.id} onClick={() => ouvrir(b)} style={{ cursor: 'pointer' }}>
                     <td style={{ ...cell, fontWeight: 600 }}>
-                      {b.raison_sociale ?? b.id}
+                      {nomClient(b)}
                       {b.contact && <div className="sa-muted" style={{ fontSize: 10.5 }}>{b.contact}</div>}
                     </td>
                     <td style={cell}>{b.ville ?? '—'}{b.cp ? ` (${b.cp})` : ''}</td>
@@ -242,7 +257,7 @@ export default function Page() {
           <div style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: 'min(420px, 100vw)', background: 'var(--sa-card)', borderLeft: '1px solid var(--sa-border)', zIndex: 41, overflowY: 'auto', padding: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4 }}>
               <div>
-                <div style={{ fontWeight: 800, fontSize: 16 }}>{bon.raison_sociale ?? bon.id}</div>
+                <div style={{ fontWeight: 800, fontSize: 16 }}>{nomClient(bon)}</div>
                 <div className="sa-muted" style={{ fontSize: 12 }}>{bon.ville ?? '—'}{bon.cp ? ` (${bon.cp})` : ''}</div>
               </div>
               <button className="sa-btn icon sm" onClick={() => setOuvert(null)}>×</button>
