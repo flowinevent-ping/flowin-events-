@@ -32,15 +32,15 @@ export function Camembert({
 
   return (
     <div style={{ background: 'var(--sa-card)', border: '1px solid var(--sa-border)', borderRadius: 16, padding: 20 }}>
-      <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 14 }}>{titre}</div>
+      <div style={{ fontSize: 14, fontWeight: 800, marginBottom: 14 }}>{titre}</div>
       <div style={{ display: 'flex', gap: 22, alignItems: 'center', flexWrap: 'wrap' }}>
         <svg width="180" height="180" viewBox="0 0 200 200" style={{ flex: 'none' }}>
           {arcs}
           <circle cx="100" cy="100" r={R - EP / 2} fill="var(--sa-card)" />
           <text x="100" y="97" textAnchor="middle" fontSize="26" fontWeight="800" fill="var(--sa-text)">{somme}</text>
-          <text x="100" y="115" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--sa-muted)">{unite}</text>
+          <text x="100" y="118" textAnchor="middle" fontSize="15" fontWeight="700" fill="var(--sa-muted)">{unite}</text>
         </svg>
-        <div style={{ flex: 1, minWidth: 180 }}>
+        <div style={{ flex: 1, minWidth: 180, maxWidth: '100%' }}>
           {parts.map((p, i) => {
             const clic = p.id && onSlice ? () => onSlice(p.id!) : undefined
             return (
@@ -49,8 +49,8 @@ export function Camembert({
                 title={clic ? 'Voir le détail de cette station' : undefined}
                 style={{ display: 'flex', alignItems: 'center', gap: 9, padding: '6px 0', borderBottom: i < parts.length - 1 ? '1px solid var(--sa-border)' : 'none', cursor: clic ? 'pointer' : 'default' }}>
                 <span style={{ width: 11, height: 11, borderRadius: 3, background: palette[i % palette.length], flex: 'none' }} />
-                <span style={{ flex: 1, fontSize: 12, fontWeight: 700 }}>{p.valeur}</span>
-                <span style={{ fontSize: 12, color: 'var(--sa-muted)' }}>{p.n}</span>
+                <span style={{ flex: 1, fontSize: 14, fontWeight: 700, overflowWrap: 'anywhere' }}>{p.valeur}</span>
+                <span style={{ fontSize: 13, color: 'var(--sa-muted)' }}>{p.n}</span>
                 <span style={{ fontSize: 13, fontWeight: 800, color: '#3B5CC4', width: 46, textAlign: 'right' }}>
                   {Math.round((p.n / somme) * 1000) / 10} %
                 </span>

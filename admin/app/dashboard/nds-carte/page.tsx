@@ -28,7 +28,8 @@ import SuperEventMap, { type Lieu } from '@/app/se/_components/SuperEventMap'
 import { chargerLogosStations } from '@/lib/seReperes'
 import { PageHeader, EmptyState } from '@/components/dashboard/DashboardUI'
 import { supabase } from '@/lib/supabase'
-import { fetchSuperEvents, SE_DEFAUT, type SuperEvent } from '@/lib/nds'
+import { fetchSuperEvents, superEventParDefaut, type SuperEvent } from '@/lib/nds'
+import { superEventsReels } from '@/lib/operations'
 
 import { usePorteeInitiale } from '@/lib/portee'
 interface Point {
@@ -75,14 +76,19 @@ async function enregistrerPosition(couche: Couche, id: string, lat: number, lng:
 }
 
 export default function Page() {
-  const [se, setSe] = useState<string>(SE_DEFAUT)
-  /* Portee recue de la fiche qui nous a ouverts : on arrive DEJA cadre sur son
-     super event. Sans ca, ouvrir ce module depuis « Jazz a Nice 2027 » affichait
-     Nuits du Sud. Les boutons de l ecran restent maitres ensuite. */
+  /* Aucun super event n est choisi d office : la portee de l URL (?se=) fait foi quand elle est
+     donnee, sinon on prend le super event par defaut de la liste reelle. Avant, l ecran demarrait
+     sur un super event ecrit en dur, meme ouvert depuis la fiche d un autre. */
+  const [se, setSe] = useState<string>('')
   const porteeUrl = usePorteeInitiale()
+  const [supers, setSupers] = useState<SuperEvent[] | null>(null)
   useEffect(() => { if (porteeUrl.se) setSe(porteeUrl.se) }, [porteeUrl.se])
-
-  const [supers, setSupers] = useState<SuperEvent[]>([])
+  useEffect(() => {
+    /* porteeUrl.se vaut undefined tant que l URL n est pas lue, puis null quand elle ne porte pas ?se=. */
+    if (se || porteeUrl.se !== null || !supers) return
+    const d = superEventParDefaut(supers)
+    if (d) setSe(d.id)
+  }, [se, porteeUrl.se, supers])
   const [couche, setCouche] = useState<Couche>('stations')
   const [stations, setStations] = useState<Point[]>([])
   const [commerces, setCommerces] = useState<Point[]>([])
@@ -93,13 +99,17 @@ export default function Page() {
   /* Rempli par la carte : centre affiche, pour « Placer » un point sans position. */
   const centreRef = useRef<(() => [number, number] | null) | null>(null)
 
-  useEffect(() => { fetchSuperEvents().then(setSupers) }, [])
+  /* Ni gabarit ni super events de test dans le choix. */
+  useEffect(() => { fetchSuperEvents().then(l => setSupers(superEventsReels(l))) }, [])
+  const choix = supers ?? []
+  const courant = choix.find(x => x.id === se) ?? null
 
   const recharger = useCallback(() => {
     setCharge(true)
     // On vide AVANT de recharger : sinon, en changeant de super event, on voit
     // les points du precedent sous le nom du nouveau pendant toute la requete.
     setStations([]); setCommerces([])
+    if (!se) { setCharge(false); return }
     Promise.all([fetchStations(se), fetchCommerces(se)])
       .then(([s2, c]) => { setStations(s2); setCommerces(c) })
     chargerLogosStations(se).then(setLogosStations)
@@ -142,18 +152,18 @@ export default function Page() {
     <div className="sa-page">
       <PageHeader
         title="Carte du super event"
-        subtitle={`${supers.find(x => x.id === se)?.nom ?? se} — deux couches séparées : stations et commerces partenaires`}
+        subtitle={`${courant?.nom ?? (se || 'Aucun super event')} — stations et commerces partenaires`}
         actions={<button className="sa-btn" onClick={recharger}>Recharger</button>}
       />
 
       {/* Une carte PAR super event : sans ce choix, les stations de deux
           operations distinctes se superposaient sur la meme carte. */}
-      {supers.length > 1 && (
+      {choix.length > 1 && (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
           <span style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--sa-muted)', marginRight: 4 }}>
             Super event
           </span>
-          {supers.map(x => (
+          {choix.map(x => (
             <button key={x.id} className={`sa-btn sm${se === x.id ? ' primary' : ''}`} onClick={() => setSe(x.id)}>
               {x.nom}
             </button>

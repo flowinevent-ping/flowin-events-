@@ -8,9 +8,10 @@ import { ACCENT_SUPER } from '@/lib/charte'
 import { estDemo } from '@/lib/demo'
 import type { LotPhase } from '@/lib/superEventLots'
 import { initiale, separerReperes } from '@/lib/seReperes'
+import { logoSuperEvent } from '@/lib/nds'
 import { lirePhases, phaseCourante, periodePhase, LIBELLE_PHASE, ORANGE_SE, type Phase } from '@/lib/superEventPhases'
 
-type SE = { id: string; nom: string; description?: string | null; date_d?: string | null; date_f?: string | null; social?: { insta?: string; fb?: string; site?: string } | null; cfg_jeu?: unknown }
+type SE = { id: string; nom: string; description?: string | null; date_d?: string | null; date_f?: string | null; social?: { insta?: string; fb?: string; site?: string } | null; cfg_jeu?: unknown; logo_url?: string | null; theme?: unknown }
 type Lot = { id: string; rang: number | null; valeur: number | null; libelle?: string | null }
 type Sponsor = { id: string; nom: string; image_url?: string | null }
 type FocusEvent = { id: string; nom: string; module?: string | null; gain_immediat?: string | null }
@@ -38,6 +39,7 @@ const RAYON_SUR_PLACE_M = 150
    aucune colonne ni écran pour l'instant (maquette d'abord). */
 const MODE_JEU_DEFAUT = 'sur_place'
 const ctaStyle: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '10px 14px 0', minHeight: 52, borderRadius: 26, background: 'linear-gradient(135deg,#B5471E,#D2631F)', color: '#fff', font: '700 17px system-ui', textDecoration: 'none', boxShadow: '0 6px 14px rgba(181,71,30,.35)', width: 'calc(100% - 28px)', boxSizing: 'border-box' }
+const LOGO_SE_GENERIQUE = '/flowin-super-event-logo.svg'
 const ENTETE_SE = 'linear-gradient(135deg,#C2410C 0%,#E05A0E 55%,#FF8A14 100%)'
 
 type ModUI = { label: string; grad: string; accent: string; soft: string }
@@ -89,6 +91,11 @@ function fmtDist(m: number): string {
 
 export default function SuperEventClient({ se, lots, lotsPhases = [], lieux, sponsors, autres = [], focus, logos = {} }: Props) {
   const [open, setOpen] = useState<boolean>(false)
+  const [logoCasse, setLogoCasse] = useState(false)
+  const logoSe = (!logoCasse && logoSuperEvent(se)) || LOGO_SE_GENERIQUE
+  /* Une image absente échoue avant l'hydratation : onError ne se déclenche alors jamais, on le constate au montage. */
+  const logoRef = useRef<HTMLImageElement | null>(null)
+  useEffect(() => { const i = logoRef.current; if (i && i.complete && i.naturalWidth === 0) setLogoCasse(true) }, [])
   const [fiche, setFiche] = useState(false)
   const carRef = useRef<HTMLDivElement>(null)
   const [selected, setSelected] = useState<Lieu | null>(null)
@@ -257,7 +264,8 @@ export default function SuperEventClient({ se, lots, lotsPhases = [], lieux, spo
         onClick={(e) => { if (typeof window !== 'undefined' && window.location.pathname === `/se/${se.id}`) { e.preventDefault(); setSelected(null); setOpen(false); setFiche(false) } }}
         style={{ position: 'absolute', top: hautEntete, left: 0, right: 0, height: 88, zIndex: 1000, display: 'flex', alignItems: 'center', gap: 10, padding: '0 14px', background: ENTETE_SE, color: '#fff', borderRadius: '0 0 22px 22px', boxShadow: '0 3px 10px rgba(0,0,0,.3)', textDecoration: 'none', boxSizing: 'border-box' }}>
         <span style={{ flexShrink: 0, height: 44, background: '#fff', borderRadius: 12, padding: '4px 10px', display: 'flex', alignItems: 'center', border: '3px solid #E9B993', boxSizing: 'border-box' }}>
-          <img src="/flowin-super-event-logo.svg" alt="Super event" height={30} style={{ height: 30, width: 'auto', display: 'block' }} />
+          {/* Logo du super event (logo_url, sinon theme.hero_logo), sinon le logo Super Event générique. */}
+          <img ref={logoRef} data-logo-se src={logoSe} alt={logoSe === LOGO_SE_GENERIQUE ? 'Super event' : se.nom} height={30} onError={() => setLogoCasse(true)} style={{ height: 30, width: 'auto', maxWidth: 110, objectFit: 'contain', display: 'block' }} />
         </span>
         <span style={{ minWidth: 0, flex: 1, fontWeight: 800, fontSize: 16, lineHeight: 1.15 }}>
           <span style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{se.nom}</span>

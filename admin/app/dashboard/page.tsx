@@ -15,18 +15,23 @@
  * Le delta "+12% vs N-1" de la maquette etait un exemple fictif -- on n a pas
  * de moyen fiable de calculer un vrai delta, donc il n apparait pas ici.
  */
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { operationsReelles } from '@/lib/operations'
+import { operationsReelles, superEventsReels, libelleDates } from '@/lib/operations'
 import { useDashboard } from '@/contexts/DashboardContext'
 import { Ico } from '@/lib/proicons'
 import { ACCENT_ANIM, ACCENT_SUPER } from '@/lib/charte'
+import { fetchSuperEvents, type SuperEvent } from '@/lib/nds'
 import AlerteLotsRetires from '@/components/dashboard/AlerteLotsRetires'
+import LogoSuperEvent from '@/components/dashboard/LogoSuperEvent'
+import { ActionsSuperEvent, CarrouselCamemberts } from '@/components/dashboard/AccesSuperAdmin'
 
 /* Charte : bleu animation, orange super event, jamais de violet (lib/charte.ts). */
 const COULEURS_VILLE = [ACCENT_ANIM, '#F59E0B', '#10B981', ACCENT_SUPER, '#BE123C']
 const COULEUR_HOMME = ACCENT_ANIM
 const COULEUR_FEMME = '#DB2777'
+const ORANGE_SE = '#C2410C'
+const BLEU_ANIM = '#3B5CC4'
 
 type Part = { label: string; n: number }
 
@@ -47,63 +52,34 @@ function repartir(valeurs: (string | null)[], max = 5): { parts: Part[]; nonRens
   return { parts: [...tete, { label: 'Autres', n: resteN }], nonRenseigne }
 }
 
-const CIRCONFERENCE = 2 * Math.PI * 15.9
-
-/** Arcs d un donut en %, calcules a partir d un total (sans la part "non
- *  renseigne", exclue de la base pour ne pas fausser les pourcentages). */
-function arcsDonut(parts: Part[]) {
-  const total = parts.reduce((s, p) => s + p.n, 0)
-  if (!total) return []
-  let cumul = 0
-  return parts.map(p => {
-    const pct = (p.n / total) * 100
-    const long = (pct / 100) * CIRCONFERENCE
-    const arc = { pct, dasharray: `${long} ${CIRCONFERENCE - long}`, dashoffset: -(cumul / 100) * CIRCONFERENCE + CIRCONFERENCE * 0.25 }
-    cumul += pct
-    return arc
-  })
+/* Statut reel d un super event, deduit des dates (le statut en base n est pas remis a jour). */
+function enCoursOuAVenir(se: SuperEvent): 'en_cours' | 'a_venir' | null {
+  if (!se.date_d) return se.status === 'live' ? 'en_cours' : se.status === 'upcoming' ? 'a_venir' : null
+  const j = new Date(); j.setHours(0, 0, 0, 0)
+  const d = new Date(se.date_d); d.setHours(0, 0, 0, 0)
+  const f = new Date(se.date_f ?? se.date_d); f.setHours(23, 59, 59, 999)
+  if (f < j) return null
+  return d > j ? 'a_venir' : 'en_cours'
 }
 
-function Donut({ titre, parts, nonRenseigne, couleurs }: { titre: string; parts: Part[]; nonRenseigne: number; couleurs: string[] }) {
-  const arcs = arcsDonut(parts)
-  const total = parts.reduce((s, p) => s + p.n, 0)
-  return (
-    <div className="sa-tile sa-donut-card">
-      <h3>{titre}</h3>
-      {total === 0 ? (
-        <div className="sa-empty-inline">Pas encore de donnée.</div>
-      ) : (
-        <div className="sa-donut-row">
-          <svg width="80" height="80" viewBox="0 0 42 42" role="img" aria-label={titre}>
-            <circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--sa-border)" strokeWidth="5.2" />
-            {arcs.map((a, i) => (
-              <circle key={i} cx="21" cy="21" r="15.9" fill="none" stroke={couleurs[i % couleurs.length]} strokeWidth="5.2"
-                strokeDasharray={a.dasharray} strokeDashoffset={a.dashoffset} transform="rotate(-90 21 21)" />
-            ))}
-          </svg>
-          <div className="sa-legend">
-            {parts.map((p, i) => (
-              <div className="sa-leg-item" key={p.label}>
-                <span className="sa-leg-dot" style={{ background: couleurs[i % couleurs.length] }} />
-                <span className="sa-leg-lbl">{p.label}</span>
-                <span className="sa-leg-val">{Math.round((p.n / total) * 100)} %</span>
-              </div>
-            ))}
-            {nonRenseigne > 0 && (
-              <div className="sa-leg-item"><span className="sa-leg-lbl" style={{ color: 'var(--sa-muted)', fontWeight: 500 }}>
-                {nonRenseigne} joueur{nonRenseigne > 1 ? 's' : ''} sans cette info
-              </span></div>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
-  )
-}
+const CSS_ACCUEIL = `
+.acc-tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.acc-tuile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:96px;min-width:0;padding:14px;text-align:left;font-family:inherit;cursor:pointer;color:var(--sa-text)}
+.acc-tuile .lbl{font-size:15px;font-weight:800;overflow-wrap:anywhere}
+.acc-tuile .n{font-size:22px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.acc-se{padding:14px;margin-bottom:10px;min-width:0}
+.acc-se .nom{font-size:16px;font-weight:800;overflow-wrap:anywhere}
+.acc-se .sub{font-size:13px;color:var(--sa-muted);margin-top:2px}
+.acc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acc-actions .sa-btn{min-height:44px;font-size:14px;display:inline-flex;align-items:center;box-sizing:border-box}
+.acc-se-liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.acc-kpis .sa-kpi-rep-lbl,.acc-kpis .sa-kpi-rep-sub{font-size:13px}
+@media (max-width:900px){.acc-tuiles{grid-template-columns:repeat(2,minmax(0,1fr))}.acc-se-liste{grid-template-columns:minmax(0,1fr)}.acc h2{font-size:13px!important}}
+`
 
 export default function DashboardPage() {
   const router = useRouter()
-  const { joueurs, events, partenaires, pros, lots } = useDashboard()
+  const { joueurs, events, partenaires, pros, lots, openDrawer } = useDashboard()
 
   const estDemo = (e: { pro_id: string | null; nom: string }) => e.pro_id === null && e.nom.startsWith('Démo')
   /* Compte 10/11 : animations = events sans super event (gabarit exclu) ;
@@ -129,19 +105,20 @@ export default function DashboardPage() {
     { icone: 'gift', val: `${lotsUtilises} / ${lots.length}`, lbl: 'Lots utilisés', sub: `${lots.length - lotsUtilises} encore disponibles`, href: '/dashboard/nds-lots' },
   ]
 
-  const raccourcis: { icone: string; lbl: string; n: string; href: string }[] = [
-    /* Pointait vers /dashboard/crm-pro (un picker : choisir un pro -> voir son
-       seul CRM de joueurs). Romain (28/10) veut qu'un clic sur « CRM Pro »
-       affiche directement la liste complete des pros (nom, contact, adresse,
-       telephone, operations en cours) -- c'est deja /dashboard/pros, meme
-       famille ListeCRM que Joueurs/Partenaires/Gagnants. Le CRM complet d'un
-       pro choisi reste accessible via la sidebar (« CRM pro (toutes ses
-       operations) ») et depuis la fiche d'un pro. */
-    { icone: 'building', lbl: 'CRM Pro', n: `${pros.length} fiches`, href: '/dashboard/pros' },
-    { icone: 'users', lbl: 'CRM Utilisateurs', n: `${joueurs.length} joueurs`, href: '/dashboard/joueurs' },
-    { icone: 'game', lbl: 'Jeux', n: '7 modules', href: '/dashboard/jeux' },
-    { icone: 'calendar', lbl: 'Animations', n: `${reels.length} animations · ${nbStations} stations`, href: '/dashboard/events' },
-    { icone: 'star', lbl: 'Super Events', n: 'Opérations', href: '/dashboard/super-events' },
+  /* Super events en cours ou a venir, ni gabarit ni tests. */
+  const [supers, setSupers] = useState<SuperEvent[] | null>(null)
+  useEffect(() => { fetchSuperEvents().then(l => setSupers(superEventsReels(l))) }, [])
+  const supersActifs = useMemo(() => (supers ?? []).map(se => ({ se, etat: enCoursOuAVenir(se) })).filter(x => x.etat)
+    .sort((a, b) => (a.etat === 'en_cours' ? 0 : 1) - (b.etat === 'en_cours' ? 0 : 1) || String(a.se.date_d ?? '').localeCompare(String(b.se.date_d ?? ''))), [supers])
+
+  /* Raccourcis du haut : pictogramme, libelle et chiffre reel. Un chiffre non charge n est pas affiche. */
+  const tuiles: { icone: string; lbl: string; n: number | null; href: string; couleur: string; statique?: boolean }[] = [
+    { icone: 'star', lbl: 'Super Events', n: supers ? supers.length : null, href: '/dashboard/super-events', couleur: ORANGE_SE },
+    { icone: 'calendar', lbl: 'Animations', n: reels.length || null, href: '/dashboard/events', couleur: BLEU_ANIM },
+    { icone: 'building', lbl: 'Pros', n: pros.length || null, href: '/dashboard/pros', couleur: BLEU_ANIM },
+    { icone: 'users', lbl: 'Joueurs', n: joueurs.length || null, href: '/dashboard/joueurs', couleur: BLEU_ANIM },
+    { icone: 'receipt', lbl: 'Bons et factures', n: null, href: '/dashboard/nds-bon-commande', couleur: BLEU_ANIM },
+    { icone: 'pin', lbl: 'Carte', n: null, href: '/dashboard/carte-reseau', couleur: BLEU_ANIM },
   ]
 
   const villes = useMemo(() => repartir(joueurs.map(j => j.ville), 5), [joueurs])
@@ -155,13 +132,61 @@ export default function DashboardPage() {
     if (f) parts.push({ label: 'Femme', n: f })
     return { parts, nonRenseigne: autres }
   }, [joueurs])
-  const couleursGenre = genres.parts.map(p => (p.label === 'Homme' ? COULEUR_HOMME : COULEUR_FEMME))
+  const vers = (l: Part[]) => l.map(x => ({ valeur: x.label, n: x.n }))
 
   return (
-    <div className="sa-content">
+    <div className="sa-content acc">
+      <style dangerouslySetInnerHTML={{ __html: CSS_ACCUEIL }} />
       <AlerteLotsRetires />
 
-      <div className="sa-kpi-rep-grid">
+      {/* 1. Raccourcis : grandes tuiles tactiles, deux colonnes sur telephone. */}
+      <div className="acc-tuiles" data-tuiles>
+        {tuiles.map(t => (
+          <button key={t.lbl} className="sa-tile acc-tuile" data-tuile={t.lbl} onClick={() => router.push(t.href)} title={`Ouvrir ${t.lbl}`}>
+            <span style={{ color: t.couleur, display: 'inline-flex' }}><Ico k={t.icone} size={28} /></span>
+            <span className="lbl">{t.lbl}</span>
+            {t.n != null && <span className="n" style={{ color: t.couleur }}>{t.n}</span>}
+          </button>
+        ))}
+      </div>
+
+      {/* 2. Super events en cours et a venir, avec leurs acces. */}
+      <div className="sa-sec-h"><h2>Super events en cours et à venir</h2></div>
+      {supers === null && <div className="sa-muted" style={{ fontSize: 14 }}>Chargement…</div>}
+      {supers !== null && supersActifs.length === 0 && <div className="sa-muted" style={{ fontSize: 14 }}>Aucun super event en cours</div>}
+      <div className="acc-se-liste">
+        {supersActifs.map(({ se, etat }) => {
+          const stations = events.filter(e => e.super_event_id === se.id)
+          const proVue = se.pro_id ?? stations.find(e => e.pro_id)?.pro_id ?? null
+          return (
+            <div key={se.id} className="sa-tile acc-se" data-accueil-se={se.id} style={{ ['--sa-accent' as string]: ORANGE_SE, ['--sa-accent-dark' as string]: '#9A3412' } as React.CSSProperties}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <LogoSuperEvent se={se} taille={36} />
+                <div style={{ minWidth: 0 }}>
+                  <div className="nom">{se.nom}</div>
+                  <div className="sub">{etat === 'en_cours' ? 'En cours' : 'À venir'} · {libelleDates(se.date_d, se.date_f)}</div>
+                  <div className="sub">{stations.length} station{stations.length > 1 ? 's' : ''}</div>
+                </div>
+              </div>
+              <div className="acc-actions">
+                <button className="sa-btn sm primary" onClick={() => openDrawer('superevent', se.id)}>Ouvrir la fiche</button>
+                <ActionsSuperEvent seId={se.id} proId={proVue} stations={stations.map(e => ({ id: e.id, nom: e.nom, module: e.module, cfg: e.cfg }))} />
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      {/* 3. Repartition des joueurs : un camembert par ecran. */}
+      <div className="sa-sec-h"><h2>Répartition des joueurs</h2></div>
+      <CarrouselCamemberts vues={[
+        { titre: 'Par sexe', parts: vers(genres.parts), unite: 'joueurs' },
+        { titre: "Par tranche d'âge", parts: vers(ages.parts), unite: 'joueurs' },
+        { titre: 'Par ville', parts: vers(villes.parts), unite: 'joueurs' },
+      ]} />
+
+      <div className="sa-sec-h"><h2>Chiffres</h2></div>
+      <div className="sa-kpi-rep-grid acc-kpis">
         {kpis.map(k => (
           <button key={k.lbl} className="sa-tile sa-kpi-rep" onClick={() => router.push(k.href)} title={`Ouvrir ${k.lbl}`}>
             <div className="sa-ico-badge"><Ico k={k.icone} size={30} /></div>
@@ -170,25 +195,6 @@ export default function DashboardPage() {
               <div className="sa-kpi-rep-lbl">{k.lbl}</div>
               <div className="sa-kpi-rep-sub">{k.sub}</div>
             </div>
-          </button>
-        ))}
-      </div>
-
-      <div className="sa-sec-h"><h2>Répartition des joueurs</h2></div>
-      <div className="sa-donut-grid">
-        <Donut titre="Par ville" parts={villes.parts} nonRenseigne={villes.nonRenseigne} couleurs={COULEURS_VILLE} />
-        <Donut titre="Par sexe" parts={genres.parts} nonRenseigne={genres.nonRenseigne} couleurs={couleursGenre} />
-        <Donut titre="Par tranche d'âge" parts={ages.parts} nonRenseigne={ages.nonRenseigne} couleurs={COULEURS_VILLE} />
-      </div>
-
-      <div className="sa-sec-h"><h2>Accès rapides</h2></div>
-      <div className="sa-shortcut-grid">
-        {raccourcis.map(r => (
-          <button key={r.lbl} className="sa-tile sa-shortcut" onClick={() => router.push(r.href)} title={`Ouvrir ${r.lbl}`}>
-            <div className="sa-ico-badge"><Ico k={r.icone} size={36} /></div>
-            <div className="lbl">{r.lbl}</div>
-            <div className="n">{r.n}</div>
-            <div className="go">Ouvrir <Ico k="chevronRight" size={12} /></div>
           </button>
         ))}
       </div>

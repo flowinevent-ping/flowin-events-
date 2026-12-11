@@ -122,7 +122,7 @@
 .sa-row-actions{display:flex;gap:4px;justify-content:flex-end;opacity:0}
 .sa-tbl tr:hover .sa-row-actions{opacity:1}
 /* ── Chips ── */
-.sa-chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:100px;font-size:11px;font-weight:700;background:var(--sa-subtle);color:var(--sa-muted)}
+.sa-chip{display:inline-flex;align-items:center;white-space:nowrap;flex:none;padding:2px 8px;border-radius:100px;font-size:11px;font-weight:700;background:var(--sa-subtle);color:var(--sa-muted)}
 .sa-chip.live{background:rgba(34,197,94,.12);color:#15803D}
 .sa-chip.warn{background:rgba(245,158,11,.12);color:#B45309}
 .sa-chip.accent{background:rgba(59,92,196,.12);color:#2B47A8}
@@ -204,7 +204,7 @@
 .sa-empty-inline{color:var(--sa-muted);font-size:13px;padding:16px 0;text-align:center}
 .sa-loading{color:var(--sa-muted);font-size:13px;padding:16px 0;text-align:center}
 /* ── Misc ── */
-.sa-code{font-family:monospace;font-size:12px;background:var(--sa-subtle);padding:2px 6px;border-radius:4px;color:var(--sa-accent)}
+.sa-code{white-space:nowrap;flex:none;font-family:monospace;font-size:12px;background:var(--sa-subtle);padding:2px 6px;border-radius:4px;color:var(--sa-accent)}
 .sa-text-block{background:var(--sa-subtle);padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.5}
 .sa-promo-block{background:rgba(59,92,196,.08);border:1px solid rgba(59,92,196,.2);padding:10px 12px;border-radius:8px;font-size:13px;color:var(--sa-accent)}
 .sa-avatar{width:36px;height:36px;border-radius:50%;background:var(--sa-accent);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;flex-shrink:0}

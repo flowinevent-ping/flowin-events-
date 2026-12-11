@@ -8,13 +8,14 @@
  * La duplication ne copie QUE la structure. Les gagnants, joueurs et stock
  * consomme appartiennent a une edition et ne sont jamais repris.
  */
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState, useMemo, useRef } from 'react'
 import { superEventsReels, GABARIT_SE_ID } from '@/lib/operations'
 import { useDashboard } from '@/contexts/DashboardContext'
 import { supabase } from '@/lib/supabase'
 import { PageHeader, SectionHeader, EmptyState, StatusChip } from '@/components/dashboard/DashboardUI'
 import { Ico } from '@/lib/proicons'
-import { ACCENT_SUPER } from '@/lib/charte'
+import LogoSuperEvent from '@/components/dashboard/LogoSuperEvent'
+import { ActionsSuperEvent, usePartiesReelles } from '@/components/dashboard/AccesSuperAdmin'
 import {
   fetchSuperEvents, dupliquerSuperEvent, slugSuperEvent,
   type SuperEvent, type ResultatDuplication,
@@ -67,6 +68,9 @@ export default function Page() {
 
   const nouvelId = slugSuperEvent(nom)
 
+  /* Vraies parties des stations du super event déplié (events.participants est périmé). */
+  const parties = usePartiesReelles(ouvert ? events.filter(e => e.super_event_id === ouvert).map(e => e.id) : [])
+
   async function onDupliquer() {
     if (!source || !nouvelId) return
     setEnCours(true); setRes(null)
@@ -89,6 +93,17 @@ export default function Page() {
   }, [liste])
   const master = (liste ?? []).find(s => s.id === GABARIT_SE_ID) ?? null
 
+  /* Telephone : les trois colonnes sont un carrousel. Il s ouvre sur la premiere colonne qui contient
+     un super event, au lieu d une colonne « En cours » vide. */
+  const grille = useRef<HTMLDivElement | null>(null)
+  const premiereColonne = (['en_cours', 'a_venir', 'passe'] as const).findIndex(c => parStatut[c].length > 0)
+  useEffect(() => {
+    const g = grille.current
+    if (!g || premiereColonne <= 0 || g.scrollWidth <= g.clientWidth + 4) return
+    const col = g.children[premiereColonne] as HTMLElement | undefined
+    if (col) g.scrollLeft = col.offsetLeft - g.offsetLeft
+  }, [premiereColonne, liste])
+
   const accesRapides = (seId: string): { icone: string; label: string; href: string }[] => [
     /* LES CINQ LIENS OUVRAIENT LES PAGES GLOBALES (constate le 14/09) : depuis
        la carte des Nuits du Sud, « Pros » affichait les 16 pros du compte, dont
@@ -105,7 +120,9 @@ export default function Page() {
 
   return (
     <div className="sa-content">
-      <div className="sa-page">
+      {/* Super Event = orange : les boutons principaux de cette page ne sont pas bleus. */}
+      <style>{`@media (max-width:900px){.se-liste .sa-kb-nom{font-size:15px;white-space:normal}.se-liste .sa-kb-sub{font-size:13px;white-space:normal;padding-left:0}.se-liste .sa-kb-date{font-size:13px}.se-liste .sa-kb-ligne{flex-wrap:wrap}.se-liste .sa-kb-chips{padding-left:0}.se-liste .sa-kb-chip{font-size:13px}.se-liste .sa-btn{font-size:14px}}`}</style>
+      <div className="sa-page se-liste" style={{ ['--sa-accent' as string]: '#C2410C', ['--sa-accent-dark' as string]: '#9A3412' } as React.CSSProperties}>
         <PageHeader title="Super Events" subtitle="Éditions et duplication de structure" />
 
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 18 }}>
@@ -129,19 +146,21 @@ export default function Page() {
         {liste !== null && superEventsReels(liste).length === 0 && <EmptyState title="Aucun super event" />}
 
         {liste !== null && liste.length > 0 && (
-          <div className="sa-cols3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
-            {([['en_cours', 'En cours'], ['a_venir', 'À venir'], ['passe', 'Terminé']] as const).map(([cle, titreCol]) => (
-              <div key={cle}>
-                <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--sa-muted)', marginBottom: 10, textTransform: 'uppercase', letterSpacing: '.04em' }}>
+          <div ref={grille} className="sa-cols3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16 }}>
+            {([['en_cours', 'En cours', 'Aucun super event en cours'], ['a_venir', 'À venir', 'Aucun super event à venir'], ['passe', 'Terminé', 'Aucun super event terminé']] as const).map(([cle, titreCol, vide]) => (
+              <div key={cle} data-colonne={cle} style={{ minWidth: 0 }}>
+                <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--sa-muted)', marginBottom: 10, textTransform: 'uppercase', letterSpacing: '.04em' }}>
                   {titreCol} ({parStatut[cle].length})
                 </div>
-                {parStatut[cle].length === 0 && <div style={{ fontSize: 12, color: 'var(--sa-muted)' }}>—</div>}
+                {parStatut[cle].length === 0 && <div style={{ fontSize: 13, color: 'var(--sa-muted)' }}>{vide}</div>}
                 {parStatut[cle].map(se => {
                   const st = statutReel(se)
                   const seEvents = events.filter(e => e.super_event_id === se.id)
-                  // Meme convention que plus bas dans ce fichier : le pro 'pro-nds-2026'
-                  // (ou equivalent id se-<x>) porte le role organisateur du super event.
-                  const orga = (se.pro_id ? pros.find(p => p.id === se.pro_id) : undefined) ?? pros.find(p => p.id === `pro-${se.id.replace(/^se-/, '')}`) ?? pros.find(p => p.id === 'pro-nds-2026' && se.id === 'se-nds-2026')
+                  /* L organisateur est le pro porte par le super event (super_events.pro_id) : aucun
+                     identifiant de pro n est ecrit ici. */
+                  const orga = se.pro_id ? pros.find(p => p.id === se.pro_id) : undefined
+                  /* « Vue pro » : l organisateur, sinon le pro d une station. */
+                  const proVue = se.pro_id ?? seEvents.find(e => e.pro_id)?.pro_id ?? null
                   const colonnes: { cle: EtatStation; titre: string }[] = [
                     { cle: 'live', titre: 'En cours' },
                     { cle: 'upcoming', titre: 'À venir' },
@@ -149,11 +168,9 @@ export default function Page() {
                     { cle: 'archive', titre: 'Archivées' },
                   ]
                   return (
-                    <div key={se.id} className="sa-kb-vignette" style={{ cursor: 'default', marginBottom: 12 }}>
+                    <div key={se.id} data-vignette-se={se.id} className="sa-kb-vignette" style={{ cursor: 'default', marginBottom: 12, minWidth: 0, boxSizing: 'border-box' }}>
                       <div className="sa-kb-ligne">
-                        <span className="sa-kb-pastille" style={{ background: `${ACCENT_SUPER}20`, color: ACCENT_SUPER }}>
-                          <Ico k="star" size={14} />
-                        </span>
+                        <LogoSuperEvent se={se} taille={26} />
                         <span className="sa-kb-nom">{se.nom}</span>
                         <span className="sa-kb-date">
                           {se.date_d ?? '—'}{se.date_f ? ` → ${se.date_f}` : ''}
@@ -167,18 +184,18 @@ export default function Page() {
                       {/* Referentiel 32 : un super event cree par un pro attend la
                           validation du SA avant d etre ouvert aux commerces. */}
                       {se.status === 'pending' && (
-                        <div className="sa-alert warn" style={{ fontSize: 12, marginTop: 8, marginLeft: 34, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                        <div className="sa-alert warn" style={{ fontSize: 12, marginTop: 8, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                           Créé par un pro — fermé aux inscriptions tant qu’il n’est pas validé.
                           <button className="sa-btn sm primary" onClick={async () => {
                             const { error } = await supabase.from('super_events').update({ status: 'upcoming' }).eq('id', se.id)
                             if (error) alert('Validation impossible.'); else charger()
-                          }}>✓ Valider et ouvrir</button>
+                          }}>Valider et ouvrir</button>
                         </div>
                       )}
                       {orga && (
                         <div
                           onClick={() => openDrawer('pro', orga.id)}
-                          style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, marginLeft: 34, padding: '6px 10px', background: 'var(--sa-subtle)', borderRadius: 8, cursor: 'pointer', width: 'fit-content' }}
+                          style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, padding: '6px 10px', background: 'var(--sa-subtle)', borderRadius: 8, cursor: 'pointer', maxWidth: '100%', width: 'fit-content', boxSizing: 'border-box' }}
                         >
                           <Ico k="building" size={13} />
                           <span style={{ fontSize: 11.5, fontWeight: 700 }}>{orga.nom}</span>
@@ -201,13 +218,14 @@ export default function Page() {
                         </button>
                       </div>
 
-                      <div style={{ display: 'flex', gap: 8, marginTop: 10, marginLeft: 34 }}>
+                      <div data-actions-se style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
                         <button
                           className="sa-btn sm primary"
                           onClick={() => openDrawer('superevent', se.id)}
                         >
                           <Ico k="file" size={12} style={{ marginRight: 5, verticalAlign: -2 }} />Ouvrir la fiche
                         </button>
+                        <ActionsSuperEvent seId={se.id} proId={proVue} stations={seEvents.map(e => ({ id: e.id, nom: e.nom, module: e.module, cfg: e.cfg }))} />
                         <a href={`/dashboard/operations/${se.id}`} className="sa-btn sm" style={{ textDecoration: 'none' }}>
                           <Ico k="chart" size={12} style={{ marginRight: 5, verticalAlign: -2 }} />Fiche complète
                         </a>
@@ -218,7 +236,7 @@ export default function Page() {
 
                       {ouvert === se.id && (
                         <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--sa-border)' }}>
-                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>
                             {colonnes.map(col => {
                               const cardsCol = seEvents.filter(e => etatStation(e) === col.cle)
                               return (
@@ -234,9 +252,9 @@ export default function Page() {
                                           onClick={() => openDrawer('event', ev.id)}
                                           style={{ background: 'var(--sa-subtle)', border: '1px solid var(--sa-border)', borderRadius: 8, padding: '7px 9px', cursor: 'pointer' }}
                                         >
-                                          <div style={{ fontWeight: 700, fontSize: 12 }}>{ev.nom}</div>
-                                          <div style={{ fontSize: 10, color: 'var(--sa-muted)' }}>
-                                            {ev.pro_id === 'pro-nds-2026' ? 'Organisateur' : (pro?.nom ?? 'Partenaire')} · {ev.participants ?? 0} <Ico k="users" size={11} style={{ verticalAlign: -2 }} />
+                                          <div style={{ fontWeight: 700, fontSize: 14, overflowWrap: 'anywhere' }}>{ev.nom}</div>
+                                          <div style={{ fontSize: 13, color: 'var(--sa-muted)' }}>
+                                            {ev.pro_id && ev.pro_id === se.pro_id ? 'Organisateur' : (pro?.nom ?? 'Partenaire')}{parties && <> · {parties.get(ev.id) ?? 0} <Ico k="users" size={11} style={{ verticalAlign: -2 }} /></>}
                                           </div>
                                         </div>
                                       )

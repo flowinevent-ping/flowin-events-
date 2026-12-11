@@ -95,7 +95,9 @@ export function StatusChip({ status }: { status: string }) {
   const map: Record<string, string> = {
     live: 'live', upcoming: 'warn', past: 'muted',
   }
-  return <span className={`sa-chip ${map[status] ?? ''}`}>{status}</span>
+  /* Libelles en francais (11/12) : « past » s affichait tel quel. */
+  const libelle: Record<string, string> = { live: 'En cours', upcoming: 'À venir', past: 'Terminé', pending: 'En attente', draft: 'Brouillon' }
+  return <span className={`sa-chip ${map[status] ?? ''}`}>{libelle[status] ?? status}</span>
 }
 
 /* ── Module chip ── */
