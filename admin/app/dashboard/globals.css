@@ -600,10 +600,10 @@ a:hover{text-decoration:underline}
 .sa-barre-basse{display:none}
 .sa-ct-rapides{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
 .sa-ct-rap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:6px 2px;border:1.5px solid #E2E7EE;border-radius:14px;background:#fff;color:#1B3A5C;font-family:inherit;font-size:13px;font-weight:800;line-height:1.1;letter-spacing:-.02em;text-align:center;text-decoration:none;cursor:pointer;box-sizing:border-box;min-width:0}
-.sa-ct-rap svg{flex:none;color:var(--ct,var(--sa-accent));margin:0!important;width:18px;height:18px}
+.sa-ct-rap svg{flex:none;box-sizing:content-box;width:18px;height:18px;padding:6px 12px;border-radius:14px;background:var(--ctf,#EEF1F5);color:var(--ct,var(--sa-accent));margin:0!important}
 .sa-ct-feuille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sa-ct-tuile{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 12px;border:1.5px solid #E2E7EE;border-radius:14px;background:#fff;color:#1B3A5C;font-family:inherit;font-size:14.5px;font-weight:800;line-height:1.15;text-align:left;text-decoration:none;cursor:pointer;box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
-.sa-ct-tuile svg{flex:none;color:var(--ct,var(--sa-accent));margin:0!important;width:18px;height:18px}
+.sa-ct-tuile svg{flex:none;box-sizing:content-box;width:18px;height:18px;padding:7px;border-radius:11px;background:var(--ctf,#EEF1F5);color:var(--ct,var(--sa-accent));margin:0!important}
 .sa-tel-seul{display:none}
 @media (max-width:700px){
   .sa-barre-basse{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:35;background:#fff;border-top:1.5px solid #DCE3EC;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -6px 20px rgba(27,58,92,.08)}
@@ -620,16 +620,21 @@ a:hover{text-decoration:underline}
   .sa-drawer,.sa-drawer.wide{width:100vw!important}
   .sa-drawer-resize{display:none}
   /* Vue en direct : le premier chiffre en grand (carte « grand chiffre » de l'espace pro), les autres en tuiles blanches. */
-  .sa-vd-chiffre{background:#fff!important;border:1.5px solid #E2E7EE;border-radius:18px!important}
-  .sa-vd-chiffre[data-grand]{grid-column:1/-1;order:-1;border:2px solid var(--sa-accent)}
-  .sa-vd-chiffre[data-grand] .n{font-size:46px!important;line-height:1!important;color:var(--sa-accent)}
-  .sa-vd-chiffre[data-grand] .l{text-transform:uppercase;letter-spacing:.07em;font-weight:800!important}
+  .sa-vd-chiffre{border-radius:16px!important}
+  .sa-vd-chiffre[data-grand]{grid-column:1/-1;order:-1;border:2px solid var(--vd,var(--sa-accent))}
+  .sa-vd-chiffre[data-grand] .n{font-size:42px!important;line-height:1!important}
+  .sa-vd-chiffre[data-grand] .l{text-transform:uppercase;letter-spacing:.07em}
   /* « ← Retour » d'une fiche : même bouton, moins de marge. */
   .sa-drawer>[data-retour-fiche]{margin:6px 12px 6px!important;border-radius:22px!important;padding:4px 16px!important;font-size:14px!important}
   /* Onglets du Kanban : segment en pilule. */
   .sa-kan-onglets{border-radius:26px;background:#fff}
   .sa-kan-onglet{border-radius:22px}
   .sa-kan-onglet[aria-selected=true]{background:var(--sa-accent);color:#fff;box-shadow:none}
+  /* Un point de couleur par état : vert en cours, ambre à venir, marine terminé. */
+  .sa-kan-onglet::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#1B3A5C;vertical-align:1px}
+  .sa-kan-onglet[data-onglet-kanban=en_cours]::before{background:#15803D}
+  .sa-kan-onglet[data-onglet-kanban=a_venir]::before{background:#D97706}
+  .sa-kan-onglet[aria-selected=true]::before{box-shadow:0 0 0 2px #fff}
 }
 @media (max-width:700px){
   /* Actions de l'en-tête de page (Animations) : pilules blanches sur le bandeau. */

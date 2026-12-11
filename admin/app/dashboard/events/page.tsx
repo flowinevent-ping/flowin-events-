@@ -27,7 +27,7 @@ import { Ico } from '@/lib/proicons'
 import { ACCENT_ANIM } from '@/lib/charte'
 import { OngletsKanban, useOngletKanban, ChiffresCarte, type ColonneKanban } from '@/components/dashboard/KanbanOnglets'
 import type { FlowinEvent } from '@/lib/types'
-import { CarteTel, TEINTE_ANIM, useTelephone, type ActionTel } from '@/components/dashboard/SaMobile'
+import { CarteTel, COULEUR, TEINTE_ANIM, useTelephone, type ActionTel } from '@/components/dashboard/SaMobile'
 
 type EtatAnim = 'live' | 'upcoming' | 'past' | 'archived'
 const COLONNES: { cle: EtatAnim; titre: string }[] = [
@@ -232,8 +232,9 @@ export default function Page() {
                         visuel={<span style={{ flex: 'none', width: 44, height: 44, borderRadius: 14, background: `${ACCENT_ANIM}14`, color: ACCENT_ANIM, display: 'grid', placeItems: 'center' }}><Ico k="shop" size={22} /></span>}
                         nom={pro?.nom ?? pid} etats={enCours > 0 ? [{ lbl: `${enCours} en cours`, ton: 'vert' }] : []}
                         chiffres={[
-                          { n: animations.length, lbl: animations.length > 1 ? 'animations' : 'animation' },
-                          { n: nbParties, lbl: (nbParties ?? 0) > 1 ? 'parties' : 'partie' },
+                          { n: animations.length, lbl: animations.length > 1 ? 'animations' : 'animation', icone: 'calendar', couleur: COULEUR.anim },
+                          { n: enCours, lbl: 'en cours', icone: 'checkCircle', couleur: COULEUR.vert },
+                          { n: nbParties, lbl: (nbParties ?? 0) > 1 ? 'parties' : 'partie', icone: 'game', couleur: COULEUR.ambre },
                         ]}
                         ouvrir={pro ? { label: 'Ouvrir', onClick: () => openDrawer('pro', pid) } : undefined}
                         rapides={[
