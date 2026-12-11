@@ -173,7 +173,7 @@ export function QrVignettes({ eventId, module, titre }: { eventId: string; modul
 
 /* ── Vue en direct ─────────────────────────────────────────────────────────── */
 
-interface StatsOperation { parties?: number; joueurs?: number; sexe?: PartCamembert[]; age?: PartCamembert[]; code_postal?: PartCamembert[] }
+interface StatsOperation { parties?: number; joueurs?: number; sexe?: PartCamembert[]; age?: PartCamembert[]; code_postal?: PartCamembert[]; par_jour?: { jour: string; parties: number }[] }
 
 const propre = (l: PartCamembert[] | undefined) => (Array.isArray(l) ? l.filter(p => p && p.n > 0).map(p => ({ valeur: String(p.valeur ?? '—'), n: Number(p.n) })) : [])
 /* Sans violet : bleu animation, orange super event, puis teintes neutres. */
@@ -245,6 +245,25 @@ function BarresRepartition({ vues }: { vues: { titre: string; parts: PartCamembe
   )
 }
 
+/** Parties jour par jour (operation_stats.par_jour) : une ligne par jour, une barre, le nombre. Pas de défilement de côté. */
+function PartiesParJour({ jours }: { jours: { jour: string; parties: number }[] }) {
+  const l = jours.filter(j => j && j.jour && Number(j.parties) > 0)
+  const max = l.reduce((m, j) => Math.max(m, Number(j.parties)), 0)
+  return (
+    <div data-parties-jour style={{ background: 'var(--sa-card)', border: '1px solid var(--sa-border)', borderRadius: 16, padding: 14, marginBottom: 14 }}>
+      <div style={{ fontSize: 14, fontWeight: 800, marginBottom: 8 }}>Parties par jour</div>
+      {l.length === 0 && <div style={{ fontSize: 14, color: 'var(--sa-muted)' }}>Non renseigné</div>}
+      {l.map(j => (
+        <div key={j.jour} style={{ display: 'grid', gridTemplateColumns: '64px minmax(0,1fr) 36px', alignItems: 'center', gap: 8, minHeight: 24, fontSize: 13, fontWeight: 700 }}>
+          <span style={{ color: 'var(--sa-muted)' }}>{new Date(j.jour + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</span>
+          <span aria-hidden style={{ height: 10, borderRadius: 5, background: '#EEF1F5' }}><span style={{ display: 'block', height: '100%', borderRadius: 5, width: `${Math.max(3, Math.round((Number(j.parties) / max) * 100))}%`, background: '#B45309' }} /></span>
+          <span style={{ textAlign: 'right', fontWeight: 900, fontVariantNumeric: 'tabular-nums' }}>{j.parties}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function Chiffre({ n, lbl, grand, icone, couleur = '#1B3A5C' }: { n: number | string; lbl: string; grand?: boolean; icone?: string; couleur?: string }) {
   return (
     <div className="sa-vd-chiffre" {...(grand ? { 'data-grand': '' } : {})} style={{ background: couleur + '1F', borderRadius: 14, padding: '10px 12px', minWidth: 0, ['--vd' as string]: couleur } as React.CSSProperties}>
@@ -263,10 +282,16 @@ function Chiffre({ n, lbl, grand, icone, couleur = '#1B3A5C' }: { n: number | st
  * Les chiffres viennent des RPC operation_stats et station_tracking ; relus chaque minute
  * tant qu une station est en ligne.
  */
-export function VueDirect({ eventIds, seId, enLigne }: { eventIds: string[]; seId?: string | null; enLigne?: { live: number; total: number } }) {
+export function VueDirect({ eventIds, seId, enLigne, station }: {
+  eventIds: string[]; seId?: string | null; enLigne?: { live: number; total: number }
+  /** Trafic d'UNE station : ses propres passages (ligne de station_tracking), et ses parties jour par jour.
+      Sans cela, une station affichait les passages de tout le super event. */
+  station?: string
+}) {
   const cle = eventIds.filter(Boolean).join(',')
   const [stats, setStats] = useState<StatsOperation | null | 'erreur'>(null)
   const [trafic, setTrafic] = useState<TrackingTotaux | null>(null)
+  const [traficLu, setTraficLu] = useState(false)
   const [tic, setTic] = useState(0)
   const live = enLigne?.live ?? 0
   const [barres, setBarres] = useState(false)
@@ -281,10 +306,15 @@ export function VueDirect({ eventIds, seId, enLigne }: { eventIds: string[]; seI
     let on = true
     supabase.rpc('operation_stats', { p_events: cle.split(','), p_se: seId ?? null })
       .then(r => { if (on) setStats(r.error ? 'erreur' : ((r.data ?? {}) as StatsOperation)) })
-    if (seId) fetchTracking(seId, { tout: true }).then(t => { if (on) setTrafic(t?.totaux ?? null) })
-    else setTrafic(null)
+    if (seId) fetchTracking(seId, { tout: true }).then(t => {
+      if (!on) return
+      const ligne = station ? (t?.stations ?? []).find(x => x.event_id === station) : null
+      setTrafic(station ? (ligne ? { flashs: ligne.flashs, physique: ligne.physique, digital: ligne.digital, parties: ligne.parties, joueurs: ligne.joueurs, rejoue: ligne.rejoue } : null) : (t?.totaux ?? null))
+      setTraficLu(true)
+    })
+    else { setTrafic(null); setTraficLu(true) }
     return () => { on = false }
-  }, [cle, seId, tic])
+  }, [cle, seId, tic, station])
 
   if (!cle) return <div style={{ fontSize: 14, color: 'var(--sa-muted)' }}>Aucune donnée</div>
   if (stats === null) return <div style={{ fontSize: 14, color: 'var(--sa-muted)' }}>Chargement…</div>
@@ -317,6 +347,8 @@ export function VueDirect({ eventIds, seId, enLigne }: { eventIds: string[]; seI
         </div>
       )}
       {!s && !trafic && <div style={{ fontSize: 14, color: 'var(--sa-muted)', marginBottom: 12 }}>Aucune donnée</div>}
+      {station && traficLu && !trafic && <div data-passages-absents style={{ fontSize: 14, color: 'var(--sa-muted)', marginBottom: 12 }}>Passages : non renseigné</div>}
+      {station && s && <PartiesParJour jours={Array.isArray(s.par_jour) ? s.par_jour : []} />}
       {/* PROPOSITION À VALIDER (11/12) : ajouter « ?graph=barres » à l'adresse montre les mêmes répartitions en barres
           horizontales avec pourcentage. Sans ce paramètre, les camemberts restent (Romain avait refusé les barres). */}
       {s && (barres

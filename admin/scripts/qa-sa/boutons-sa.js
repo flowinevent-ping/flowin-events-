@@ -194,6 +194,9 @@ async function scenes(page, tel) {
   let n = 0; try { await ouvrirNds(page); n = await nbOnglets(page, tel) } catch (e) { n = 0 }
   for (let k = 0; k < n; k++) S.push({ nom: 'Fiche super event, onglet ' + (k + 1), groupe: 'fiche-se', url: '/dashboard/super-events', etapes: suite(ouvrirNds, ongletFiche(tel, k)) })
   if (!n) S.push({ nom: 'Fiche super event', url: '/dashboard/super-events', etapes: ouvrirNds })
+  /* 11/12 : carte du super event, et trafic d'une station (ouvert depuis la liste des stations de la fiche). */
+  S.push({ nom: 'Carte du super event', url: '/dashboard/nds-carte?se=se-nds-2026', etapes: async p => p.waitForTimeout(3500) })
+  S.push({ nom: 'Trafic d’une station', url: '/dashboard/super-events', etapes: suite(ouvrirNds, ongletFiche(tel, 2), clic('.sa-drawer [data-station]'), async p => p.waitForTimeout(2500)) })
 
   const ouvrirAnim = suite(tel ? clic('[data-carte-tel] [data-action="animations"]') : clic('.sa-kc-act[aria-expanded]'), clic('.sa-kc-detail [style*="cursor: pointer"]', { position: { x: 20, y: 12 } }), async p => p.waitForTimeout(2000))
   if (tel) {

@@ -1,7 +1,7 @@
 'use client'
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useRef, useState } from 'react'
-import { CENTRE_VENCE, STYLE_CARTE, chargerMapLibre, itineraires } from '@/components/carte/maplibre'
+import { CENTRE_VENCE, STYLE_CARTE, chargerMapLibre, itineraires, replierAttribution } from '@/components/carte/maplibre'
 import { separerReperes } from '@/lib/seReperes'
 import { creerRepere, marquerChoisi } from '@/components/carte/repere'
 
@@ -112,18 +112,58 @@ export default function SuperEventMap({ lieux, mode = 'vitrine', height = 340, s
       map.touchZoomRotate.disableRotation()
       if (!reperes) map.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right')
       mapRef.current = map
+      replierAttribution(map, ref.current)
       if (centreRef) centreRef.current = () => { const c = map.getCenter(); return [c.lat, c.lng] }
 
       ringsRef.current = {}
       posRef.current = {}
+      let regrouperPoints: (() => void) | null = null
       if (reperes) {
-        /* Mode éditable (tableaux de bord) : chaque point reste individuel et déplaçable, jamais regroupé. */
+        /* Mode éditable (tableaux de bord) : chaque point garde sa propre position et reste déplaçable. */
         const sep = editable ? { commerces: pts, groupes: [] as Array<typeof pts> } : separerReperes(pts)
+        /* Mode éditable : des points posés au même endroit se recouvraient (14 stations dans 100 m).
+           À l'écran, ceux qui se touchent sont réunis sous un rond avec leur nombre ; un toucher zoome
+           jusqu'à les séparer, et chacun redevient déplaçable. Aucune position n'est modifiée. */
+        const individuels: Array<{ el: HTMLElement; m: any }> = []
+        let ronds: any[] = []
+        const regrouper = () => {
+          ronds.forEach((r) => r.remove()); ronds = []
+          individuels.forEach((x) => { x.el.style.visibility = '' })
+          if (!editable || map.getZoom() >= 18) return
+          /* Groupes fusionnés tant que deux centres sont à moins d'un repère (44 px) : rien ne se recouvre. */
+          let groupes = individuels.map((x, k) => { const q = map.project(x.m.getLngLat()); return { ids: [k], x: q.x, y: q.y } })
+          for (let fusion = true; fusion;) {
+            fusion = false
+            for (let a = 0; a < groupes.length && !fusion; a++) for (let c = a + 1; c < groupes.length && !fusion; c++) {
+              const A = groupes[a], C = groupes[c]
+              if (Math.hypot(A.x - C.x, A.y - C.y) >= 44) continue
+              const n = A.ids.length + C.ids.length
+              groupes[a] = { ids: A.ids.concat(C.ids), x: (A.x * A.ids.length + C.x * C.ids.length) / n, y: (A.y * A.ids.length + C.y * C.ids.length) / n }
+              groupes = groupes.filter((_, k) => k !== c)
+              fusion = true
+            }
+          }
+          groupes.forEach(({ ids: g, x, y }) => {
+            if (g.length < 2) return
+            const b = new ml.LngLatBounds()
+            g.forEach((k) => { individuels[k].el.style.visibility = 'hidden'; b.extend(individuels[k].m.getLngLat()) })
+            const el = document.createElement('button')
+            el.type = 'button'
+            el.setAttribute('data-groupe-points', String(g.length))
+            el.setAttribute('aria-label', `${g.length} points au même endroit, zoomer`)
+            el.textContent = String(g.length)
+            el.style.cssText = 'width:44px;height:44px;border-radius:50%;background:#B5471E;color:#fff;font:800 15px sans-serif;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer;padding:0'
+            el.addEventListener('click', (e) => { e.stopPropagation(); map.fitBounds(b, { padding: 70, maxZoom: 19, duration: 500 }) })
+            ronds.push(new ml.Marker({ element: el }).setLngLat(map.unproject([x, y])).addTo(map))
+          })
+        }
+        if (editable) { map.on('zoomend', regrouper); regrouperPoints = regrouper }
         sep.commerces.forEach((p) => {
           const { el, ring } = creerRepere({ id: p.id, nom: p.nom, logo: p.logo, joue: !!p.joue })
           ringsRef.current[p.id] = ring
           posRef.current[p.id] = [p.lng, p.lat]
           const m = new ml.Marker({ element: el, draggable: editable }).setLngLat([p.lng, p.lat]).addTo(map)
+          individuels.push({ el, m })
           let glisse = false
           if (editable) {
             m.on('dragstart', () => { glisse = true })
@@ -131,7 +171,7 @@ export default function SuperEventMap({ lieux, mode = 'vitrine', height = 340, s
               const { lat, lng } = m.getLngLat()
               posRef.current[p.id] = [lng, lat]
               if (onMoveRef.current) onMoveRef.current(p.id, lat, lng)
-              window.setTimeout(() => { glisse = false }, 0)
+              window.setTimeout(() => { glisse = false; regrouper() }, 0)
             })
           }
           el.addEventListener('click', (e) => { e.stopPropagation(); if (!glisse && onSelectRef.current) onSelectRef.current(p.id) })
@@ -178,6 +218,8 @@ export default function SuperEventMap({ lieux, mode = 'vitrine', height = 340, s
         pts.forEach((p) => b.extend([p.lng, p.lat]))
         map.fitBounds(b, reperes && !editable ? { padding: { top: 120, bottom: 260, left: 40, right: 40 }, maxZoom: 16, duration: 0 } : { padding: 50, maxZoom: 16, duration: 0 })
       }
+      /* Premier regroupement une fois le cadrage posé (les suivants : à chaque fin de zoom). */
+      if (regrouperPoints) regrouperPoints()
 
       /* Géolocalisation : jamais de demande au chargement. Si l'autorisation est déjà
          donnée, on affiche la position ; sinon un bouton « Autour de moi » la demande. */

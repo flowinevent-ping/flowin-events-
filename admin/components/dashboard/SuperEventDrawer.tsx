@@ -23,7 +23,8 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { libelleModule } from '@/lib/operations'
+import { libelleModule, tirageRetire } from '@/lib/operations'
+import { ChiffresLot, EnteteCommerce, clesComptesSuperEvent, cleNomLot } from './TraficStation'
 import { useRouter } from 'next/navigation'
 import { useDashboard } from '@/contexts/DashboardContext'
 import { fetchSuperEvents, fetchCrmParticipants, fetchTracking, type SuperEvent, type StationTracking } from '@/lib/nds'
@@ -167,12 +168,11 @@ function Chiffres({ t }: { t: StationTracking | undefined }) {
   )
 }
 
-interface TirageLigne { id: string; joueur_nom: string | null; lot_nom: string | null; event_id: string | null; statut: string | null; created_at: string | null; retire_at: string | null }
+interface TirageLigne { id: string; joueur_nom: string | null; lot_nom: string | null; event_id: string | null; partenaire_id: string | null; statut: string | null; created_at: string | null; retire_at: string | null }
 interface LotSe { id: string; libelle: string | null; valeur: number | null }
 interface BanqueLue { id: string; nom: string | null; questions: unknown }
 interface CompteSe { cle: string; nom: string; roles: string[]; stations: number; ouvrir: () => void }
 
-const cleNom = (s: string | null | undefined) => (s ?? '').trim().toLowerCase()
 
 export default function SuperEventDrawer() {
   const { drawer, closeDrawer, setDrawerTab, events, lots, pros, partenaires, openDrawer } = useDashboard()
@@ -209,12 +209,15 @@ export default function SuperEventDrawer() {
       const p = pros.find(x => x.id === id)
       ajouter('pro:' + id, p?.nom ?? id, role, () => openDrawer('pro', id))
     }
-    if (orgaId) ajouterPro(orgaId, 'Organisateur')
-    evs.forEach(e => { if (e.pro_id) { ajouterPro(e.pro_id, 'Station'); parCle['pro:' + e.pro_id].stations += 1 } })
-    partenaires.filter(pt => pt.super_event_id === seId).forEach(pt => {
-      const p = pros.find(x => x.partenaire_id === pt.id)
-      if (p) ajouterPro(p.id, 'Partenaire')
-      else ajouter('pt:' + pt.id, pt.nom, 'Partenaire', () => openDrawer('partenaire', pt.id))
+    /* Même règle que la carte de la liste (clesComptesSuperEvent) : le nombre de « pros » ne peut plus différer. */
+    clesComptesSuperEvent(seId, orgaId, evs, partenaires, pros).forEach(c => {
+      if (c.cle.indexOf('pro:') === 0) {
+        ajouterPro(c.cle.slice(4), c.role)
+        if (c.role === 'Station') parCle[c.cle].stations += 1
+      } else {
+        const pt = partenaires.find(x => x.id === c.partenaireId)
+        if (pt) ajouter(c.cle, pt.nom, 'Partenaire', () => openDrawer('partenaire', pt.id))
+      }
     })
     return ordre.map(c => parCle[c]).sort((a, b) =>
       (a.roles.indexOf('Organisateur') >= 0 ? 0 : 1) - (b.roles.indexOf('Organisateur') >= 0 ? 0 : 1) || a.nom.localeCompare(b.nom, 'fr'))
@@ -232,7 +235,7 @@ export default function SuperEventDrawer() {
     setVrais(null); setTirages(null); setLotsDuSe([]); setSuivi(null)
     if (!seId) return
     let on = true
-    supabase.from('tirages').select('id,joueur_nom,lot_nom,event_id,statut,created_at,retire_at')
+    supabase.from('tirages').select('id,joueur_nom,lot_nom,event_id,partenaire_id,statut,created_at,retire_at')
       .eq('super_event_id', seId).neq('statut', 'annule').order('created_at', { ascending: false })
       .then(r => { if (on && !r.error) setTirages((r.data ?? []) as TirageLigne[]) })
     supabase.from('se_lots').select('id,libelle,valeur').eq('super_event_id', seId).order('rang')
@@ -262,6 +265,8 @@ export default function SuperEventDrawer() {
   const ong = ONGLETS.find(o => o.id === drawer.tab) ?? ONGLETS[0]
   const sActif = sousOngletActif(ong.sous, sous[ong.id])
   const majSous = (id: string) => setSous(x => ({ ...x, [ong.id]: id }))
+  /* Un chiffre touché ouvre la liste qu'il compte (11/12 : pas de tuile morte). */
+  const aller = (onglet: string, sousOnglet?: string) => { if (sousOnglet) setSous(x => ({ ...x, [onglet]: sousOnglet })); setDrawerTab(onglet) }
 
   const tabs = [
     { id: 'apercu', label: "Vue d'ensemble" },
@@ -329,30 +334,50 @@ export default function SuperEventDrawer() {
     return () => { on = false }
   }, [voirQuestions, cleBanques])
 
-  /* Lots du jeu : stock (quantite configuree), gagnes et retires (tirages non annules), ranges par nom de lot. */
+  /* Lots du jeu, rangés PAR COMMERCE (11/12 : on ne voyait pas qui offre le lot, et deux commerces au même
+     libellé étaient additionnés). Stock = quantité prévue (lots.quantite) ; gagnés = tirages non annulés ;
+     retirés = billet validé chez le commerçant (tirageRetire). Le commerce est le partenaire du lot
+     (lots.partenaire_id, tirages.partenaire_id) ; les lots du super event lui-même sont rangés à part. */
   const lotsJeu = useMemo(() => {
-    const parNom: Record<string, { nom: string; stock: number | null; gagnes: number; retires: number }> = {}
-    const ordre: string[] = []
-    const entree = (nom: string) => {
-      const c = cleNom(nom)
-      if (!parNom[c]) { parNom[c] = { nom, stock: null, gagnes: 0, retires: 0 }; ordre.push(c) }
-      return parNom[c]
+    interface LigneLot { nom: string; stock: number | null; gagnes: number; retires: number }
+    interface Groupe { cle: string; nom: string; logo: string | null; ordre: number; lots: LigneLot[]; parNom: Record<string, LigneLot> }
+    const groupes: Record<string, Groupe> = {}
+    const groupe = (ptId: string | null | undefined, eventId?: string | null): Groupe => {
+      const pt = ptId ? partenaires.find(p => p.id === ptId) : undefined
+      const ev = !pt && eventId ? evs.find(e => e.id === eventId) : undefined
+      const proEv = ev ? pros.find(p => p.id === ev.pro_id) : undefined
+      const cle = pt ? 'pt:' + pt.id : proEv ? 'pro:' + proEv.id : ev ? 'ev:' + ev.id : ptId ? 'pt:' + ptId : 'se'
+      if (!groupes[cle]) {
+        groupes[cle] = {
+          cle, ordre: cle === 'se' ? 0 : 1, lots: [], parNom: {},
+          nom: pt ? pt.nom : proEv ? proEv.nom : ev ? ev.nom : cle === 'se' ? 'Lots du super event' : 'Commerce non renseigné',
+          logo: pt ? ((pt.image_url || '').trim() || null) : null,
+        }
+      }
+      return groupes[cle]
     }
-    lotsDuSe.forEach(l => { if (l.libelle) entree(l.libelle) })
+    const ligne = (g: Groupe, nom: string): LigneLot => {
+      const c = cleNomLot(nom)
+      if (!g.parNom[c]) { g.parNom[c] = { nom, stock: null, gagnes: 0, retires: 0 }; g.lots.push(g.parNom[c]) }
+      return g.parNom[c]
+    }
+    lotsDuSe.forEach(l => { if (l.libelle) ligne(groupe(null), l.libelle) })
     lotsSe.forEach(l => {
       const nom = l.titre || l.nom
       if (!nom) return
-      const x = entree(nom)
+      const x = ligne(groupe(l.partenaire_id, l.event_id), nom)
       if (typeof l.quantite === 'number') x.stock = (x.stock ?? 0) + l.quantite
     })
     ;(tirages ?? []).forEach(t => {
       if (!t.lot_nom) return
-      const x = entree(t.lot_nom)
+      /* Un tirage sans partenaire dont le libellé est un lot du super event va avec lui. */
+      const duSe = !t.partenaire_id && groupes.se && groupes.se.parNom[cleNomLot(t.lot_nom)]
+      const x = ligne(duSe ? groupes.se : groupe(t.partenaire_id, t.event_id), t.lot_nom)
       x.gagnes += 1
-      if (t.statut === 'retire' || t.retire_at) x.retires += 1
+      if (tirageRetire(t)) x.retires += 1
     })
-    return ordre.map(c => parNom[c])
-  }, [lotsDuSe, lotsSe, tirages])
+    return Object.keys(groupes).map(c => groupes[c]).sort((a, b) => a.ordre - b.ordre || a.nom.localeCompare(b.nom, 'fr'))
+  }, [lotsDuSe, lotsSe, tirages, partenaires, pros, evs])
 
   const proVue = orgaId ?? proStations
   const tel = useTelephone()
@@ -378,7 +403,11 @@ export default function SuperEventDrawer() {
           visuel={<LogoSuperEvent se={se} taille={44} bord />}
           lignes={[
             se ? (periodeFr(se.date_d, se.date_f) || 'Dates non renseignées') : 'Chargement…',
-            `${evs.length} station${evs.length > 1 ? 's' : ''} · ${comptes.length} pro${comptes.length > 1 ? 's' : ''}`,
+            <span key="c" data-compteurs-fiche>
+              <button type="button" className="sa-touche" data-compteur="stations" onClick={() => aller('stations', 'toutes')}>{evs.length} station{evs.length > 1 ? 's' : ''}</button>
+              {' · '}
+              <button type="button" className="sa-touche" data-compteur="pros" onClick={() => aller('pros', 'tous')}>{comptes.length} pro{comptes.length > 1 ? 's' : ''}</button>
+            </span>,
           ]}
           acces={accesSuperEvent(seId, proVue, evs.map(e => ({ id: e.id, nom: e.nom, module: e.module, cfg: e.cfg })))} />
       )}
@@ -396,10 +425,10 @@ export default function SuperEventDrawer() {
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10, alignItems: 'center' }}>
           {([[evs.length, 'stations'], [comptes.length, 'pros'], [nbJoueurs == null ? '…' : nbJoueurs, 'joueurs']] as [number | string, string][]).map(([n, l]) => (
-            <span key={l} data-compteur={l} style={{ background: '#fff', color: ACCENT_SUPER, borderRadius: 12, padding: '5px 10px', display: 'inline-flex', alignItems: 'baseline', gap: 5 }}>
+            <button type="button" key={l} data-compteur={l} onClick={() => aller(l)} style={{ background: '#fff', color: ACCENT_SUPER, borderRadius: 12, padding: '5px 10px', display: 'inline-flex', alignItems: 'baseline', gap: 5, border: 0, cursor: 'pointer', fontFamily: 'inherit' }}>
               <b style={{ fontSize: 17, fontWeight: 900 }}>{n}</b>
               <span style={{ fontSize: 13, fontWeight: 700, color: '#5a6071' }}>{l}</span>
-            </span>
+            </button>
           ))}
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
@@ -429,11 +458,11 @@ export default function SuperEventDrawer() {
         {ong.id === 'apercu' && sActif === 'chiffres' && (
           <>
             <div className="sa-kpi-grid" style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--sa-border)', gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))' }}>
-              <div className="sa-kpi"><div className="sa-kpi-val">{evs.length}</div><div className="sa-kpi-lbl">Stations</div></div>
-              {totalParticipants != null && <div className="sa-kpi"><div className="sa-kpi-val">{totalParticipants}</div><div className="sa-kpi-lbl">Parties</div></div>}
-              {nbJoueurs != null && <div className="sa-kpi"><div className="sa-kpi-val">{nbJoueurs}</div><div className="sa-kpi-lbl">Joueurs</div></div>}
-              {totalOptin != null && <div className="sa-kpi"><div className="sa-kpi-val">{totalOptin}</div><div className="sa-kpi-lbl">Opt-in</div></div>}
-              {totalGagnants != null && <div className="sa-kpi"><div className="sa-kpi-val">{totalGagnants}</div><div className="sa-kpi-lbl">Gagnants</div></div>}
+              <button type="button" className="sa-kpi" data-kpi="stations" onClick={() => aller('stations', 'toutes')}><div className="sa-kpi-val">{evs.length}</div><div className="sa-kpi-lbl">Stations</div></button>
+              {totalParticipants != null && <button type="button" className="sa-kpi" data-kpi="parties" onClick={() => aller('jeu', 'stations')}><div className="sa-kpi-val">{totalParticipants}</div><div className="sa-kpi-lbl">Parties</div></button>}
+              {nbJoueurs != null && <button type="button" className="sa-kpi" data-kpi="joueurs" onClick={() => aller('joueurs')}><div className="sa-kpi-val">{nbJoueurs}</div><div className="sa-kpi-lbl">Joueurs</div></button>}
+              {totalOptin != null && <button type="button" className="sa-kpi" data-kpi="optin" onClick={() => aller('joueurs')}><div className="sa-kpi-val">{totalOptin}</div><div className="sa-kpi-lbl">Opt-in</div></button>}
+              {totalGagnants != null && <button type="button" className="sa-kpi" data-kpi="gagnants" onClick={() => aller('jeu', 'tirages')}><div className="sa-kpi-val">{totalGagnants}</div><div className="sa-kpi-lbl">Gagnants</div></button>}
             </div>
             <p className="se-note" style={{ marginTop: 12 }}>
               Chiffres calculés en base. Flashs et chiffres publiables : onglet Rapports.
@@ -465,6 +494,7 @@ export default function SuperEventDrawer() {
                   <div className="m">{pros.find(p => p.id === e.pro_id)?.nom ?? '—'}</div>
                   {suivi !== null && <Chiffres t={suiviDe(e.id)} />}
                   <div className="se-actions">
+                    <button className="sa-btn sm" data-trafic={e.id} onClick={() => openDrawer('event', e.id, 'stats')}>Trafic</button>
                     <button className="sa-btn sm" onClick={() => { setStationJeu(e.id); majSous('joueurs') }}>Joueurs passés</button>
                     <button className="sa-btn sm" onClick={() => { setStationJeu(e.id); majSous('questions') }}>Questions</button>
                   </div>
@@ -520,16 +550,21 @@ export default function SuperEventDrawer() {
           <>
             {tirages === null && <p className="se-note">Chargement…</p>}
             {tirages !== null && lotsJeu.length === 0 && <SousOngletVide libelle="Lots" raison="Aucune donnée" />}
-            {lotsJeu.map(l => (
-              <div key={l.nom} className="se-carte" data-lot-jeu>
-                <div className="t">{l.nom}</div>
-                <div className="se-chiffres">
-                  <div><b>{l.stock == null ? '—' : l.stock}</b><span>stock</span></div>
-                  <div><b>{tirages === null ? '…' : l.gagnes}</b><span>gagnés</span></div>
-                  <div><b>{tirages === null ? '…' : l.retires}</b><span>retirés</span></div>
+            {lotsJeu.map(g => {
+              const gagnes = g.lots.reduce((t, l) => t + l.gagnes, 0), retires = g.lots.reduce((t, l) => t + l.retires, 0)
+              return (
+                <div key={g.cle} data-lots-commerce={g.cle}>
+                  <EnteteCommerce nom={g.nom} logo={g.logo}
+                    detail={tirages === null ? undefined : `${gagnes} gagné${gagnes > 1 ? 's' : ''} · ${retires} retiré${retires > 1 ? 's' : ''}`} />
+                  {g.lots.map(l => (
+                    <div key={l.nom} className="se-carte" data-lot-jeu>
+                      <div className="t">{l.nom}</div>
+                      <ChiffresLot stock={l.stock} gagnes={tirages === null ? null : l.gagnes} retires={tirages === null ? null : l.retires} />
+                    </div>
+                  ))}
                 </div>
-              </div>
-            ))}
+              )
+            })}
             <div style={{ marginTop: 12 }}>
               <Raccourci se={seId} href="/dashboard/nds-lots" titre="Stock des lots" desc="Quantités configurées et restantes" />
             </div>
@@ -546,7 +581,7 @@ export default function SuperEventDrawer() {
                 <div className="t">{t.lot_nom ?? '—'}</div>
                 <div>{t.joueur_nom ?? '—'}</div>
                 <div className="m">
-                  {[evs.find(e => e.id === t.event_id)?.nom, fmt(t.created_at), t.statut === 'retire' || t.retire_at ? 'Remis' : 'À remettre'].filter(Boolean).join(' · ')}
+                  {[evs.find(e => e.id === t.event_id)?.nom, fmt(t.created_at), tirageRetire(t) ? 'Remis' : 'À remettre'].filter(Boolean).join(' · ')}
                 </div>
               </div>
             ))}
@@ -563,7 +598,7 @@ export default function SuperEventDrawer() {
             {evsFiltres.length === 0
               ? <SousOngletVide libelle="Stations" raison="Aucune station dans cette catégorie." />
               : evsFiltres.map(e => (
-                <button key={e.id} className="se-carte" data-station={e.id} onClick={() => openDrawer('event', e.id)}
+                <button key={e.id} className="se-carte" data-station={e.id} onClick={() => openDrawer('event', e.id, 'stats')}
                   style={{ display: 'block', width: '100%', textAlign: 'left', fontFamily: 'inherit', cursor: 'pointer' }}>
                   <span className="t" style={{ display: 'block' }}>{e.nom}</span>
                   <span style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginTop: 4 }}>
@@ -589,7 +624,7 @@ export default function SuperEventDrawer() {
                   </div>
                   {l.length === 0 && <div style={{ fontSize: 13, color: 'var(--sa-muted)' }}>—</div>}
                   {l.map(e => (
-                    <button key={e.id} className="sa-ligne" style={{ marginBottom: 6, padding: '8px 9px' }} onClick={() => openDrawer('event', e.id)}>
+                    <button key={e.id} className="sa-ligne" style={{ marginBottom: 6, padding: '8px 9px' }} onClick={() => openDrawer('event', e.id, 'stats')}>
                       <span style={{ minWidth: 0 }}>
                         <span className="n" style={{ display: 'block', overflowWrap: 'anywhere' }}>{e.nom}</span>
                         <span className="d" style={{ display: 'block' }}>{libelleModule(e.module)}</span>

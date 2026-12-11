@@ -52,13 +52,15 @@ export function periodeFr(debut?: string | null, fin?: string | null): string {
 }
 
 /** Rangee de chiffres cles d une carte : un chiffre non lu (null) n est pas affiche. */
-export function ChiffresCarte({ chiffres }: { chiffres: { n: number | null | undefined; lbl: string }[] }) {
+export function ChiffresCarte({ chiffres }: { chiffres: { n: number | null | undefined; lbl: string; onClick?: () => void }[] }) {
   const lus = chiffres.filter(c => typeof c.n === 'number')
   if (lus.length === 0) return null
   return (
     <div className="sa-kc-chiffres" data-chiffres-carte>
       {lus.map(c => (
-        <div key={c.lbl} data-chiffre={c.lbl}><b>{c.n}</b><span>{c.lbl}</span></div>
+        c.onClick
+          ? <div key={c.lbl} data-chiffre={c.lbl} role="button" tabIndex={0} style={{ cursor: 'pointer' }} onClick={c.onClick} onKeyDown={e => { if (e.key === 'Enter' && c.onClick) c.onClick() }}><b>{c.n}</b><span>{c.lbl}</span></div>
+          : <div key={c.lbl} data-chiffre={c.lbl}><b>{c.n}</b><span>{c.lbl}</span></div>
       ))}
     </div>
   )

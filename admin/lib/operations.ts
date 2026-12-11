@@ -255,6 +255,13 @@ export function etatTirage(t: { statut?: string | null; retire_at?: string | nul
   return 'a_confirmer'
 }
 
+/** Un lot est « retiré » quand le billet a été validé chez le commerçant : la validation écrit ensemble
+ *  `statut = 'retire'` et `retire_at` (sql/billet_par_operation.sql). Même test partout (fiche super event,
+ *  trafic d'une station). Un tirage annulé ne compte ni en gagné ni en retiré. */
+export function tirageRetire(t: { statut?: string | null; retire_at?: string | null }): boolean {
+  return t.statut !== 'annule' && (t.statut === 'retire' || !!t.retire_at)
+}
+
 /** Libelles courts, identiques partout (fiche pro, fiche event, fiche joueur,
  *  liste Gagnants). « Retiré » (precedemment unifie ici) prete a confusion :
  *  Romain (21/10) le lit comme « retire du tirage, redistribue a quelqu un

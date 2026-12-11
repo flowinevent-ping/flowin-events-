@@ -642,3 +642,20 @@ a:hover{text-decoration:underline}
   .sa-hero-tel .sa-page-actions .sa-btn{flex:1 1 auto;justify-content:center;min-height:44px;border:0;border-radius:22px;background:#fff;color:var(--hero1,#3B5CC4);font-size:14px;font-weight:800}
   .sa-hero-tel .sa-page-actions .sa-btn:not(.primary){background:rgba(255,255,255,.2);color:#fff}
 }
+
+/* ── Retours sur captures iPhone (11/12) ───────────────────────────────────────
+   Safari sur iPhone colore en bleu système le texte d'un <button> ou d'un <select> sans couleur
+   (« ← Retour » de la fiche apparaissait en bleu). Couleur de la charte par défaut, à la priorité la
+   plus basse (:where) : toute règle qui fixe déjà une couleur continue de l'emporter. */
+:where(.sa-shell) button,:where(.sa-shell) select{color:var(--sa-text)}
+/* Tuile ou chiffre cliquable dans une ligne de texte : zone de toucher de 44 px sans changer la mise en page. */
+.sa-touche{position:relative;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.sa-touche::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;transform:translateY(-50%)}
+button.sa-kpi{border:0;font-family:inherit;text-align:left;cursor:pointer;width:100%}
+button.sa-kpi .sa-kpi-lbl::after{content:" ›";font-weight:900;color:var(--sa-accent)}
+@media (max-width:900px){
+  /* Sous-onglets d'une fiche : plus de défilement de côté (un libellé était coupé à gauche). Ils passent
+     sur deux lignes, tous visibles, 44 px de haut. */
+  .sa-drawer .sa-sous-onglets.sa-sous-onglets{flex-wrap:wrap;overflow:visible;scroll-snap-type:none;gap:6px}
+  .sa-drawer .sa-sous-onglets .sa-sous-onglet.sa-sous-onglet{flex:1 1 auto;justify-content:center;min-height:44px}
+}
