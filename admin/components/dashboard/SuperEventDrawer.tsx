@@ -37,6 +37,8 @@ import { ActionsSuperEvent, QrVignettes, VueDirect } from './AccesSuperAdmin'
 import { lienPortee } from '@/lib/portee'
 import { Ico } from '@/lib/proicons'
 import { ACCENT_SUPER } from '@/lib/charte'
+import { HeroFiche, TEINTE_SUPER, accesSuperEvent, useTelephone } from './SaMobile'
+import { periodeFr } from './KanbanOnglets'
 
 const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString('fr-FR') : '—')
 
@@ -353,14 +355,26 @@ export default function SuperEventDrawer() {
   }, [lotsDuSe, lotsSe, tirages])
 
   const proVue = orgaId ?? proStations
+  const tel = useTelephone()
   const nbJoueurs = vrais ? vrais.joueurs : null
 
   return (
     <div ref={racine} className="se-fiche" style={{ display: 'contents', ['--sa-accent' as string]: ACCENT_SUPER, ['--sa-accent-dark' as string]: '#9A3412', ['--sa-accent-light' as string]: '#FF8A14' } as React.CSSProperties}>
       <style dangerouslySetInnerHTML={{ __html: CSS_FICHE }} />
 
+      {/* Téléphone (11/12) : en-tête compact comme le bandeau de l'espace pro. Les chiffres tiennent sur une
+          ligne ; Vue participant, Vue pro, Jouer (démo) et Carte sont derrière le bouton « Accès ». */}
+      {tel && (
+        <HeroFiche attribut="data-bandeau-se" teinte={TEINTE_SUPER} fermer={closeDrawer} titre={se?.nom ?? seId} titreAcces="Accès au super event"
+          visuel={<LogoSuperEvent se={se} taille={44} bord />}
+          lignes={[
+            se ? (periodeFr(se.date_d, se.date_f) || 'Dates non renseignées') + (enCours > 0 ? ` · ${enCours} en cours` : '') : 'Chargement…',
+            `${evs.length} station${evs.length > 1 ? 's' : ''} · ${comptes.length} pro${comptes.length > 1 ? 's' : ''}${nbJoueurs == null ? '' : ` · ${nbJoueurs} joueur${nbJoueurs > 1 ? 's' : ''}`}`,
+          ]}
+          acces={accesSuperEvent(seId, proVue, evs.map(e => ({ id: e.id, nom: e.nom, module: e.module, cfg: e.cfg })))} />
+      )}
       {/* Bandeau Super Event : meme orange que la page publique, logo, nom, dates, compteurs. */}
-      <div data-bandeau-se style={{ background: BANDEAU_SE, color: '#fff', padding: '12px 14px', flexShrink: 0 }}>
+      {!tel && <div data-bandeau-se style={{ background: BANDEAU_SE, color: '#fff', padding: '12px 14px', flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <LogoSuperEvent se={se} taille={44} bord />
           <div style={{ minWidth: 0, flex: 1 }}>
@@ -382,7 +396,7 @@ export default function SuperEventDrawer() {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
           <ActionsSuperEvent seId={seId} proId={proVue} className="se-bandeau-btn" stations={evs.map(e => ({ id: e.id, nom: e.nom, module: e.module, cfg: e.cfg }))} />
         </div>
-      </div>
+      </div>}
 
       <DrawerTabs tabs={tabs} active={ong.id} onSelect={setDrawerTab} />
       <SousOnglets onglets={ong.sous} actif={sActif} onSelect={majSous} />

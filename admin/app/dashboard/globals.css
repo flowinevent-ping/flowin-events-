@@ -594,3 +594,46 @@ a:hover{text-decoration:underline}
   .sa-pile-tel{grid-template-columns:minmax(0,1fr)!important}
   .sa-filter-bar{flex:1 1 100%;min-width:0;box-sizing:border-box}
 }
+
+/* ── Super Admin sur téléphone avec le vocabulaire de l'espace pro (11/12, ≤ 700 px) ──
+   Briques : components/dashboard/SaMobile.tsx. Ordinateur inchangé. */
+.sa-barre-basse{display:none}
+.sa-ct-rapides{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.sa-ct-rap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:6px 2px;border:1.5px solid #E2E7EE;border-radius:14px;background:#fff;color:#1B3A5C;font-family:inherit;font-size:13px;font-weight:800;line-height:1.1;letter-spacing:-.02em;text-align:center;text-decoration:none;cursor:pointer;box-sizing:border-box;min-width:0}
+.sa-ct-rap svg{flex:none;color:var(--ct,var(--sa-accent));margin:0!important;width:18px;height:18px}
+.sa-ct-feuille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sa-ct-tuile{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 12px;border:1.5px solid #E2E7EE;border-radius:14px;background:#fff;color:#1B3A5C;font-family:inherit;font-size:14.5px;font-weight:800;line-height:1.15;text-align:left;text-decoration:none;cursor:pointer;box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
+.sa-ct-tuile svg{flex:none;color:var(--ct,var(--sa-accent));margin:0!important;width:18px;height:18px}
+.sa-tel-seul{display:none}
+@media (max-width:700px){
+  .sa-barre-basse{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:35;background:#fff;border-top:1.5px solid #DCE3EC;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -6px 20px rgba(27,58,92,.08)}
+  .sa-main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px));box-sizing:border-box;min-height:calc(100vh - 52px);min-height:calc(100dvh - 52px)}
+  .sa-tel-seul{display:block}
+  .sa-bureau-seul{display:none!important}
+  /* En-tête de page comme le bandeau de l'espace pro : dégradé, coins bas arrondis, texte blanc. */
+  .sa-hero-tel .sa-page-header{background:linear-gradient(135deg,var(--hero1,#3B5CC4),var(--hero2,#2B47A8));color:#fff;border:0;border-radius:0 0 24px 24px;padding:14px 16px 16px;min-height:0;align-items:stretch}
+  .sa-hero-tel .sa-page-title{color:#fff;font-size:20px;font-weight:900;line-height:1.1}
+  .sa-hero-tel .sa-page-subtitle{color:#fff;opacity:.95;font-weight:600;margin-top:2px}
+  .sa-content.sa-hero-page{padding:0 0 16px}
+  .sa-content.sa-hero-page>.sa-page{border:0;border-radius:0;background:none;box-shadow:none}
+  /* Fiche : toute la largeur de l'écran (plus de bande de page visible à gauche). */
+  .sa-drawer,.sa-drawer.wide{width:100vw!important}
+  .sa-drawer-resize{display:none}
+  /* Vue en direct : le premier chiffre en grand (carte « grand chiffre » de l'espace pro), les autres en tuiles blanches. */
+  .sa-vd-chiffre{background:#fff!important;border:1.5px solid #E2E7EE;border-radius:18px!important}
+  .sa-vd-chiffre[data-grand]{grid-column:1/-1;order:-1;border:2px solid var(--sa-accent)}
+  .sa-vd-chiffre[data-grand] .n{font-size:46px!important;line-height:1!important;color:var(--sa-accent)}
+  .sa-vd-chiffre[data-grand] .l{text-transform:uppercase;letter-spacing:.07em;font-weight:800!important}
+  /* « ← Retour » d'une fiche : même bouton, moins de marge. */
+  .sa-drawer>[data-retour-fiche]{margin:6px 12px 6px!important;border-radius:22px!important;padding:4px 16px!important;font-size:14px!important}
+  /* Onglets du Kanban : segment en pilule. */
+  .sa-kan-onglets{border-radius:26px;background:#fff}
+  .sa-kan-onglet{border-radius:22px}
+  .sa-kan-onglet[aria-selected=true]{background:var(--sa-accent);color:#fff;box-shadow:none}
+}
+@media (max-width:700px){
+  /* Actions de l'en-tête de page (Animations) : pilules blanches sur le bandeau. */
+  .sa-hero-tel .sa-page-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .sa-hero-tel .sa-page-actions .sa-btn{flex:1 1 auto;justify-content:center;min-height:44px;border:0;border-radius:22px;background:#fff;color:var(--hero1,#3B5CC4);font-size:14px;font-weight:800}
+  .sa-hero-tel .sa-page-actions .sa-btn:not(.primary){background:rgba(255,255,255,.2);color:#fff}
+}

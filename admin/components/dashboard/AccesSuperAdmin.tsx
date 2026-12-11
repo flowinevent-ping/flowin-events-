@@ -45,7 +45,7 @@ export function usePartiesReelles(ids: string[]): Map<string, number> | null {
 
 /* ── Fenetre ───────────────────────────────────────────────────────────────── */
 
-function Fenetre({ titre, fermer, children, attribut }: { titre: string; fermer: () => void; children: React.ReactNode; attribut?: string }) {
+export function Fenetre({ titre, fermer, children, attribut }: { titre: string; fermer: () => void; children: React.ReactNode; attribut?: string }) {
   return (
     <div role="dialog" aria-modal="true" aria-label={titre} onClick={fermer}
       style={{ position: 'fixed', inset: 0, zIndex: 400, background: 'rgba(15,23,42,.55)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
@@ -215,11 +215,11 @@ export function CarrouselCamemberts({ vues }: { vues: { titre: string; parts: Pa
   )
 }
 
-function Chiffre({ n, lbl }: { n: number | string; lbl: string }) {
+function Chiffre({ n, lbl, grand }: { n: number | string; lbl: string; grand?: boolean }) {
   return (
-    <div style={{ background: 'var(--sa-subtle)', borderRadius: 12, padding: '10px 12px', minWidth: 0 }}>
-      <div style={{ fontSize: 24, fontWeight: 900, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>{n}</div>
-      <div style={{ fontSize: 13, color: 'var(--sa-muted)', fontWeight: 600, marginTop: 2 }}>{lbl}</div>
+    <div className="sa-vd-chiffre" {...(grand ? { 'data-grand': '' } : {})} style={{ background: 'var(--sa-subtle)', borderRadius: 12, padding: '10px 12px', minWidth: 0 }}>
+      <div className="n" style={{ fontSize: 24, fontWeight: 900, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>{n}</div>
+      <div className="l" style={{ fontSize: 13, color: 'var(--sa-muted)', fontWeight: 600, marginTop: 2 }}>{lbl}</div>
     </div>
   )
 }
@@ -267,7 +267,7 @@ export function VueDirect({ eventIds, seId, enLigne }: { eventIds: string[]; seI
         {trafic && <Chiffre n={trafic.physique} lbl="QR papier" />}
         {trafic && <Chiffre n={trafic.digital} lbl="Lien digital" />}
         {s && typeof s.parties === 'number' && <Chiffre n={s.parties} lbl="Parties" />}
-        {s && typeof s.joueurs === 'number' && <Chiffre n={s.joueurs} lbl="Joueurs" />}
+        {s && typeof s.joueurs === 'number' && <Chiffre n={s.joueurs} lbl="Joueurs" grand />}
       </div>
       {!s && !trafic && <div style={{ fontSize: 14, color: 'var(--sa-muted)', marginBottom: 12 }}>Aucune donnée</div>}
       {s && (

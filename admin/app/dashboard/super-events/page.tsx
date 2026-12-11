@@ -17,6 +17,7 @@ import { OngletsKanban, useOngletKanban, periodeFr, ChiffresCarte, type ColonneK
 import { Ico } from '@/lib/proicons'
 import LogoSuperEvent from '@/components/dashboard/LogoSuperEvent'
 import { ActionsSuperEvent, usePartiesReelles } from '@/components/dashboard/AccesSuperAdmin'
+import { CarteTel, FeuilleActions, Pilule, TEINTE_SUPER, accesSuperEvent, useTelephone, type ActionTel, type Etat } from '@/components/dashboard/SaMobile'
 import {
   fetchSuperEvents, dupliquerSuperEvent, slugSuperEvent,
   type SuperEvent, type ResultatDuplication,
@@ -63,6 +64,9 @@ export default function Page() {
   const [dateF, setDateF] = useState('')
   const [enCours, setEnCours] = useState(false)
   const [res, setRes] = useState<ResultatDuplication | null>(null)
+  /* Téléphone (11/12) : cartes au vocabulaire de l'espace pro, autres actions dans une feuille du bas. */
+  const tel = useTelephone()
+  const [feuillePage, setFeuillePage] = useState(false)
 
   const charger = () => fetchSuperEvents({ avecGabarit: true }).then(setListe)
   useEffect(() => { charger() }, [])
@@ -142,13 +146,29 @@ export default function Page() {
   ]
 
   return (
-    <div className="sa-content">
+    <div className="sa-content sa-hero-page">
       {/* Super Event = orange : les boutons principaux de cette page ne sont pas bleus. */}
-      <div className="sa-page se-liste" style={{ ['--sa-accent' as string]: '#C2410C', ['--sa-accent-dark' as string]: '#9A3412' } as React.CSSProperties}>
+      <div className="sa-page se-liste sa-hero-tel" style={{ ['--sa-accent' as string]: '#C2410C', ['--sa-accent-dark' as string]: '#9A3412', ['--hero1' as string]: TEINTE_SUPER.c1, ['--hero2' as string]: TEINTE_SUPER.c2 } as React.CSSProperties}>
         <PageHeader title="Super Events" subtitle="Éditions et duplication de structure" />
 
         <div className="sa-kan-zone" style={{ paddingTop: 14 }}>
-        <div className="sa-kan-actions-page" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 16 }}>
+        {/* Téléphone : une seule action principale ; le modèle et les demandes sont derrière « Autres actions ». */}
+        {tel && (
+          <div data-actions-page-tel style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 }}>
+            <Pilule href="/dashboard/wizard-super-event" teinte={TEINTE_SUPER} attribut="data-creer-se"><Ico k="plus" size={18} />Créer un super event</Pilule>
+            <button type="button" data-plus-page aria-label="Autres actions" aria-haspopup="dialog" onClick={() => setFeuillePage(true)}
+              style={{ flex: 'none', width: 52, height: 52, borderRadius: 26, border: '2px solid #F3D3BC', background: '#fff', color: TEINTE_SUPER.c1, display: 'grid', placeItems: 'center', cursor: 'pointer', padding: 0 }}>
+              <Ico k="more" size={22} />
+            </button>
+            {feuillePage && (
+              <FeuilleActions titre="Super events" teinte={TEINTE_SUPER} fermer={() => setFeuillePage(false)} attribut="data-feuille-page" actions={[
+                ...(master ? [{ cle: 'modele', icone: 'sparkle', label: 'Nouveau depuis le template', onClick: () => { setSource(master); setNom(''); setRes(null) } }] : []),
+                { cle: 'demandes', icone: 'handshake', label: 'Demandes de participation', href: '/dashboard/demandes-rattachement' },
+              ]} />
+            )}
+          </div>
+        )}
+        <div className="sa-kan-actions-page sa-bureau-seul" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 16 }}>
           {master && (
             <button
               className="sa-btn primary"
@@ -202,23 +222,10 @@ export default function Page() {
                     { cle: 'archive', titre: 'Archivées' },
                   ]
                   const q = encodeURIComponent(se.id)
-                  return (
-                    <div key={se.id} data-vignette-se={se.id} className="sa-kc">
-                      <div className="sa-kc-tete">
-                        <LogoSuperEvent se={se} taille={40} />
-                        <div className="txt">
-                          <div className="sa-kc-nom">{se.nom}</div>
-                          <div className="sa-kc-dates">{periodeFr(se.date_d, se.date_f) || 'Dates non renseignées'}</div>
-                        </div>
-                      </div>
-                      <div className="sa-kc-etats">
-                        <span className="sa-kc-etat" data-etat={st}>{libStatut[st]}</span>
-                        {se.status === 'pending' && <span className="sa-kc-etat" data-etat="a_valider">À valider</span>}
-                      </div>
+                  /* Referentiel 32 : un super event cree par un pro attend la
+                     validation du SA avant d etre ouvert aux commerces. */
+                  const alerteValidation = se.status === 'pending' && (
 
-                      {/* Referentiel 32 : un super event cree par un pro attend la
-                          validation du SA avant d etre ouvert aux commerces. */}
-                      {se.status === 'pending' && (
                         <div className="sa-alert warn" style={{ fontSize: 14, marginTop: 10, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                           Créé par un pro — fermé aux inscriptions tant qu’il n’est pas validé.
                           <button className="sa-btn sm primary" onClick={async () => {
@@ -226,50 +233,8 @@ export default function Page() {
                             if (error) alert('Validation impossible.'); else charger()
                           }}>Valider et ouvrir</button>
                         </div>
-                      )}
-                      {orga && (
-                        <button type="button" className="sa-kc-orga" data-organisateur onClick={() => openDrawer('pro', orga.id)}>
-                          <Ico k="building" size={16} />
-                          <span className="txt"><span className="lbl">Organisateur</span><b>{orga.nom}</b></span>
-                          <span className="va">Fiche complète →</span>
-                        </button>
-                      )}
-
-                      <ChiffresCarte chiffres={[
-                        { n: seEvents.length, lbl: seEvents.length > 1 ? 'stations' : 'station' },
-                        { n: comptes.size, lbl: comptes.size > 1 ? 'pros' : 'pro' },
-                        { n: joueursSe[se.id], lbl: (joueursSe[se.id] ?? 0) > 1 ? 'joueurs' : 'joueur' },
-                      ]} />
-
-                      <button type="button" className="sa-kc-principal" data-ouvrir-fiche onClick={() => openDrawer('superevent', se.id)}>
-                        <Ico k="file" size={17} />Ouvrir la fiche
-                      </button>
-
-                      {/* Toutes les actions de la vignette (option B validee le 28/10 : visibles sans ouvrir la
-                          fiche), rangees en grille de deux colonnes, pictogramme et libelle, 44 px. */}
-                      <div className="sa-kc-actions" data-actions-se>
-                        <ActionsSuperEvent className="sa-kc-act" seId={se.id} proId={proVue} stations={seEvents.map(e => ({ id: e.id, nom: e.nom, module: e.module, cfg: e.cfg }))} />
-                        <button type="button" className="sa-kc-act" data-action="qr" onClick={() => openDrawer('superevent', se.id, 'qr')}>
-                          <Ico k="scan" size={13} style={{ marginRight: 5 }} />QR
-                        </button>
-                        {accesRapides(se.id).map(a => (
-                          <a key={a.label} href={a.href} className="sa-kc-act">
-                            <Ico k={a.icone} size={13} style={{ marginRight: 5 }} />{a.label}
-                          </a>
-                        ))}
-                        <a href={`/dashboard/operations/${q}`} className="sa-kc-act">
-                          <Ico k="chart" size={13} style={{ marginRight: 5 }} />Fiche complète
-                        </a>
-                        <button type="button" className="sa-kc-act" aria-expanded={ouvert === se.id} onClick={() => setOuvert(ouvert === se.id ? null : se.id)}>
-                          <Ico k="pin" size={13} style={{ marginRight: 5 }} />{ouvert === se.id ? 'Masquer les stations' : 'Stations'}
-                        </button>
-                        <button type="button" className="sa-kc-act" data-action="dupliquer"
-                          onClick={() => { setSource(se); setNom(''); setRes(null) }}>
-                          <Ico k="copy" size={13} style={{ marginRight: 5 }} />Dupliquer
-                        </button>
-                      </div>
-
-                      {ouvert === se.id && (
+                  )
+                  const detail = ouvert === se.id && (
                         <div className="sa-kc-detail">
                           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>
                             {colonnes.map(col => {
@@ -312,7 +277,94 @@ export default function Page() {
                             Créée hors de ce Super Event — à rattacher ensuite via sa fiche → Éditer → Super Event.
                           </div>
                         </div>
+                  )
+                  if (tel) {
+                    const acces = accesSuperEvent(se.id, proVue, seEvents.map(e => ({ id: e.id, nom: e.nom, module: e.module, cfg: e.cfg })))
+                    const un = (c: string) => acces.filter(a => a.cle === c)
+                    const etats: Etat[] = [{ lbl: libStatut[st], ton: st === 'en_cours' ? 'vert' : st === 'a_venir' ? 'teinte' : 'gris' }]
+                    if (se.status === 'pending') etats.push({ lbl: 'À valider', ton: 'ambre' })
+                    /* Rien n'est retiré : tout ce qui n'est pas dans les trois accès est dans « Plus ». */
+                    const plus: ActionTel[] = [
+                      ...un('vue-pro'),
+                      { cle: 'qr', icone: 'scan', label: 'QR', onClick: () => openDrawer('superevent', se.id, 'qr') },
+                      ...accesRapides(se.id).map(a => ({ cle: a.label.toLowerCase(), icone: a.icone, label: a.label, href: a.href })),
+                      { cle: 'fiche-complete', icone: 'chart', label: 'Fiche complète', href: `/dashboard/operations/${q}` },
+                      { cle: 'stations', icone: 'pin', label: ouvert === se.id ? 'Masquer les stations' : 'Stations', onClick: () => setOuvert(ouvert === se.id ? null : se.id) },
+                      { cle: 'dupliquer', icone: 'copy', label: 'Dupliquer', onClick: () => { setSource(se); setNom(''); setRes(null) } },
+                      ...(orga ? [{ cle: 'organisateur', icone: 'building', label: `Organisateur : ${orga.nom}`, onClick: () => openDrawer('pro', orga.id) }] : []),
+                    ]
+                    return (
+                      <CarteTel key={se.id} attributs={{ 'data-vignette-se': se.id }} teinte={TEINTE_SUPER} titrePlus={se.nom}
+                        visuel={<LogoSuperEvent se={se} taille={44} />} nom={se.nom} sous={periodeFr(se.date_d, se.date_f) || 'Dates non renseignées'} etats={etats}
+                        chiffres={[
+                          { n: seEvents.length, lbl: seEvents.length > 1 ? 'stations' : 'station' },
+                          { n: comptes.size, lbl: comptes.size > 1 ? 'pros' : 'pro' },
+                          { n: joueursSe[se.id], lbl: (joueursSe[se.id] ?? 0) > 1 ? 'joueurs' : 'joueur' },
+                        ]}
+                        ouvrir={{ label: 'Ouvrir', onClick: () => openDrawer('superevent', se.id) }}
+                        rapides={[...un('vue-participant'), ...un('jouer'), ...un('carte')]} plus={plus} detail={detail}>
+                        {alerteValidation}
+                      </CarteTel>
+                    )
+                  }
+                  return (
+                    <div key={se.id} data-vignette-se={se.id} className="sa-kc">
+                      <div className="sa-kc-tete">
+                        <LogoSuperEvent se={se} taille={40} />
+                        <div className="txt">
+                          <div className="sa-kc-nom">{se.nom}</div>
+                          <div className="sa-kc-dates">{periodeFr(se.date_d, se.date_f) || 'Dates non renseignées'}</div>
+                        </div>
+                      </div>
+                      <div className="sa-kc-etats">
+                        <span className="sa-kc-etat" data-etat={st}>{libStatut[st]}</span>
+                        {se.status === 'pending' && <span className="sa-kc-etat" data-etat="a_valider">À valider</span>}
+                      </div>
+
+                      {alerteValidation}
+                      {orga && (
+                        <button type="button" className="sa-kc-orga" data-organisateur onClick={() => openDrawer('pro', orga.id)}>
+                          <Ico k="building" size={16} />
+                          <span className="txt"><span className="lbl">Organisateur</span><b>{orga.nom}</b></span>
+                          <span className="va">Fiche complète →</span>
+                        </button>
                       )}
+
+                      <ChiffresCarte chiffres={[
+                        { n: seEvents.length, lbl: seEvents.length > 1 ? 'stations' : 'station' },
+                        { n: comptes.size, lbl: comptes.size > 1 ? 'pros' : 'pro' },
+                        { n: joueursSe[se.id], lbl: (joueursSe[se.id] ?? 0) > 1 ? 'joueurs' : 'joueur' },
+                      ]} />
+
+                      <button type="button" className="sa-kc-principal" data-ouvrir-fiche onClick={() => openDrawer('superevent', se.id)}>
+                        <Ico k="file" size={17} />Ouvrir la fiche
+                      </button>
+
+                      {/* Toutes les actions de la vignette (option B validee le 28/10 : visibles sans ouvrir la
+                          fiche), rangees en grille de deux colonnes, pictogramme et libelle, 44 px. */}
+                      <div className="sa-kc-actions" data-actions-se>
+                        <ActionsSuperEvent className="sa-kc-act" seId={se.id} proId={proVue} stations={seEvents.map(e => ({ id: e.id, nom: e.nom, module: e.module, cfg: e.cfg }))} />
+                        <button type="button" className="sa-kc-act" data-action="qr" onClick={() => openDrawer('superevent', se.id, 'qr')}>
+                          <Ico k="scan" size={13} style={{ marginRight: 5 }} />QR
+                        </button>
+                        {accesRapides(se.id).map(a => (
+                          <a key={a.label} href={a.href} className="sa-kc-act">
+                            <Ico k={a.icone} size={13} style={{ marginRight: 5 }} />{a.label}
+                          </a>
+                        ))}
+                        <a href={`/dashboard/operations/${q}`} className="sa-kc-act">
+                          <Ico k="chart" size={13} style={{ marginRight: 5 }} />Fiche complète
+                        </a>
+                        <button type="button" className="sa-kc-act" aria-expanded={ouvert === se.id} onClick={() => setOuvert(ouvert === se.id ? null : se.id)}>
+                          <Ico k="pin" size={13} style={{ marginRight: 5 }} />{ouvert === se.id ? 'Masquer les stations' : 'Stations'}
+                        </button>
+                        <button type="button" className="sa-kc-act" data-action="dupliquer"
+                          onClick={() => { setSource(se); setNom(''); setRes(null) }}>
+                          <Ico k="copy" size={13} style={{ marginRight: 5 }} />Dupliquer
+                        </button>
+                      </div>
+
+                      {detail}
                     </div>
                   )
                 })}

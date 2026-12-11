@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { libelleModule } from '@/lib/operations'
 import { Ico, IcoModule } from '@/lib/proicons'
 import { ACCENT_SUPER, ACCENT_ANIM } from '@/lib/charte'
+import { OngletsTel, useTelephone } from './SaMobile'
 
 /* ── KPI Card ── */
 interface KpiProps {
@@ -146,6 +147,9 @@ interface DrawerTabsProps {
   onSelect: (id: string) => void
 }
 export function DrawerTabs({ tabs, active, onSelect }: DrawerTabsProps) {
+  /* Téléphone (11/12) : les onglets d'une fiche deviennent un carrousel (flèches, points, liste). */
+  const tel = useTelephone()
+  if (tel) return <OngletsTel tabs={tabs} active={active} onSelect={onSelect} />
   return (
     <div className="sa-drawer-tabs">
       {tabs.map(t => (

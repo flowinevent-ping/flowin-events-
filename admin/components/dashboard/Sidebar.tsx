@@ -1,4 +1,5 @@
 'use client'
+import { BarreBasseSA } from './SaMobile'
 import { deconnecterSA } from '@/lib/saSession'
 
 import { useEffect, useState } from 'react'
@@ -280,6 +281,8 @@ export default function Sidebar() {
         <span className="sa-sb-logo-dot" />
         <span className="sa-mobile-titre">Flow<em>in</em> Event</span>
       </div>
+      {/* Téléphone (11/12) : barre du bas comme dans l'espace pro ; « Menu » ouvre ce menu complet. */}
+      <BarreBasseSA onMenu={() => setOuvert(true)} />
       {ouvert && <div className="sa-sb-backdrop" onClick={() => setOuvert(false)} />}
     <div className={`sa-sb${ouvert ? ' open' : ''}`}>
       {/* Logo */}

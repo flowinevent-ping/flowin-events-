@@ -6,7 +6,8 @@ import { useState, useMemo, useEffect } from 'react'
 import { useDashboard } from '@/contexts/DashboardContext'
 import { upsertEvent, deleteEvent, fetchEventParticipants, fetchGagnants, type GagnantRow } from '@/lib/dashboard'
 import { fetchSuperEvents, type SuperEvent } from '@/lib/nds'
-import { etatTirage, LIBELLE_ETAT_TIRAGE } from '@/lib/operations'
+import { etatTirage, LIBELLE_ETAT_TIRAGE, libelleStatut, libelleModule } from '@/lib/operations'
+import { HeroFiche, TEINTE_ANIM, useTelephone } from './SaMobile'
 import { fetchBanquesToutes, type Banque } from '@/lib/banques'
 import { uploaderLogo, redimensionnerImage } from '@/lib/upload'
 import { DrawerTabs, FieldRow, SectionHeader, StatusChip, ModuleChip } from './DashboardUI'
@@ -31,6 +32,7 @@ export default function EventDrawer() {
   const { drawer, closeDrawer, setDrawerTab, events, setEvents, pros, lots, partenaires, openDrawer } = useDashboard()
   /* Vrai nombre de parties (la colonne events.participants est périmée) ; null = chiffre non lu, rien n'est affiché. */
   const partiesReelles = usePartiesReelles(drawer.id ? [drawer.id] : [])
+  const tel = useTelephone()
   const [edit, setEdit] = useState(drawer.edit)
   const [form, setForm] = useState<Partial<FlowinEvent>>({})
   const [saving, setSaving] = useState(false)
@@ -249,7 +251,18 @@ export default function EventDrawer() {
 
   return (
     <>
-      <div className="sa-drawer-h">
+      {/* Téléphone (11/12) : en-tête compact comme le bandeau de l'espace pro, bleu Animation. Vue participant
+          et Vue pro sont derrière le bouton « Accès ». */}
+      {tel && (
+        <HeroFiche attribut="data-bandeau-animation" teinte={TEINTE_ANIM} fermer={closeDrawer} titre={ev.nom} titreAcces="Accès à l'animation"
+          visuel={<span style={{ flex: 'none', width: 44, height: 44, borderRadius: 14, background: '#fff', color: TEINTE_ANIM.c1, display: 'grid', placeItems: 'center' }}><IcoModule module={ev.module || 'quiz'} size={24} /></span>}
+          lignes={[`${libelleStatut(ev.status)} · ${libelleModule(ev.module)}`, pro?.nom]}
+          acces={[
+            { cle: 'vue-participant', icone: 'users', label: 'Vue participant', href: cibleJeu({ id: ev.id, module: ev.module, cfg: ev.cfg }) + '&demo=1', externe: true },
+            ...(ev.pro_id ? [{ cle: 'vue-pro', icone: 'building', label: 'Vue pro', href: `/pro?pro=${encodeURIComponent(ev.pro_id)}`, externe: true }] : []),
+          ]} />
+      )}
+      {!tel && <div className="sa-drawer-h">
         <div>
           <div className="sa-drawer-title"><Ico k="calendar" size={13} style={{ marginRight: 5, verticalAlign: -2 }} />{ev.nom}</div>
           <div className="sa-drawer-sub" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -270,7 +283,7 @@ export default function EventDrawer() {
           </div>
         </div>
         <button className="sa-drawer-close" onClick={closeDrawer}>×</button>
-      </div>
+      </div>}
 
       <DrawerTabs tabs={tabs} active={drawer.tab} onSelect={setDrawerTab} />
 

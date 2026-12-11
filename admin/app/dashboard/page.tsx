@@ -24,7 +24,11 @@ import { ACCENT_ANIM, ACCENT_SUPER } from '@/lib/charte'
 import { fetchSuperEvents, type SuperEvent } from '@/lib/nds'
 import AlerteLotsRetires from '@/components/dashboard/AlerteLotsRetires'
 import LogoSuperEvent from '@/components/dashboard/LogoSuperEvent'
-import { ActionsSuperEvent, CarrouselCamemberts } from '@/components/dashboard/AccesSuperAdmin'
+import { ActionsSuperEvent, CarrouselCamemberts, Fenetre } from '@/components/dashboard/AccesSuperAdmin'
+import CarrouselOrange, { carteBlanche, GRIS, type EcranOrange } from '@/components/pro/CarrouselOrange'
+import { GrandChiffre, LigneTel, Pilule, TEINTE_SUPER, TEINTE_ANIM, useTelephone } from '@/components/dashboard/SaMobile'
+import { periodeFr } from '@/components/dashboard/KanbanOnglets'
+import { libelleModule, libelleStatut } from '@/lib/operations'
 
 /* Charte : bleu animation, orange super event, jamais de violet (lib/charte.ts). */
 const COULEURS_VILLE = [ACCENT_ANIM, '#F59E0B', '#10B981', ACCENT_SUPER, '#BE123C']
@@ -133,6 +137,98 @@ export default function DashboardPage() {
     return { parts, nonRenseigne: autres }
   }, [joueurs])
   const vers = (l: Part[]) => l.map(x => ({ valeur: x.label, n: x.n }))
+  const camemberts = [
+    { titre: 'Par sexe', parts: vers(genres.parts), unite: 'joueurs' },
+    { titre: "Par tranche d'âge", parts: vers(ages.parts), unite: 'joueurs' },
+    { titre: 'Par ville', parts: vers(villes.parts), unite: 'joueurs' },
+  ]
+
+  /* TÉLÉPHONE (Romain, 11/12 : « plus proche du parcours pro, simple ») : le même carrousel que l'accueil du
+     commerce (components/pro/CarrouselOrange). Quatre écrans, un grand chiffre, quelques lignes, un bouton.
+     Tous les chiffres sont ceux déjà calculés ci-dessus ; rien n'est retiré, les listes complètes sont à un toucher. */
+  const tel = useTelephone()
+  const [repartition, setRepartition] = useState(false)
+  if (tel) {
+    const nbEnCours = supersActifs.filter(x => x.etat === 'en_cours').length
+    const nbAVenir = supersActifs.length - nbEnCours
+    const animsVues = reels.filter(e => e.status === 'live').concat(reels.filter(e => e.status === 'upcoming')).slice(0, 3)
+    const vide = (t: string) => <div style={{ ...carteBlanche, fontSize: 14, color: GRIS, textAlign: 'center' }}>{t}</div>
+    const ecrans: EcranOrange[] = [
+      {
+        cle: 'super-events', titre: 'Bonjour Romain', sous: 'Super events', picto: 'star', teinte: TEINTE_SUPER,
+        corps: (
+          <>
+            <GrandChiffre label="Super events en cours" n={supers ? nbEnCours : null} teinte={TEINTE_SUPER}
+              sous={supers ? `${nbAVenir} à venir · ${supers.length} au total` : undefined} />
+            {supers !== null && supersActifs.length === 0 && vide('Aucun super event en cours')}
+            {supersActifs.slice(0, 3).map(({ se, etat }) => {
+              const n = events.filter(e => e.super_event_id === se.id).length
+              return (
+                <LigneTel key={se.id} attribut="data-accueil-se" teinte={TEINTE_SUPER} visuel={<LogoSuperEvent se={se} taille={44} />}
+                  titre={se.nom} sous={periodeFr(se.date_d, se.date_f) || undefined}
+                  etat={etat === 'en_cours' ? { lbl: 'En cours', ton: 'vert' } : { lbl: 'À venir', ton: 'teinte' }}
+                  chiffre={n} unite={n > 1 ? 'stations' : 'station'} onClick={() => openDrawer('superevent', se.id)} />
+              )
+            })}
+          </>
+        ),
+        pied: <Pilule href="/dashboard/super-events" teinte={TEINTE_SUPER} attribut="data-tous-se">Tous les super events</Pilule>,
+      },
+      {
+        cle: 'animations', titre: 'Animations', sous: 'Hors super events', picto: 'calendar', teinte: TEINTE_ANIM,
+        corps: (
+          <>
+            <GrandChiffre label="Animations en cours" n={nbLive} teinte={TEINTE_ANIM} sous={`${nbUpcoming} à venir · ${reels.length} au total`} />
+            {animsVues.length === 0 && vide('Aucune animation en cours ou à venir')}
+            {animsVues.map(e => (
+              <LigneTel key={e.id} teinte={TEINTE_ANIM} icone="game" titre={e.nom}
+                sous={[pros.find(p => p.id === e.pro_id)?.nom, libelleModule(e.module)].filter(Boolean).join(' · ')}
+                etat={{ lbl: libelleStatut(e.status), ton: e.status === 'live' ? 'vert' : 'teinte' }}
+                onClick={() => openDrawer('event', e.id)} />
+            ))}
+          </>
+        ),
+        pied: <Pilule href="/dashboard/events" teinte={TEINTE_ANIM} attribut="data-toutes-animations">Toutes les animations</Pilule>,
+      },
+      {
+        cle: 'pros-joueurs', titre: 'Pros et joueurs', sous: 'Comptes et contacts', picto: 'users', teinte: TEINTE_ANIM,
+        corps: (
+          <>
+            <GrandChiffre label="Joueurs" n={joueurs.length || null} teinte={TEINTE_ANIM}
+              sous={joueurs.length ? `${totalOptins} opt-in · ${totalGagnants} gagnants` : undefined} />
+            <LigneTel teinte={TEINTE_ANIM} icone="building" titre="Pros" sous={pros.length ? `${prosActifs} validés` : undefined} chiffre={pros.length || null} onClick={() => router.push('/dashboard/pros')} />
+            <LigneTel teinte={TEINTE_ANIM} icone="handshake" titre="Partenaires" sous={`${partenairesActifs} actifs`} chiffre={partenaires.length} onClick={() => router.push('/dashboard/partenaires')} />
+            <LigneTel teinte={TEINTE_ANIM} icone="users" titre="Liste des joueurs" onClick={() => router.push('/dashboard/joueurs')} />
+          </>
+        ),
+        pied: <Pilule href="/dashboard/pros" teinte={TEINTE_ANIM} attribut="data-voir-pros">Voir les pros</Pilule>,
+      },
+      {
+        cle: 'chiffres', titre: 'Chiffres', sous: 'Lots, sponsoring, répartition', picto: 'chart', teinte: TEINTE_SUPER,
+        corps: (
+          <>
+            <GrandChiffre label="Lots utilisés" n={`${lotsUtilises} / ${lots.length}`} teinte={TEINTE_SUPER} sous={`${lots.length - lotsUtilises} encore disponibles`} />
+            <LigneTel teinte={TEINTE_SUPER} icone="chart" titre="Sponsoring généré" sous={`sur ${partenaires.length} partenaires`} chiffre={`${sponsoring.toLocaleString('fr-FR')} €`} onClick={() => router.push('/dashboard/partenaires')} />
+            <LigneTel teinte={TEINTE_SUPER} icone="users" attribut="data-repartition" titre="Répartition des joueurs" sous="Sexe, âge, ville" onClick={() => setRepartition(true)} />
+            <LigneTel teinte={TEINTE_SUPER} icone="receipt" titre="Bons et factures" onClick={() => router.push('/dashboard/nds-bon-commande')} />
+            <LigneTel teinte={TEINTE_SUPER} icone="pin" titre="Carte" onClick={() => router.push('/dashboard/carte-reseau')} />
+          </>
+        ),
+        pied: <Pilule href="/dashboard/nds-lots" teinte={TEINTE_SUPER} attribut="data-stock-lots">Stock des lots</Pilule>,
+      },
+    ]
+    return (
+      <div className="acc acc-tel" data-accueil-tel style={{ padding: '10px 10px 0' }}>
+        <AlerteLotsRetires />
+        <CarrouselOrange ecrans={ecrans} nom="Accueil du Super Admin" />
+        {repartition && (
+          <Fenetre titre="Répartition des joueurs" fermer={() => setRepartition(false)} attribut="data-feuille-fermer">
+            <CarrouselCamemberts vues={camemberts} />
+          </Fenetre>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div className="sa-content acc">
@@ -179,11 +275,7 @@ export default function DashboardPage() {
 
       {/* 3. Repartition des joueurs : un camembert par ecran. */}
       <div className="sa-sec-h"><h2>Répartition des joueurs</h2></div>
-      <CarrouselCamemberts vues={[
-        { titre: 'Par sexe', parts: vers(genres.parts), unite: 'joueurs' },
-        { titre: "Par tranche d'âge", parts: vers(ages.parts), unite: 'joueurs' },
-        { titre: 'Par ville', parts: vers(villes.parts), unite: 'joueurs' },
-      ]} />
+      <CarrouselCamemberts vues={camemberts} />
 
       <div className="sa-sec-h"><h2>Chiffres</h2></div>
       <div className="sa-kpi-rep-grid acc-kpis">

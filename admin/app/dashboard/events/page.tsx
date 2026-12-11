@@ -27,6 +27,7 @@ import { Ico } from '@/lib/proicons'
 import { ACCENT_ANIM } from '@/lib/charte'
 import { OngletsKanban, useOngletKanban, ChiffresCarte, type ColonneKanban } from '@/components/dashboard/KanbanOnglets'
 import type { FlowinEvent } from '@/lib/types'
+import { CarteTel, TEINTE_ANIM, useTelephone, type ActionTel } from '@/components/dashboard/SaMobile'
 
 type EtatAnim = 'live' | 'upcoming' | 'past' | 'archived'
 const COLONNES: { cle: EtatAnim; titre: string }[] = [
@@ -40,6 +41,8 @@ export default function Page() {
   const { events, pros, openDrawer, openDrawerEdit } = useDashboard()
   const [search, setSearch] = useState('')
   const [ouvert, setOuvert] = useState<string | null>(null)
+  /* Téléphone (11/12) : cartes au vocabulaire de l'espace pro, autres actions dans une feuille du bas. */
+  const tel = useTelephone()
   const [onglet, setOnglet] = useState<'kanban' | 'parcours'>('kanban')
   const [supersNoms, setSupersNoms] = useState<Record<string, string>>({})
   useEffect(() => { fetchSuperEvents().then(l => { const m: Record<string, string> = {}; (l ?? []).forEach(x => { m[x.id] = x.nom }); setSupersNoms(m) }) }, [])
@@ -135,11 +138,11 @@ export default function Page() {
   }
 
   return (
-    <div className="sa-content">
-      <div className="sa-page">
+    <div className="sa-content sa-hero-page">
+      <div className="sa-page sa-hero-tel">
         <PageHeader
           title="Animations"
-          subtitle={`${list.length} animation${list.length > 1 ? 's' : ''} · ${parPro.length} pro${parPro.length > 1 ? 's' : ''} — hors super events (voir Super Events pour les stations NDS)`}
+          subtitle={`${list.length} animation${list.length > 1 ? 's' : ''} · ${parPro.length} pro${parPro.length > 1 ? 's' : ''}${tel ? ' · hors super events' : ' — hors super events (voir Super Events pour les stations NDS)'}`}
           actions={
             <>
               <Link href="/dashboard/wizard-event" className="sa-btn primary sm"><Ico k="plus" size={12} style={{ marginRight: 5, verticalAlign: -2 }} />Nouvelle animation</Link>
@@ -181,6 +184,69 @@ export default function Page() {
                   const enCours = parStatut('live').length
                   /* Parties reelles de toutes les animations du pro ; rien si le compte n a pas pu etre lu. */
                   const nbParties = parties ? animations.reduce((t, a) => t + (parties.get(String(a.id)) ?? 0), 0) : null
+                  const detail = ouvert === pid && (
+                        <div className="sa-kc-detail">
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>
+                            {COLONNES.map(col => {
+                              const cardsCol = parStatut(col.cle)
+                              return (
+                                <div key={col.cle}>
+                                  <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--sa-muted)', marginBottom: 6 }}>{col.titre} ({cardsCol.length})</div>
+                                  <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                                    {cardsCol.length === 0 && <div style={{ fontSize: 13, color: 'var(--sa-muted)' }}>—</div>}
+                                    {cardsCol.map(ev => (
+                                      <div
+                                        key={String(ev.id)}
+                                        onClick={() => openDrawer('event', String(ev.id))}
+                                        style={{ background: 'var(--sa-subtle)', border: '1px solid var(--sa-border)', borderRadius: 8, padding: '7px 9px', cursor: 'pointer', position: 'relative' }}
+                                      >
+                                        <div style={{ fontWeight: 700, fontSize: 14, paddingRight: 50, overflowWrap: 'anywhere' }}>{String(ev.nom ?? '—')}</div>
+                                        {parties && <div style={{ fontSize: 13, color: 'var(--sa-muted)' }}><Ico k="users" size={12} style={{ marginRight: 3, verticalAlign: -2 }} />{parties.get(String(ev.id)) ?? 0}</div>}
+                                        <div style={{ marginTop: 6 }} onClick={e => e.stopPropagation()}>
+                                          <JouerDemo stations={[{ id: String(ev.id), nom: String(ev.nom ?? ''), module: ev.module as string | null, cfg: ev.cfg }]} />
+                                        </div>
+                                        <button
+                                          className="sa-btn icon sm"
+                                          title="Éditer" aria-label="Éditer"
+                                          onClick={e => { e.stopPropagation(); openDrawerEdit('event', String(ev.id)) }}
+                                          style={{ position: 'absolute', top: 5, right: 5 }}
+                                        ><Ico k="edit" size={12} /></button>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              )
+                            })}
+                          </div>
+                        </div>
+                  )
+                  if (tel) {
+                    const acces: ActionTel[] = accesRapides.map(a => {
+                      const base = { cle: a.label.toLowerCase(), icone: a.icone, label: a.label }
+                      if (!pro) return { ...base, href: a.href }
+                      return { ...base, onClick: () => { if (a.label === 'Partenaires' && pro.partenaire_id) openDrawer('partenaire', String(pro.partenaire_id), 'infos'); else openDrawer('pro', pid, a.onglet) } }
+                    })
+                    const un = (c: string) => acces.filter(a => a.cle === c)
+                    return (
+                      <CarteTel key={pid} attributs={{ 'data-vignette-pro': pid }} teinte={TEINTE_ANIM} titrePlus={pro?.nom ?? pid}
+                        visuel={<span style={{ flex: 'none', width: 44, height: 44, borderRadius: 14, background: `${ACCENT_ANIM}14`, color: ACCENT_ANIM, display: 'grid', placeItems: 'center' }}><Ico k="shop" size={22} /></span>}
+                        nom={pro?.nom ?? pid} etats={enCours > 0 ? [{ lbl: `${enCours} en cours`, ton: 'vert' }] : []}
+                        chiffres={[
+                          { n: animations.length, lbl: animations.length > 1 ? 'animations' : 'animation' },
+                          { n: nbParties, lbl: (nbParties ?? 0) > 1 ? 'parties' : 'partie' },
+                        ]}
+                        ouvrir={pro ? { label: 'Ouvrir', onClick: () => openDrawer('pro', pid) } : undefined}
+                        rapides={[
+                          { cle: 'animations', icone: 'calendar', label: ouvert === pid ? 'Masquer' : 'Animations', onClick: () => setOuvert(ouvert === pid ? null : pid) },
+                          ...un('joueurs'), ...un('lots'),
+                        ]}
+                        plus={[
+                          ...un('partenaires'), ...un('gagnants'),
+                          ...stationsParSe(pid).map(x => ({ cle: 'se-' + x.se, icone: 'star', label: `${x.nom} · ${x.n} station${x.n > 1 ? 's' : ''}`, href: '/dashboard/super-events' })),
+                        ]}
+                        detail={detail} />
+                    )
+                  }
                   return (
                     <div key={pid} data-vignette-pro={pid} className="sa-kc">
                       <div className="sa-kc-tete">
@@ -231,42 +297,7 @@ export default function Page() {
                         </button>
                       </div>
 
-                      {ouvert === pid && (
-                        <div className="sa-kc-detail">
-                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>
-                            {COLONNES.map(col => {
-                              const cardsCol = parStatut(col.cle)
-                              return (
-                                <div key={col.cle}>
-                                  <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--sa-muted)', marginBottom: 6 }}>{col.titre} ({cardsCol.length})</div>
-                                  <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                                    {cardsCol.length === 0 && <div style={{ fontSize: 13, color: 'var(--sa-muted)' }}>—</div>}
-                                    {cardsCol.map(ev => (
-                                      <div
-                                        key={String(ev.id)}
-                                        onClick={() => openDrawer('event', String(ev.id))}
-                                        style={{ background: 'var(--sa-subtle)', border: '1px solid var(--sa-border)', borderRadius: 8, padding: '7px 9px', cursor: 'pointer', position: 'relative' }}
-                                      >
-                                        <div style={{ fontWeight: 700, fontSize: 14, paddingRight: 50, overflowWrap: 'anywhere' }}>{String(ev.nom ?? '—')}</div>
-                                        {parties && <div style={{ fontSize: 13, color: 'var(--sa-muted)' }}><Ico k="users" size={12} style={{ marginRight: 3, verticalAlign: -2 }} />{parties.get(String(ev.id)) ?? 0}</div>}
-                                        <div style={{ marginTop: 6 }} onClick={e => e.stopPropagation()}>
-                                          <JouerDemo stations={[{ id: String(ev.id), nom: String(ev.nom ?? ''), module: ev.module as string | null, cfg: ev.cfg }]} />
-                                        </div>
-                                        <button
-                                          className="sa-btn icon sm"
-                                          title="Éditer" aria-label="Éditer"
-                                          onClick={e => { e.stopPropagation(); openDrawerEdit('event', String(ev.id)) }}
-                                          style={{ position: 'absolute', top: 5, right: 5 }}
-                                        ><Ico k="edit" size={12} /></button>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </div>
-                              )
-                            })}
-                          </div>
-                        </div>
-                      )}
+                      {detail}
                     </div>
                   )
                 })}
