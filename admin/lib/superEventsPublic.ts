@@ -16,7 +16,7 @@ export async function chargerSuperEventsPublics(): Promise<SuperEventListe[]> {
   const se = await supabase.from('super_events').select('id,nom,date_d,date_f').gte('date_f', j).order('date_d')
   const lignes = ((se.data ?? []) as { id: string; nom: string; date_d: string | null; date_f: string | null }[]).filter(s => !estMasque(s.nom))
   if (!lignes.length) return []
-  const ev = await supabase.from('events').select('id,super_event_id,pro_id,adresse').in('super_event_id', lignes.map(s => s.id)).neq('status', 'pending')
+  const ev = await supabase.from('events').select('id,nom,super_event_id,pro_id,adresse').in('super_event_id', lignes.map(s => s.id)).neq('status', 'pending')
   const evs = ((ev.data ?? []) as { id: string; nom: string | null; super_event_id: string; pro_id: string | null; adresse: string | null }[]).filter(e => !/^\s*(test|gabarit)/i.test(e.nom || ''))
   const proIds = Array.from(new Set(evs.map(e => e.pro_id).filter(Boolean))) as string[]
   const villes: Record<string, string> = {}
