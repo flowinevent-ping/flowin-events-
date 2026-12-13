@@ -509,7 +509,7 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
   const glisserFin = useGlisser(sens => setEcranFin(k => Math.max(0, k + sens)))
   const [tenteEtape, setTenteEtape] = useState<Record<string, boolean>>({})
   const [erreur, setErreur] = useState('')
-  const [fait, setFait] = useState<{ eventId: string | null; superId: string | null; info?: string; cfg?: unknown } | null>(null)
+  const [fait, setFait] = useState<{ eventId: string | null; superId: string | null; info?: string; cfg?: unknown; active?: boolean } | null>(null)
 
   useEffect(() => {
     if (!p.id) return
@@ -765,13 +765,28 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
       const extras = packExtra ? { pack_souhaite: packExtra.cle, tarif_souhaite_ht: packExtra.prixHt } : {}
       /* Sans compte, l'envoi est impossible (le bouton est bloque) ; garde-fou si l'appel arrive quand meme. */
       if (!sa) {
-        let { error } = await supabase.from('demandes_rattachement_super_event').insert({ ...ligne, ...extras })
+        /* Point GPS calculé depuis l'adresse dès l'envoi : la station apparaît sur la carte sans intervention de Flowin. */
+        const coordsPro = rejoindre3 && persona === 'commerce' ? await geocoderAdresse(ligne.adresse, ligne.code_postal, ligne.ville).catch(() => null) : null
+        let { error } = await supabase.from('demandes_rattachement_super_event').insert({ ...ligne, ...extras, ...(coordsPro ? { lat: coordsPro.lat, lng: coordsPro.lng } : {}) })
         /* sql/13 pas encore applique : colonnes inconnues -> meme demande sans elles (le pack reste dans `offre`). */
         if (error && Object.keys(extras).length && (error.code === 'PGRST204' || error.code === '42703' || /column/i.test(error.message))) {
           ;({ error } = await supabase.from('demandes_rattachement_super_event').insert(ligne))
         }
         if (error) { setEnvoi('echec'); setErreur(messageFr(error)); return }
         try { window.localStorage.removeItem(CLE_BROUILLON) } catch { /* rien */ }
+        /* 13/12 (Romain) : version pilote, pas de validation par Flowin. Le pro active sa station tout de suite
+           (sql/2026-12-13-rejoindre-sans-validation.sql). Fonction absente ou refus : on garde la demande en attente. */
+        if (rejoindre3 && persona === 'commerce' && !PAIEMENT_ACTIF) {
+          try {
+            const { data: d } = await supabase.rpc('rejoindre_super_event_direct', { p_pro: proIdEnvoi, p_se: seId })
+            const r = (d ?? {}) as { ok?: boolean; event_id?: string | null }
+            if (r.ok && r.event_id) {
+              const infoQr = await enregistrerQr(r.event_id)
+              setFait({ eventId: r.event_id, superId: seId, info: infoQr || undefined, active: true }); setEnvoi('')
+              return
+            }
+          } catch { /* repli : demande en attente */ }
+        }
         setFait({ eventId: null, superId: seId }); setEnvoi('')
         return
       }
@@ -923,18 +938,18 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
           <BandeRejoindre etape={4} />
           <div className="rj-corps rj-centre">
             <Celebration />
-            <h2 className="rj-t">Demande envoyée</h2>
+            <h2 className="rj-t">{fait.active ? 'Votre station est active' : 'Demande envoyée'}</h2>
             <div className="rj-qr" data-qr-resultat>
-              <QrOperation url={`${BASE}/se/${encodeURIComponent(seId)}`} />
-              <small>QR de {se?.nom ?? 'l’opération'}</small>
+              <QrOperation url={fait.active && fait.eventId ? `${BASE}/parcours/${se?.module || GABARIT_MODULE}?ev=${encodeURIComponent(fait.eventId)}` : `${BASE}/se/${encodeURIComponent(seId)}`} />
+              <small>{fait.active ? `QR de votre station · ${se?.nom ?? 'l’opération'}` : `QR de ${se?.nom ?? 'l’opération'}`}</small>
             </div>
             <div className="rj-statut" data-statut-demande>
-              <span>Statut</span><b>{statutDemande(fait.cfg)}</b>
-              <span className="rj-att">Votre station sera active à la validation, {DELAI_VALIDATION}</span>
+              <span>Statut</span><b>{fait.active ? 'Active' : statutDemande(fait.cfg)}</b>
+              {!fait.active && <span className="rj-att">Votre station sera active à la validation, {DELAI_VALIDATION}</span>}
             </div>
           </div>
           <div className="rj-pied">
-            <a className="rj-btn" data-suivre-demande href={p.id ? `/pro?pro=${encodeURIComponent(p.id)}` : '/pro'}>Suivre ma demande</a>
+            <a className="rj-btn" data-suivre-demande href={p.id ? `/pro?pro=${encodeURIComponent(p.id)}` : '/pro'}>{fait.active ? 'Aller à mon espace' : 'Suivre ma demande'}</a>
           </div>
         </div>
       )
