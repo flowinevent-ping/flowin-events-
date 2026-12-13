@@ -6,7 +6,7 @@
  * plein écran pour la caisse. Compteurs et badges calculés uniquement sur les vraies données.
  * Identité : flowin_joueur (localStorage), créée en jouant. Pas de mot de passe côté participant.
  */
-import { chargerTicketsGainsJoueur } from '@/lib/moiTicketsGains'
+import { chargerTicketsGainsJoueur, chargerParticipationsJoueur, type ParticipationJoueur } from '@/lib/moiTicketsGains'
 import { useState, useEffect, useMemo } from 'react'
 import { supabase } from '@/lib/supabase'
 import { rpcAbsente } from '@/lib/rpcRepli'
@@ -46,6 +46,7 @@ export default function MonComptePage() {
   const [joueur, setJoueur] = useState<Joueur | null>(null)
   const [tickets, setTickets] = useState<Ticket[]>([])
   const [gains, setGains] = useState<Gain[]>([])
+  const [parts, setParts] = useState<ParticipationJoueur[]>([])
   const [evNames, setEvNames] = useState<Record<string, string>>({})
   const [seNames, setSeNames] = useState<Record<string, string>>({})
   const [lots, setLots] = useState<MonLot[]>([])
@@ -90,6 +91,7 @@ export default function MonComptePage() {
         chargerTicketsGainsJoueur(jid).catch(() => ({ tickets: [], gains: [], stationsTerminees: [] })),
         chargerMesLots(jid).catch(() => [] as MonLot[]),
       ])
+      chargerParticipationsJoueur(jid).then(setParts).catch(() => { /* */ })
       const tk = { data: tg.tickets }, ga = { data: tg.gains }
       setLots(ml)
       chargerNotifications(jid).then(setNotifs).catch(() => { /* */ })
@@ -138,7 +140,7 @@ export default function MonComptePage() {
 
   /* Anciens gains (table se_gains, abandonnée le 28/07) : à la suite, sans QR. */
   const tousLots: MonLot[] = useMemo(() => lots.concat(gains.map(g => ({
-    id: 'g-' + g.id, commerce: (g.event_id && evNames[g.event_id]) || '[commerce à compléter]', commerceCle: g.event_id || 'autre',
+    id: 'g-' + g.id, commerce: (g.event_id && evNames[g.event_id]) || 'Commerce partenaire', commerceCle: g.event_id || 'autre',
     operation: g.super_event_id ? seNames[g.super_event_id] || null : null, type: g.super_event_id ? 'super' : 'animation',
     lot: g.libelle || 'Lot', valeur: null, ticketCode: g.code, token: null, etat: g.utilise ? 'utilise' : 'a_utiliser',
     gagneLe: null, valableJusquAu: null, offertLe: null,
@@ -149,6 +151,9 @@ export default function MonComptePage() {
     .sort((a, b) => (joursRestants(a.valableJusquAu) ?? 999) - (joursRestants(b.valableJusquAu) ?? 999))
   const nonVues = notifs.filter(n => !n.vu_le)
   const resultatsTirage = notifs.filter(n => n.palier === 'resultat')
+  /* Tickets en jeu = tickets de super event + tickets d'animations à tirage. Un gain immédiat n'est pas un ticket : il est dans « Mes lots ». */
+  const ticketsAnim = parts.filter(x => x.en_jeu)
+  const nbEnJeu = tickets.length + ticketsAnim.reduce((n, x) => n + (x.tickets || 1), 0)
   const ticketsParOperation = Array.from(new Set(tickets.map(t => t.super_event_id || '').filter(Boolean)))
 
   /* Compteurs et badges : uniquement des données réelles. */
@@ -160,7 +165,7 @@ export default function MonComptePage() {
     { k: 'premier', ico: 'star', txt: 'Premier lot', ok: nbGagnes >= 1 },
     { k: 'explorateur', ico: 'shop', txt: '3 commerces', ok: commercesVisites >= 3 },
     { k: 'genereux', ico: 'gift', txt: 'Généreux', ok: nbOfferts >= 1 },
-    { k: 'fidele', ico: 'ticket', txt: '10 tickets', ok: tickets.length >= 10 },
+    { k: 'fidele', ico: 'ticket', txt: '10 tickets', ok: nbEnJeu >= 10 },
     { k: 'client', ico: 'check', txt: 'Lot utilisé', ok: nbUtilises >= 1 },
   ]
 
@@ -248,7 +253,7 @@ export default function MonComptePage() {
             {[
               { n: nbGagnes, t: nbGagnes > 1 ? 'lots gagnés' : 'lot gagné', i: 'gift' },
               { n: commercesVisites, t: commercesVisites > 1 ? 'commerces' : 'commerce', i: 'shop' },
-              { n: tickets.length, t: tickets.length > 1 ? 'tickets' : 'ticket', i: 'ticket' },
+              { n: nbEnJeu, t: nbEnJeu > 1 ? 'tickets en jeu' : 'ticket en jeu', i: 'ticket' },
             ].map(c => (
               <div key={c.i} style={{ flex: 1, background: 'rgba(255,255,255,.16)', borderRadius: 12, padding: '7px 6px', textAlign: 'center' }}>
                 <div style={{ fontSize: 19, fontWeight: 800 }}><Ico k={c.i} size={12} style={{ marginRight: 4, verticalAlign: -1 }} />{c.n}</div>
@@ -281,10 +286,17 @@ export default function MonComptePage() {
             <div data-mes-tickets style={{ ...carte, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginBottom: 12, border: `1.5px solid ${BLEU}` }}>
               <div style={{ flexShrink: 0, width: 52, height: 52, borderRadius: 14, background: BLEU, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ico k="ticket" size={26} /></div>
               <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.2 }}>Mes tickets : {tickets.length}</div>
+                <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.2 }}>Mes tickets : {nbEnJeu} en jeu · {nbGagnes} gagnant{nbGagnes > 1 ? 's' : ''}</div>
                 <div style={{ fontSize: 13, color: '#5a6071', marginTop: 1 }}>
-                  {tickets.length ? 'pour les tirages au sort' : 'Joue dans un commerce pour en gagner.'}
+                  {nbEnJeu ? 'pour les tirages au sort' : nbGagnes ? 'Tes billets gagnants sont juste en dessous.' : 'Joue dans un commerce pour en gagner.'}
                 </div>
+                {ticketsAnim.length > 0 && (
+                  <div data-tickets-animations style={{ marginTop: 6, fontSize: 12.5, color: '#141a26' }}>
+                    {ticketsAnim.slice().sort((a, b) => (a.tirage || '9999').localeCompare(b.tirage || '9999')).slice(0, 3).map(x => (
+                      <div key={x.ticket_code || x.event_id} style={{ fontWeight: 700 }}>{x.jeu || 'Animation'} · {x.tickets} ticket{x.tickets > 1 ? 's' : ''}{x.tirage ? ` · tirage ${x.tirage}` : ''}</div>
+                    ))}
+                  </div>
+                )}
                 {ticketsParOperation.length > 0 && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
                     {ticketsParOperation.map(se => (
@@ -324,7 +336,7 @@ export default function MonComptePage() {
               {proches.slice(0, 4).map(({ c, d }) => (
                 <div key={c.cle} data-commerce style={{ ...carte, display: 'flex', alignItems: 'center', gap: 10 }}>
                   <div style={{ minWidth: 0, flex: 1 }}>
-                    <div style={{ fontSize: 15, fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.nom || '[commerce à compléter]'}</div>
+                    <div style={{ fontSize: 15, fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.nom || 'Commerce partenaire'}</div>
                     <div style={{ fontSize: 12.5, color: '#5a6071', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{[d !== null ? distanceTxt(d) : '', c.adresse || ''].filter(Boolean).join(' · ')}</div>
                   </div>
                   <a href={`https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`} target="_blank" rel="noreferrer" aria-label="Itinéraire" style={{ flexShrink: 0, padding: '9px 12px', borderRadius: 10, background: '#EFF3FE', color: HERO, fontWeight: 800, fontSize: 12.5, textDecoration: 'none' }}>Y aller</a>
@@ -343,7 +355,7 @@ export default function MonComptePage() {
                 <div key={n.id} data-notif={n.palier} style={{ ...carte, display: 'flex', alignItems: 'flex-start', gap: 10 }}>
                   <span style={{ flexShrink: 0, color: HERO, marginTop: 2 }}><Ico k="bell" size={18} /></span>
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: 'block', fontSize: 12, fontWeight: 800, color: HERO }}>{n.commerce || '[commerce à compléter]'}</span>
+                    <span style={{ display: 'block', fontSize: 12, fontWeight: 800, color: HERO }}>{n.commerce || 'Commerce partenaire'}</span>
                     <span style={{ display: 'block', fontSize: 14, fontWeight: 800 }}>{libelleNotif(n)}</span>
                     {n.message && <span style={{ display: 'block', fontSize: 13, color: '#5a6071', marginTop: 2 }}>{n.message}</span>}
                     {n.lien && <a href={n.lien} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, marginTop: 2, fontSize: 13, fontWeight: 800, color: HERO, textDecoration: 'none' }}>Voir l’animation</a>}
