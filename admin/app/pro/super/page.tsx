@@ -65,12 +65,12 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
       {demandesEnAttente.map(d => (
         <div key={d.id} style={{ ...CARD, margin: 0, padding: '12px 16px', borderLeft: `3px solid ${d.statut === 'refusee' ? '#C23B3B' : '#C2410C'}` }}>
           <div style={{ fontWeight: 800, fontSize: 13.5 }}>
-            {d.statut === 'refusee' ? '✕ Demande refusée — ' : 'En attente de validation — '}{nomSuper(d.super_event_id)}
+            {d.statut === 'refusee' ? '✕ Demande refusée — ' : 'Demande enregistrée — '}{nomSuper(d.super_event_id)}
           </div>
           <div style={{ fontSize: 12, ...MUTED, marginTop: 2 }}>
             {d.statut === 'refusee'
               ? (d.note_sa || 'Votre demande de rattachement n’a pas été retenue.')
-              : 'Votre demande a bien été envoyée, Flowin la valide avant qu’elle apparaisse ici.'}
+              : 'Votre demande est enregistrée.'}
           </div>
         </div>
       ))}
@@ -123,7 +123,11 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
   /* Canal de collecte hors parcours (landing) — meme RPC que le SA, filtre aux points du pro */
   const sondage = seId ? await fetchSondageLanding(seId) : null
   const nomsDuPro = new Set(choisi.stations.map(e => e.nom))
-  const myStations = allStations.filter(s => evIds.has(s.event_id))
+  /* 13/12 : la RPC ne renvoie que les stations avec au moins un passage ; une station tout juste activee (0 passage)
+     disparaissait donc (« Aucune station »). On part des events du pro et on y colle le bilan quand il existe. */
+  const nomsStation = new Map<string, string>((choisi.stations ?? []).map(e => [e.id, e.nom ?? e.id]))
+  const myStations = Array.from(evIds).map(id => allStations.find(s => s.event_id === id)
+    ?? { event_id: id, nom: nomsStation.get(id) ?? id, type: 'commerce' as const, scans: 0, visiteurs: 0, commencees: 0, terminees: 0, joueurs: 0 })
   /* Deux phases (19/11) : passages et tickets par phase, toutes stations, pour l'organisateur. */
   let phasesOrga: ReturnType<typeof lirePhases> | null = null
   let compteOrga: ReturnType<typeof compterParPhase> | null = null
