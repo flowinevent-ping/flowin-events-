@@ -15,7 +15,7 @@ import { estDemo } from '@/lib/demo'
 const DEMO: CommerceCarte[] = [
   { cle: 'demo-a', nom: 'Commerce démo A', adresse: 'Adresse démo', lat: 43.7232, lng: 7.1125, logo: null, type: 'animation', jeux: ['spin'], lien_jeu: null, lot: 'Démo : un café offert', horaires: null, en_cours: true },
   { cle: 'demo-b', nom: 'Commerce démo B', adresse: 'Adresse démo', lat: 43.7218, lng: 7.1098, logo: null, type: 'super_event', jeux: ['nds2026'], lien_jeu: '/nds', lot: 'Démo : deux places de concert', horaires: null, en_cours: true },
-  { cle: 'demo-c', nom: 'Commerce démo C', adresse: 'Adresse démo', lat: 43.7245, lng: 7.1140, logo: null, type: 'les_deux', jeux: ['tombola', 'nds2026'], lien_jeu: '/nds', lot: null, horaires: '[horaires à compléter]', en_cours: false },
+  { cle: 'demo-c', nom: 'Commerce démo C', adresse: 'Adresse démo', lat: 43.7245, lng: 7.1140, logo: null, type: 'les_deux', jeux: ['tombola', 'nds2026'], lien_jeu: '/nds', lot: null, horaires: '', en_cours: false },
   { cle: 'demo-d', nom: 'Commerce démo D', adresse: 'Adresse démo', lat: 43.7205, lng: 7.1150, logo: null, type: 'animation', jeux: ['quiz'], lien_jeu: null, lot: null, horaires: null, en_cours: false },
 ]
 

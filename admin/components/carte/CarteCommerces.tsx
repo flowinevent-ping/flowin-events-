@@ -310,7 +310,7 @@ function FicheFlash({ c, d, maintenant, actif, onClick }: { c: CommerceCarte; d:
         {o.quantite && o.quantite_restante != null ? <span style={{ ...puce, background: '#F6F3EE', color: NAVY, fontWeight: 700 }}>{o.quantite_restante} restante{o.quantite_restante > 1 ? 's' : ''}</span> : o.limite ? <span style={{ ...puce, background: '#F6F3EE', color: NAVY, fontWeight: 700 }}>Les {o.limite} premiers</span> : null}
       </div>
       <div style={{ display: 'flex', gap: 8, marginTop: 'auto' }}>
-        <a href={iti.url} target={iti.cle === 'plans' ? undefined : '_blank'} rel="noopener noreferrer" onClick={e => e.stopPropagation()} data-j-y-vais
+        <a href={iti.url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} data-j-y-vais
           className="flbtn" style={{ flex: 1.4, background: ORANGE_FLASH, color: '#fff', height: 54, borderRadius: 27, fontSize: 16 }}>J’y vais</a>
         {c.href && <a href={c.href} onClick={e => e.stopPropagation()} data-fiche-lien className="flbtn" style={{ flex: 1, background: '#fff', color: NAVY, border: '1.5px solid #C9D3DF', height: 54, borderRadius: 27, fontSize: 15 }}>Voir</a>}
       </div>
@@ -329,7 +329,7 @@ function FicheSuperEvent({ c, d, actif, onClick }: { c: CommerceCarte; d: number
       <div style={{ fontSize: 13, color: GRIS }}>{[c.periode, c.nb_stations ? `${c.nb_stations} station${c.nb_stations > 1 ? 's' : ''}` : '', d !== null ? libelleDistance(d) : ''].filter(Boolean).join(' · ')}</div>
       <div style={{ display: 'flex', gap: 8, marginTop: 'auto' }}>
         {c.href && <a href={c.href} onClick={e => e.stopPropagation()} className="flbtn" style={{ flex: 1.4, background: COULEUR_TYPE.super_event, color: '#fff', height: 48, borderRadius: 24, fontSize: 15 }}>Découvre</a>}
-        <a href={iti.url} target={iti.cle === 'plans' ? undefined : '_blank'} rel="noopener noreferrer" onClick={e => e.stopPropagation()} className="flbtn" style={{ flex: 1, background: '#fff', color: NAVY, border: '1.5px solid #C9D3DF', height: 48, borderRadius: 24, fontSize: 14 }}>Itinéraire</a>
+        <a href={iti.url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} className="flbtn" style={{ flex: 1, background: '#fff', color: NAVY, border: '1.5px solid #C9D3DF', height: 48, borderRadius: 24, fontSize: 14 }}>Itinéraire</a>
       </div>
     </div>
   )
@@ -386,7 +386,7 @@ function FicheCommerce({ c, d, mode, actif, onClick }: { c: CommerceCarte; d: nu
           ? <a href={c.lien_jeu} onClick={e => e.stopPropagation()} className="flbtn" style={{ background: coul, color: '#fff', flex: 1.2 }}>Jouer</a>
           : mode === 'public' && <span className="flbtn" style={{ background: '#F4F6F9', color: GRIS, flex: 1.2, fontSize: 11 }}>QR en magasin</span>}
         {itis.slice(0, 2).map(i => (
-          <a key={i.cle} href={i.url} target={i.cle === 'plans' ? undefined : '_blank'} rel="noopener noreferrer" onClick={e => e.stopPropagation()}
+          <a key={i.cle} href={i.url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
             className="flbtn" aria-label={`Itinéraire avec ${i.libelle}`} style={{ background: '#fff', color: NAVY, border: '1.5px solid #C9D3DF', flex: 1 }}>{i.libelle}</a>
         ))}
         {mode === 'public' && c.href && <a href={c.href} onClick={e => e.stopPropagation()} data-fiche-lien className="flbtn" style={{ background: '#fff', color: NAVY, border: '1.5px solid #C9D3DF', flex: 1 }}>Fiche</a>}

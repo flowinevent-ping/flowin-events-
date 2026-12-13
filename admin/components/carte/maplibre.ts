@@ -62,13 +62,12 @@ export function estIOS(): boolean {
   return /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1)
 }
 
-export interface Itineraire { cle: 'waze' | 'google' | 'plans'; libelle: string; url: string }
+export interface Itineraire { cle: 'waze' | 'google'; libelle: string; url: string }
 
-/** Itinéraire en un geste : Waze + l'appli de cartes du téléphone (Plans sur iOS, Google Maps ailleurs). */
+/** Itinéraire en un geste : Waze + l'appli de cartes du téléphone (liens https, valables sur tous les téléphones). */
 export function itineraires(lat: number, lng: number): Itineraire[] {
   const ll = `${lat.toFixed(6)},${lng.toFixed(6)}`
   const waze: Itineraire = { cle: 'waze', libelle: 'Waze', url: `https://waze.com/ul?ll=${ll}&navigate=yes` }
   const google: Itineraire = { cle: 'google', libelle: 'Google Maps', url: `https://www.google.com/maps/dir/?api=1&destination=${ll}` }
-  if (estIOS()) return [{ cle: 'plans', libelle: 'Plans', url: `maps://?daddr=${ll}` }, waze, google]
   return [google, waze]
 }
