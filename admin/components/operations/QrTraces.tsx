@@ -18,7 +18,7 @@ import { useEffect, useState } from 'react'
 import Diffusion from '@/components/dashboard/Diffusion'
 import {
   SUPPORTS_QR, typeParDefaut, fetchQrTraces, avecDefauts, creerQrTrace, publierQrTrace, renommerQrTrace, archiverQrTrace,
-  assurerQrParDefaut, changerJeuStation, urlDuQr, estPermanent, QR_INCLUS, fetchStatsQr, remplacerQrTrace, fetchFlashsAujourdhui,
+  supportPourNom, changerJeuStation, urlDuQr, estPermanent, QR_INCLUS, fetchStatsQr, remplacerQrTrace, fetchFlashsAujourdhui,
   type QrTrace, type TypeQr, type StatQr,
 } from '@/lib/qrTraces'
 import { lienAncien } from '@/lib/qrPermalien'
@@ -80,23 +80,29 @@ export function FormulaireQr({ onAjouter, occupe, libelle = '+ Créer le QR' }: 
   occupe?: boolean; libelle?: string
 }) {
   const [nom, setNom] = useState('')
-  const [support, setSupport] = useState(SUPPORTS_QR[0].v)
-  const [type, setType] = useState<TypeQr>(typeParDefaut(SUPPORTS_QR[0].v))
+  /* 13/12 : aucun support impose (plus « Bus / transport » d'office) : le support suit l'intitule saisi, « Autre » sinon, tant que le pro n'a pas choisi lui-meme. */
+  const [support, setSupport] = useState('Autre')
+  const [type, setType] = useState<TypeQr>(typeParDefaut('Autre'))
+  const [choisi, setChoisi] = useState(false)
+  const changerNom = (v: string) => {
+    setNom(v)
+    if (!choisi) { const sp = supportPourNom(v); setSupport(sp); setType(typeParDefaut(sp)) }
+  }
   const ok = !!(nom.trim() || support)
   async function valider() {
     if (!ok) return
     await onAjouter({ nom: nom.trim() || support, support, type })
-    setNom('')
+    setNom(''); setChoisi(false); setSupport('Autre'); setType(typeParDefaut('Autre'))
   }
   return (
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-      <input style={{ ...champ, flex: '1 1 100%' }} placeholder="Intitulé — ex. Arrière de bus · campagne salle de sport" value={nom} onChange={e => setNom(e.target.value)} aria-label="Intitulé du QR" />
+      <input style={{ ...champ, flex: '1 1 100%' }} placeholder="Intitulé — ex. Arrière de bus · campagne salle de sport" value={nom} onChange={e => changerNom(e.target.value)} aria-label="Intitulé du QR" />
       <div role="radiogroup" aria-label="Type de support" data-tuiles-support style={{ flex: '1 1 100%', display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(76px,1fr))', gap: 6 }}>
         {SUPPORTS_QR.map(s => {
           const on = support === s.v
           return (
             <button key={s.v} type="button" role="radio" aria-checked={on} data-support-tuile={s.p}
-              onClick={() => { setSupport(s.v); setType(typeParDefaut(s.v)) }}
+              onClick={() => { setChoisi(true); setSupport(s.v); setType(typeParDefaut(s.v)) }}
               style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, padding: '7px 4px', borderRadius: 10, cursor: 'pointer', fontFamily: 'inherit',
                 border: `2px solid ${on ? 'var(--sa-accent, #3B5CC4)' : BRD}`, background: on ? '#EEF2FB' : '#fff', color: '#0F172A', fontSize: 10.5, fontWeight: 800, lineHeight: 1.15, textAlign: 'center' }}>
               <PictoSupport k={s.p} taille={30} />{s.v}
@@ -187,6 +193,7 @@ function MesQr({ eventId, jeu, titre, qrs, tousLesSlugs, onAjouter, onRemplace, 
   const [ajout, setAjout] = useState(false)
   const [nouveau, setNouveau] = useState<{ qr: QrTrace; ancienNom: string; heure: string } | null>(null)
   const [remplace, setRemplace] = useState(false)
+  const [renom, setRenom] = useState<string | null>(null)
   useEffect(() => { let v = true; fetchStatsQr([eventId]).then(r => { if (v) setStats(r) }); return () => { v = false } }, [eventId, qrs.length])
   const affiche = etape === 'nouveau' && nouveau ? nouveau.qr : qrs.find(q => q.source_qr === selSource) ?? null
   const flashs = (q: QrTrace) => stats.find(x => x.source === q.source_qr)?.flashs ?? 0
@@ -212,8 +219,13 @@ function MesQr({ eventId, jeu, titre, qrs, tousLesSlugs, onAjouter, onRemplace, 
       if (e) setMsg(e)
     } catch { setMsg('L’affiche n’a pas pu être créée.') }
   }
+  async function renommerIci() {
+    if (!affiche || !affiche.id || renom === null || !renom.trim()) return
+    const ok = await renommerQrTrace(affiche.id, renom)
+    if (ok) { setRenom(null); setMsg('Nom enregistré.'); onRemplace() } else setMsg('Le QR n’a pas pu être renommé.')
+  }
   async function remplacer() {
-    if (!affiche || !affiche.id) return
+    if (!affiche || !affiche.id || !affiche.id) return
     setRemplace(true); setMsg('')
     const r = await remplacerQrTrace(eventId, affiche, tousLesSlugs)
     setRemplace(false)
@@ -292,6 +304,12 @@ function MesQr({ eventId, jeu, titre, qrs, tousLesSlugs, onAjouter, onRemplace, 
             <button type="button" data-copier style={B} onClick={copier}>Copier le lien</button>
             <button type="button" data-imprimer style={BP} onClick={imprimer}>Imprimer</button>
           </div>
+          {etape === 'detail' && affiche.id && (renom === null
+            ? <button type="button" data-renommer style={B} onClick={() => setRenom(affiche.nom)}>Renommer</button>
+            : <div style={{ display: 'flex', gap: 8 }}>
+                <input data-renommer-champ style={{ ...champ, flex: 1, minHeight: 44, fontSize: 15 }} value={renom} autoFocus aria-label="Nouveau nom du QR" onChange={e => setRenom(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') renommerIci(); if (e.key === 'Escape') setRenom(null) }} />
+                <button type="button" data-renommer-ok style={BP} disabled={!renom.trim()} onClick={renommerIci}>OK</button>
+              </div>)}
           {etape === 'detail' && <button type="button" data-personnaliser style={B} onClick={() => setEtape('affiche')}>Personnaliser l’affiche</button>}
           {etape === 'detail' && affiche.id && <button type="button" data-remplacer style={{ ...B, borderColor: '#F3C7B1', color: '#C2410C' }} onClick={() => setEtape('confirmer')}>Il a fuité ? Remplacer ce QR</button>}
         </div>
@@ -310,7 +328,7 @@ function MesQr({ eventId, jeu, titre, qrs, tousLesSlugs, onAjouter, onRemplace, 
           </div>
         </div>
       )}
-      {msg && <div role="status" style={{ fontSize: 13, fontWeight: 700, marginTop: 8, color: msg === 'Lien copié.' ? '#15803D' : '#B45309' }}>{msg}</div>}
+      {msg && <div role="status" style={{ fontSize: 13, fontWeight: 700, marginTop: 8, color: (msg === 'Lien copié.' || msg === 'Nom enregistré.') ? '#15803D' : '#B45309' }}>{msg}</div>}
     </div>
   )
 }
@@ -336,17 +354,11 @@ export default function QrTraces({ eventId, module, titre, mode, grille = false,
   const [voirArchives, setVoirArchives] = useState(false)
   useEffect(() => { setJeu(module || 'nds2026'); setJeuChoix(module || 'quiz') }, [module, eventId])
   const charger = () => { fetchQrTraces(eventId).then(setQrs) }
-  /* Charge, puis cree (une fois) les QR par defaut en base pour qu'ils aient un code permanent. */
+  /* 13/12 : chargement seul. Aucune ecriture a la consultation (les 2 QR par defaut sont crees a la creation de l'animation). */
   useEffect(() => {
     let vivant = true
-    fetchQrTraces(eventId).then(async l => {
-      if (!vivant) return
-      setQrs(l)
-      /* Nuits du Sud (nds2026) : ses QR sont deja imprimes et ont leur propre mecanique -- on n'y ecrit rien en simple consultation. */
-      if (module !== 'nds2026' && await assurerQrParDefaut(eventId, l) && vivant) setQrs(await fetchQrTraces(eventId))
-    })
+    fetchQrTraces(eventId).then(l => { if (vivant) setQrs(l) })
     return () => { vivant = false }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eventId, module, recharge])
 
   async function changerJeu() {

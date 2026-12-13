@@ -58,7 +58,8 @@ export function texteTypeParDefaut(op: DonneesOperation, s: Station): string {
 
 export function DiffusionStation({ op, s, mode }: { op: DonneesOperation; s: Station; mode: Mode }) {
   const cfg = (s.cfg ?? {}) as Record<string, unknown>
-  const [ouvert, setOuvert] = useState(false)
+  /* 13/12 : deplie par defaut (QR et partage a portee de main, plus 5 a 6 appuis). */
+  const [ouvert, setOuvert] = useState(true)
   const [texte, setTexte] = useState<string>((cfg.texteDiffusion as string) || texteTypeParDefaut(op, s))
   const [etat, setEtat] = useState<'' | 'ok' | 'ko' | 'copie'>('')
   const url = lienJeuStation(s)
