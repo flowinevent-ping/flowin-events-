@@ -201,6 +201,7 @@ color:var(--ink);font-family:var(--fl-font);-webkit-font-smoothing:antialiased}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--off);border:1.5px solid var(--line);border-radius:16px;padding:4px;height:56px}
 .seg button{border:0;background:transparent;border-radius:12px;font-weight:800;font-size:15.5px;color:var(--ink2);cursor:pointer}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.ddn{display:grid;grid-template-columns:.8fr 1.4fr 1fr;gap:8px}.ddn .inp{height:50px;padding:0 8px;font-size:15.5px;appearance:auto;background:#fff}
 .ages{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .ages .chip{padding:0 6px;justify-content:center;font-size:13.5px;min-height:44px}
 .ages .chip:first-child{grid-column:span 2}

@@ -20,7 +20,7 @@ import { IcoModule, Ico } from '@/lib/proicons'
 import CarrouselOrange, { Bientot, EtiquetteDemo, carteBlanche, boutonOrange, ORANGE, BLEU, VERT, GRIS, ENCRE, type EcranOrange } from '@/components/pro/CarrouselOrange'
 
 type Statut3 = 'Demandé' | 'Accepté' | 'En cours'
-interface LigneAnim { cle: string; nom: string; jeu: string; module: string; enLigne: boolean; statut: string; flashs: number | null; href: string }
+interface LigneAnim { cle: string; nom: string; jeu: string; module: string; enLigne: boolean; statut: string; flashs: number | null; href: string; hrefQr?: string }
 interface LigneSE { cle: string; nom: string; dates: string; statut: Statut3; flashs: number | null; href: string }
 interface LigneLot { id: string; lot: string; prenom: string; code: string; valable: string }
 
@@ -89,7 +89,7 @@ export default function AccueilCommerce({ proId, proNom, operations, peutCreer, 
     ]
     return ops.filter(o => o.type === 'event').map(o => ({
       cle: o.cle, nom: o.nom, jeu: libelleModule(o.stations[0]?.module), module: o.stations[0]?.module || 'quiz',
-      enLigne: o.status === 'live', statut: o.status === 'live' ? 'En ligne' : libelleStatut(o.status), flashs: flashs[o.cle] ?? null, href: lien(o.cle),
+      enLigne: o.status === 'live', statut: o.status === 'live' ? 'En ligne' : libelleStatut(o.status), flashs: flashs[o.cle] ?? null, href: lien(o.cle), hrefQr: `${lien(o.cle)}&onglet=diffusion`,
     }))
   }, [demo, ops, flashs]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -150,7 +150,8 @@ export default function AccueilCommerce({ proId, proNom, operations, peutCreer, 
           {animations.length === 0
             ? <div style={{ ...carteBlanche, fontSize: 14, color: GRIS, textAlign: 'center' }}>Aucune animation pour le moment.</div>
             : animations.slice(0, 3).map(a => (
-              <Link key={a.cle} href={a.href} style={{ ...carteBlanche, display: 'flex', alignItems: 'center', gap: 12, textDecoration: 'none', color: ENCRE, minHeight: 64 }}>
+              <div key={a.cle}>
+              <Link href={a.href} style={{ ...carteBlanche, display: 'flex', alignItems: 'center', gap: 12, textDecoration: 'none', color: ENCRE, minHeight: 64 }}>
                 <span style={{ flex: 'none', width: 48, height: 48, borderRadius: 14, background: '#FFF4EA', color: ORANGE, display: 'grid', placeItems: 'center' }}><IcoModule module={a.module} size={24} /></span>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <b style={{ display: 'block', fontSize: 16, overflowWrap: 'anywhere' }}>{a.nom}</b>
@@ -159,6 +160,8 @@ export default function AccueilCommerce({ proId, proNom, operations, peutCreer, 
                 </span>
                 <span style={{ flex: 'none', textAlign: 'right', fontWeight: 900, fontSize: 22 }}>{a.flashs === null ? '…' : a.flashs}<small style={{ display: 'block', fontSize: 12.5, color: GRIS, fontWeight: 700 }}>flashs</small></span>
               </Link>
+              {a.hrefQr && <Link href={a.hrefQr} data-qr-diffusion style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, fontSize: 14, fontWeight: 800, color: ORANGE }}>QR et diffusion</Link>}
+              </div>
             ))}
           {animations.length > 3 && <div style={{ fontSize: 13, color: GRIS }}>et {animations.length - 3} autre{animations.length - 3 > 1 ? 's' : ''}</div>}
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>

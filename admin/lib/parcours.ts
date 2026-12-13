@@ -136,6 +136,8 @@ export interface JoueurPayload {
   code_postal?: string
   genre?: string
   age_tranche?: string
+  /** AAAA-MM-JJ (13/12/2026) : la tranche d'âge en est calculée en base. */
+  date_naissance?: string
   decouverte?: string
   enseigne?: string
   secteur?: string
@@ -377,7 +379,7 @@ function estApercu(): boolean {
   try { return new URLSearchParams(window.location.search).has('preview') } catch { return false }
 }
 
-export interface ResultatPartie { success: boolean; duplicate: boolean; ticket: string; error?: string; gain?: GainImmediat | null; /** Lien digital (`reseaux-*`) déjà utilisé par ce compte sur cette animation. */ digitalRefuse?: boolean }
+export interface ResultatPartie { success: boolean; duplicate: boolean; ticket: string; error?: string; gain?: GainImmediat | null; /** Identifiant du joueur (preuve de la partie pour l'e-mail). */ joueurId?: string; /** Lien digital (`reseaux-*`) déjà utilisé par ce compte sur cette animation. */ digitalRefuse?: boolean }
 
 /** Contrôle serveur des règles de QR (avant l'insert ; les index uniques de
  *  sql/2026-11-01-tirage-auto-liste-gagnants.sql le doublent en base) :
@@ -487,6 +489,7 @@ export async function writeJoueur(payload: JoueurPayload): Promise<ResultatParti
     code_postal: payload.code_postal?.trim() || null,
     genre: payload.genre || null,
     age_tranche: payload.age_tranche || null,
+    date_naissance: /^\d{4}-\d{2}-\d{2}$/.test(payload.date_naissance || '') ? payload.date_naissance : null,
     decouverte: payload.decouverte || null,
     enseigne: payload.enseigne || null,
     secteur: payload.secteur || null,
@@ -615,7 +618,7 @@ export async function writeJoueur(payload: JoueurPayload): Promise<ResultatParti
     /* Parrainage : si l'inscription vient d'un lien ?ref=, on l'enregistre (validé + attribué au commerce) */
     await captureParrainage(extId)
     if (!partErr) marquerAnimationJouee(evId)
-    return { success: true, duplicate: false, ticket: tc, gain }
+    return { success: true, duplicate: false, ticket: tc, gain, joueurId }
   }
 
   return { success: true, duplicate: false, ticket: tc }
