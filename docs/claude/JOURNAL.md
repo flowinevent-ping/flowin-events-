@@ -150,3 +150,4 @@ Ce journal n'est pas une preuve de production : l'état vérifié est dans `ETAT
 - 2026-12-13 · SA · Fin de parcours joueur : carte « Créer mon compte » sur l'écran du ticket et du billet gagnant (mène à l'espace participant par lien e-mail).
 - 2026-12-13 · SA · Liste consolidée des installations en base en attente (docs/claude/SQL-A-INSTALLER-2026-12-13.md).
 - 2026-12-13 · SA · Règles et décisions du jour rangées dans univers/pro.md, univers/participant.md, REGLES.md et A-FAIRE (pilote sans validation, SIRET une fois, compte unique, offres flash, fin de parcours participant).
+- 2026-12-13 · SA · Recette finale prod OK : Rejoindre sans validation vérifié (demande validée, event, lot). Corrections : repli GPS (ville, centre du super event), plus de demande « en attente » affichée quand la station est active, bouton Créer mon compte mène à /moi, fonction stats_pro_audience installée.
