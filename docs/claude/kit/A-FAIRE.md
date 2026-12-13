@@ -45,3 +45,5 @@ Lu au début de chaque session, filtré sur ton entrée. Une ligne par point. Pr
 ## Carnet des notes ouvertes
 Une note par ligne : `[Entrée] titre : texte (date)`. Statut : ouverte, répondue, fermée.
 - [Entrée] Points joueur : faut-il un système de points ? À quoi servent-ils ? (25/11, ouverte)
+
+- **Sauvegarde Jeffrey v2 (13/12)** : appliquer `sql/2026-12-13-jeffrey-sauvegarde.sql` après le go de Romain, puis vérifier en ligne (`/api/jeffrey/export`, `/api/jeffrey/piece`). Trancher : participants d'âge inconnu.

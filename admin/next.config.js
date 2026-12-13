@@ -1,6 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: { unoptimized: true },
+  // jsPDF (public/nds/vendor/jspdf.umd.min.js, chargé côté serveur par lib/jeffreyPdf.ts) cite trois modules facultatifs
+  // (conversion HTML vers PDF) que ni lui ni nous n'utilisons : on les remplace par un module vide.
+  webpack(config) {
+    config.resolve.alias = { ...config.resolve.alias, dompurify: false, canvg: false, html2canvas: false }
+    return config
+  },
   async rewrites() {
     return {
       beforeFiles: [

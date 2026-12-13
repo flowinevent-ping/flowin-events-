@@ -63,3 +63,11 @@ Le chat principal ne doit PAS reposer ces questions à Romain avant d'avoir lu c
 - 16/09 · Bon de commande et facture rattachés à CHAQUE opération (onglet Contrat), plus au seul super event NDS (REF #41, lot 6).
 - Git (date non relevée) · Commit `ba889930` : accès public à un bon ou une facture par JETON (« vrai bug derrière renvoie vers accès SA ») ; `96411e43` : facture en lecture seule par défaut.
 - 29/06 · Contact et signature des supports : adresse de contact commune, jamais le nom de Romain sur les supports clients (AUTO28, AUD29). Ne pas recopier coordonnées personnelles dans la mémoire.
+
+## Sauvegarde dans Jeffrey, contrat version 2 (13/12/2026)
+Le contrat est écrit dans le dépôt jeffrey-CRM (`docs/claude/CONTRAT-SYNC.md`, section « Version 2 ») : ne pas le recopier ici.
+- Ce qui part : bons de commande animation validés en ligne (= contrat signé, CGV acceptées, version et date), bons de commande NDS émis, fiches comptes (pros ; participants en champs minimaux, mineurs connus exclus, jamais de date de naissance, mot de passe, jeton, adresse, téléphone, école ni classe).
+- Fichiers PDF : fabriqués par `/api/jeffrey/piece` avec les modèles existants (`lib/documentsAnimation.ts`, `public/bon-commande-pdf.js`), rendus reproductibles (`lib/jeffreyPdf.ts`) pour que la somme SHA-256 annoncée par l'export soit celle du fichier. Pas de PDF pour les bons NDS (pas de modèle serveur).
+- SQL : `sql/2026-12-13-jeffrey-sauvegarde.sql` (+ retour arrière). NON appliqué : tant qu'il ne l'est pas, l'export répond comme avant (contrat 1) et les comptes répondent 400.
+- Tests : `sql/tests/lancer-jeffrey-sauvegarde.sh` (base locale), `node admin/scripts/tester-jeffrey-sauvegarde.mjs` (routes contre fausse base).
+- Décision à prendre par Romain : participants dont l'âge est inconnu (656 sur 843 le 13/12) : ils sont exportés avec `age_connu: false` ; l'interrupteur « fiches comptes » de Jeffrey reste éteint tant qu'il n'a pas dit oui.
