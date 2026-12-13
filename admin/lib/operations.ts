@@ -30,6 +30,7 @@ import { supabase, supabaseVivant, lectureDirectePossible } from './supabase'
 import { rpcAbsente } from './rpcRepli'
 import { lireFichePro } from './proFiche'
 import type { FlowinEvent } from './types'
+import { aujourdhuiParis } from './etatAnimation'
 
 /* ── Gabarit marque blanche : jamais une operation (famille B) ─────────────── */
 
@@ -132,6 +133,16 @@ export interface Operation {
   stations: FlowinEvent[]
 }
 
+/** 13/12 : une animation programmee reste « upcoming » avant son debut et passe « live » des le jour J (sans attendre une mise a jour en base). */
+export function statutSelonDates(status: string | null | undefined, dateD: string | null | undefined, dateF: string | null | undefined, aujourdhui: string = aujourdhuiParis()): string | null {
+  const st = status ?? null
+  const d = dateD ? String(dateD).slice(0, 10) : ''
+  const f = dateF ? String(dateF).slice(0, 10) : ''
+  if (st === 'upcoming' && d && d <= aujourdhui && !(f && f < aujourdhui)) return 'live'
+  if (st === 'live' && d && d > aujourdhui) return 'upcoming'
+  return st
+}
+
 type EvMin = Pick<FlowinEvent, 'id' | 'nom' | 'date_d' | 'date_f' | 'status' | 'super_event_id'> & Partial<FlowinEvent>
 
 /**
@@ -161,7 +172,7 @@ export function grouperOperations(events: EvMin[], supers: SuperEventRef[]): Ope
       ops.set(`ev:${e.id}`, {
         cle: `ev:${e.id}`, type: 'event', id: e.id,
         nom: e.nom || e.id, dateD: e.date_d ?? null, dateF: e.date_f ?? null,
-        status: e.status ?? null, stations: [e as FlowinEvent],
+        status: statutSelonDates(e.status, e.date_d, e.date_f), stations: [e as FlowinEvent],
       })
     }
   })
