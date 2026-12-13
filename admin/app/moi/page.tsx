@@ -108,7 +108,7 @@ export default function MonComptePage() {
       if (evIds.length) {
         const ev = await supabase.from('events').select('id,nom').in('id', evIds)
         const m: Record<string, string> = {}
-        ;(ev.data ?? []).forEach((e: { id: string; nom: string }) => { m[e.id] = e.nom })
+        ;(ev.data ?? []).forEach((e: { id: string; nom: string }) => { m[e.id] = String(e.nom || '').replace(/^Jeu\s+/i, '') })
         setEvNames(m)
       }
       if (seIds.length) {
@@ -164,10 +164,10 @@ export default function MonComptePage() {
   const nbUtilises = tousLots.filter(l => l.etat === 'utilise').length
   const badges = [
     { k: 'premier', ico: 'star', txt: 'Premier lot', ok: nbGagnes >= 1 },
-    { k: 'explorateur', ico: 'shop', txt: '3 commerces', ok: commercesVisites >= 3 },
-    { k: 'genereux', ico: 'gift', txt: 'Généreux', ok: nbOfferts >= 1 },
-    { k: 'fidele', ico: 'ticket', txt: '10 tickets', ok: nbEnJeu >= 10 },
-    { k: 'client', ico: 'check', txt: 'Lot utilisé', ok: nbUtilises >= 1 },
+    { k: 'explorateur', ico: 'shop', txt: Math.min(commercesVisites, 3) + '/3 commerces', ok: commercesVisites >= 3 },
+    { k: 'genereux', ico: 'gift', txt: 'Offrir un lot', ok: nbOfferts >= 1 },
+    { k: 'fidele', ico: 'ticket', txt: Math.min(nbEnJeu, 10) + '/10 tickets', ok: nbEnJeu >= 10 },
+    { k: 'client', ico: 'check', txt: 'Utiliser un lot', ok: nbUtilises >= 1 },
   ]
 
   const proches = useMemo(() => {
@@ -265,7 +265,7 @@ export default function MonComptePage() {
           <div data-badges style={{ display: 'flex', gap: 6, marginTop: 10, overflowX: 'auto', scrollbarWidth: 'none' }}>
             {badges.map(b => (
               <span key={b.k} data-badge={b.k} data-obtenu={b.ok ? '1' : '0'} style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 800, padding: '5px 10px', borderRadius: 100, background: b.ok ? '#FBBF24' : 'rgba(255,255,255,.12)', color: b.ok ? '#3b2a00' : 'rgba(255,255,255,.88)' }}>
-                <Ico k={b.ico} size={11} />{b.txt}
+                <Ico k={b.ico} size={11} />{b.txt} · {b.ok ? 'débloqué' : 'à débloquer'}
               </span>
             ))}
           </div>

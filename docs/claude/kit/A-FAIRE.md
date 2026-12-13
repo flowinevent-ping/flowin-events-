@@ -3,6 +3,8 @@ Lu au début de chaque session, filtré sur ton entrée. Une ligne par point. Pr
 
 | Entrée | À faire | Statut / source |
 |---|---|---|
+| Participant | (13/12) Objet « Confirm Your Signup » en anglais : modèle Supabase Auth, non modifiable par SQL ni par mes outils. Romain : Supabase › Authentication › Emails › Confirm signup › Subject = « Confirme ton compte Flowin », corps en français ; l'expéditeur voulu est Resend (Authentication › SMTP Settings) | à faire par Romain, 3 minutes |
+| Participant | (13/12) Alertes push : `push-envoyer` répond 409 clair tant que les clés VAPID manquent. Romain : 1) `npx web-push generate-vapid-keys` ; 2) Supabase › Edge Functions › Secrets : ajouter VAPID_PUBLIC_KEY et VAPID_PRIVATE_KEY (pas de redéploiement nécessaire). Aucune clé n'est générée ni posée par Claude | à faire par Romain |
 | Participant | Espace client complet (compte, mot de passe, événements, carte, historique, invitations) | descriptif `docs/SPEC-ESPACE-CLIENT-JOUEUR.md` (PR #96) ; décisions de Romain attendues |
 | Participant | Appli installable `joueur-app.html` ouvre une démo : la faire ouvrir l'espace client | à faire |
 | Participant | Formulaire « Où t'envoyer ton gain ? » : la tranche d'âge est à l'étape 2 (Romain, 25/11) ; vérifier que tout champ déjà connu est prérempli | à vérifier |

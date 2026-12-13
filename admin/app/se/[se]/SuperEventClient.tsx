@@ -420,7 +420,6 @@ export default function SuperEventClient({ se, lots, lotsPhases = [], lieux, spo
                 <div style={{ fontSize: 12, color: '#6b7280', textAlign: 'center', marginTop: 7 }}>
                   {LIBELLE_PHASE[phaseAff]}{periodePhase(phases, phaseAff) ? ` · ${periodePhase(phases, phaseAff)}` : ''} · tirage au sort{demo && !phases.actif ? ' · DÉMO' : ''}
                 </div>
-                {lotsSorted.length === 0 && <div style={{ fontSize: 12.5, color: '#5a6071', textAlign: 'center', marginTop: 8 }}>Lots de cette phase [à compléter]</div>}
               </div>
             )}
             {/* Podium des lots */}

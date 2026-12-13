@@ -18,6 +18,7 @@ function waze(s: St): string {
 
 export default function FicheSuperEvent({ se, stations }: { se: Se; stations: St[] }) {
   const [sel, setSel] = useState<string | null>(null)
+  const [toutes, setToutes] = useState(false)
   const station = stations.find(s => s.id === sel) || null
   const j = aujourdhui()
   const etat = se.date_d && se.date_d > j ? 'À venir' : se.date_f && se.date_f < j ? 'Terminé' : 'En cours'
@@ -39,7 +40,7 @@ export default function FicheSuperEvent({ se, stations }: { se: Se; stations: St
         {!station && (<>
           {geo.length > 0 && <div style={{ borderRadius: 16, overflow: 'hidden', height: 240 }}><SuperEventMap lieux={geo} mode="vitrine" height={240} showPosition onSelect={setSel} /></div>}
           {!stations.length && <p style={{ color: '#5a6071' }}>Les stations seront annoncées bientôt.</p>}
-          {stations.map((s, i) => (
+          {(toutes ? stations : stations.slice(0, 10)).map((s, i) => (
             <button key={s.id} data-station={s.id} onClick={() => setSel(s.id)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', minHeight: 60, marginTop: 8, padding: '10px 14px', background: '#fff', border: 'none', borderRadius: 16, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', color: 'inherit', boxShadow: '0 2px 8px rgba(20,26,38,.06)' }}>
               <span style={{ width: 32, height: 32, borderRadius: 16, background: BLEU, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, flexShrink: 0 }}>{i + 1}</span>
               <span style={{ flex: 1, minWidth: 0 }}>
@@ -48,6 +49,7 @@ export default function FicheSuperEvent({ se, stations }: { se: Se; stations: St
               </span>
             </button>
           ))}
+          {!toutes && stations.length > 10 && <button data-voir-tout onClick={() => setToutes(true)} style={{ display: 'block', width: '100%', minHeight: 48, marginTop: 10, borderRadius: 14, border: 'none', background: '#EFF3FE', color: BLEU, fontWeight: 800, fontSize: 14.5, cursor: 'pointer', fontFamily: 'inherit' }}>Voir tout ({stations.length})</button>}
         </>)}
         {station && (
           <div data-fiche-station={station.id}>

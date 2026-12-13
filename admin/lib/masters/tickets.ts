@@ -58,7 +58,7 @@ export function composerGroupes(parts: PartRow[], evs: EvRow[], supers: Record<s
     const front = (cfg as { front?: { titre?: string } }).front
     const g = groupes[p.event_id] || (groupes[p.event_id] = {
       cle: p.event_id,
-      commerce: (front && front.titre) || (ev && ev.nom) || '[commerce à compléter]',
+      commerce: (front && front.titre) || (ev && ev.nom && String(ev.nom).replace(/^Jeu\s+/i, '')) || '',
       operation: ev && ev.super_event_id ? (supers[ev.super_event_id] || undefined) : undefined,
       tirageDate: tirageAVenir(ev ? (ev.cfg as Record<string, unknown>) : null),
       tickets: [], _t: 0,
@@ -115,7 +115,7 @@ export function nonVus(resultats: ResultatRow[]): ResultatRow[] {
 
 export function versVue(r: ResultatRow): ResultatVue {
   return {
-    id: r.id, statut: r.statut, commerce: r.commerce_nom || '[commerce à compléter]', operation: r.super_event_nom || undefined,
+    id: r.id, statut: r.statut, commerce: r.commerce_nom || '', operation: r.super_event_nom || undefined,
     tirageLe: dateFr(r.tirage_le), tickets: r.tickets || 1, lot: r.lot_nom || undefined, token: r.retrait_token || undefined,
   }
 }

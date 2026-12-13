@@ -40,7 +40,7 @@ function libDates(d: string | null, f: string | null): string {
   const o: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }
   const fd = (x: string | null) => (x ? new Date(x).toLocaleDateString('fr-FR', o) : '')
   if (d && f) return fd(d) + ' → ' + fd(f)
-  return fd(d || f) || '[dates à compléter]'
+  return fd(d || f) || ''
 }
 
 type SuperCharge = SuperEventVue & { fin: string | null }

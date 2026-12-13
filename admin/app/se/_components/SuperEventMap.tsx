@@ -52,6 +52,18 @@ function esc(s: string): string {
   return s.replace(/[&<>"]/g, (c) => (({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as Record<string, string>)[c]))
 }
 
+/** Jamais de violet : une couleur de commerce dans les teintes violettes (260 a 320 degres) est remplacee par le bleu Flowin. */
+function sansViolet(c?: string | null): string {
+  const m = /^#([0-9a-f]{6})$/i.exec((c || '').trim())
+  if (!m) return '#3B5CC4'
+  const r = parseInt(m[1].slice(0, 2), 16) / 255, g = parseInt(m[1].slice(2, 4), 16) / 255, b = parseInt(m[1].slice(4, 6), 16) / 255
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn
+  if (d < 0.12) return '#' + m[1]
+  const h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4
+  const deg = h * 60
+  return deg >= 255 && deg <= 325 ? '#3B5CC4' : '#' + m[1]
+}
+
 export default function SuperEventMap({ lieux, mode = 'vitrine', height = 340, showPosition = false, onSelect, editable = false, onMove, reperes = false, selId = null, decalageBas = 0, geoHaut, centreRef }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const mapRef = useRef<any>(null)
@@ -151,7 +163,7 @@ export default function SuperEventMap({ lieux, mode = 'vitrine', height = 340, s
       }
       if (!reperes) pts.forEach((p) => {
         const joue = mode === 'jeu' && !!p.joue
-        const bg = joue ? '#1D9E75' : (mode === 'jeu' ? '#ffffff' : (p.couleur || '#3B5CC4'))
+        const bg = joue ? '#1D9E75' : (mode === 'jeu' ? '#ffffff' : sansViolet(p.couleur))
         const fg = joue ? '#ffffff' : (mode === 'jeu' ? '#BA7517' : '#ffffff')
         const border = mode === 'jeu' && !joue ? '2px solid #BA7517' : '2px solid #ffffff'
         const el = document.createElement('div')
@@ -168,7 +180,7 @@ export default function SuperEventMap({ lieux, mode = 'vitrine', height = 340, s
           el.addEventListener('click', (e) => { e.stopPropagation(); if (onSelectRef.current) onSelectRef.current(p.id) })
         } else {
           const liens = itineraires(p.lat, p.lng).slice(0, 2).map((i) =>
-            `<a href="${i.url}"${i.cle === 'plans' ? '' : ' target="_blank"'} rel="noopener" style="display:inline-block;margin:6px 8px 0 0;padding:6px 10px;border-radius:8px;border:1.5px solid #C9D3DF;color:#1B3A5C;font-weight:700;text-decoration:none;">${i.libelle}</a>`).join('')
+            `<a href="${i.url}" target="_blank" rel="noopener" style="display:inline-block;margin:6px 8px 0 0;padding:6px 10px;border-radius:8px;border:1.5px solid #C9D3DF;color:#1B3A5C;font-weight:700;text-decoration:none;">${i.libelle}</a>`).join('')
           m.setPopup(new ml.Popup({ offset: 16, closeButton: false }).setHTML(`<strong>${esc(p.nom)}</strong><br>${liens}`))
         }
       })
