@@ -124,7 +124,7 @@ export async function chargerMesLots(joueurId: string): Promise<MonLot[]> {
   return rows.map(t => {
     const e = t.event_id ? evs[t.event_id] : undefined
     const s = t.super_event_id ? ses[t.super_event_id] : undefined
-    const commerce = (t.partenaire_id && pts[t.partenaire_id]) || (e && (e.titre || e.nom)) || '[commerce à compléter]'
+    const commerce = (t.partenaire_id && pts[t.partenaire_id]) || (e && (e.titre || e.nom)) || 'Commerce partenaire'
     /* Exception Nuits du Sud 2026 (Romain, 10/11) : pas de date de péremption, comme date_limite_tirage en base. */
     const valable = t.super_event_id === SANS_PEREMPTION ? null : (t.valable_jusqu_au || (e && e.date_f) || (s && s.date_f) || null)
     const j = joursRestants(valable)

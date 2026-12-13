@@ -33,3 +33,11 @@ export async function chargerTicketsGainsJoueur(joueurId: string, superEventId?:
     stationsTerminees: ((pa.data ?? []) as { event_id: string | null }[]).map(x => x.event_id).filter(Boolean) as string[],
   }
 }
+
+/** Participations d'animations du joueur (RPC moi_participations, 13/12/2026) : `en_jeu` = ticket de tirage encore en jeu. */
+export interface ParticipationJoueur { event_id: string | null; jeu: string | null; ticket_code: string | null; tickets: number; created_at: string | null; tirage: string | null; en_jeu: boolean }
+export async function chargerParticipationsJoueur(joueurId: string): Promise<ParticipationJoueur[]> {
+  const r = await supabase.rpc('moi_participations', { p_joueur_id: joueurId })
+  if (r.error || !Array.isArray(r.data)) return []
+  return r.data as ParticipationJoueur[]
+}

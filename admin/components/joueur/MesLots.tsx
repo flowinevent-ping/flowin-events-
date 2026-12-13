@@ -128,8 +128,7 @@ function Carte({ lot, onAmi, onQr }: { lot: MonLot; onAmi: () => void; onQr?: ()
       <div style={{ fontSize: 20, fontWeight: 800, margin: '8px 0 2px', textDecoration: lot.etat === 'utilise' ? 'line-through' : 'none' }}>{lot.lot}</div>
       {lot.operation && <div style={{ fontSize: 12.5, color: '#5a6071' }}>{lot.operation}</div>}
       <div style={{ fontSize: 13, color: '#5a6071', marginTop: 4 }}>
-        <Ico k="clock" size={13} style={{ marginRight: 5, verticalAlign: -2 }} />
-        {lot.valableJusquAu ? `Valable jusqu’au ${dateCourte(lot.valableJusquAu)}` : lot.sansLimite ? 'Sans date limite' : 'Validité : [à compléter par le commerce]'}
+        {(lot.valableJusquAu || lot.sansLimite) && <><Ico k="clock" size={13} style={{ marginRight: 5, verticalAlign: -2 }} />{lot.valableJusquAu ? `Valable jusqu’au ${dateCourte(lot.valableJusquAu)}` : 'Sans date limite'}</>}
       </div>
       <Rappel lot={lot} />
       {lot.recu && <div data-recu style={{ fontSize: 12.5, fontWeight: 800, color: '#0B6E50', marginTop: 8 }}><Ico k="gift" size={13} style={{ marginRight: 5, verticalAlign: -2 }} />Offert par un ami</div>}
@@ -171,7 +170,7 @@ export default function MesLots({ lots, joueurId = null, onChange, vide }: { lot
   }, [lots])
   const ordre: Record<MonLot['etat'], number> = { a_utiliser: 0, a_confirmer: 1, utilise: 2, expire: 3 }
   const visibles = lots.filter(l => filtre === 'tous' || l.commerceCle === filtre)
-    .slice().sort((a, b) => ordre[a.etat] - ordre[b.etat] || (a.commerce).localeCompare(b.commerce, 'fr'))
+    .slice().sort((a, b) => ordre[a.etat] - ordre[b.etat] || (a.type === b.type ? 0 : a.type === 'super' ? -1 : 1) || (a.valableJusquAu || '9999').localeCompare(b.valableJusquAu || '9999') || (a.commerce).localeCompare(b.commerce, 'fr'))
 
   useEffect(() => { setIdx(0); if (piste.current) piste.current.scrollLeft = 0 }, [filtre])
   const onScroll = () => {
