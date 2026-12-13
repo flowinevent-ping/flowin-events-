@@ -14,7 +14,7 @@ import { chargerTicketsGainsJoueur } from '@/lib/moiTicketsGains'
 import { useEffect, useRef, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import SuperEventMap from '@/app/se/_components/SuperEventMap'
-import { supabase } from '@/lib/supabase'
+import { supabase, SUPABASE_URL } from '@/lib/supabase'
 import { getVisiteurId } from '@/lib/track'
 import QRCode from 'qrcode'
 import { MASTER_CSS } from '@/lib/masters/css'
@@ -467,13 +467,25 @@ export default function JouerClient(p: Props) {
       return n ? pool[Math.floor(Math.random() * pool.length)].i : 0
     }
 
+    /* Date de naissance : 3 sélecteurs. Vide = non renseignée ; partielle ou impossible = invalide (ddnErr). */
+    function ddnForm(): { ddn: string; age: string; ddnErr: string } {
+      const sel = (id: string) => ((host!.querySelector('#' + id) as HTMLSelectElement | null)?.value || '')
+      const j = sel('fdj'), m = sel('fdm'), a = sel('fda')
+      if (!j && !m && !a) return { ddn: '', age: '', ddnErr: '' }
+      if (!j || !m || !a) return { ddn: '', age: '', ddnErr: 'Complète ta date de naissance (jour, mois, année) ou laisse les trois vides.' }
+      const d = new Date(Number(a), Number(m) - 1, Number(j))
+      if (d.getFullYear() !== Number(a) || d.getMonth() !== Number(m) - 1 || d.getDate() !== Number(j) || d.getTime() > Date.now()) return { ddn: '', age: '', ddnErr: 'Cette date de naissance n\'existe pas.' }
+      const t = new Date(), ans = t.getFullYear() - d.getFullYear() - ((t.getMonth() < d.getMonth() || (t.getMonth() === d.getMonth() && t.getDate() < d.getDate())) ? 1 : 0)
+      const age = ans < 18 ? 'Moins de 18' : ans < 25 ? '18–24' : ans < 35 ? '25–34' : ans < 45 ? '35–44' : ans < 55 ? '45–54' : ans < 65 ? '55–64' : '65 et +'
+      return { ddn: a + '-' + ('0' + m).slice(-2) + '-' + ('0' + j).slice(-2), age, ddnErr: '' }
+    }
     function lireForm() {
       const val = (id: string) => ((host!.querySelector('#' + id) as HTMLInputElement | null)?.value || '').trim()
       const on = (sel: string) => host!.querySelector(sel + '.on') as HTMLElement | null
       return {
         prenom: val('f1'), nom: val('f2'), email: val('f3'), tel: val('f4'), cp: val('f6'),
         genre: on('[data-genre]')?.getAttribute('data-genre') || '',
-        age: on('[data-one="age"]')?.getAttribute('data-val') || '',
+        ...ddnForm(),
         src: on('[data-one="src"]')?.getAttribute('data-val') || '',
         jeu: !!on('[data-consent="jeu"]'), anim: !!on('[data-consent="anim"]'), com: !!on('[data-consent="com"]'),
       }
@@ -494,8 +506,9 @@ export default function JouerClient(p: Props) {
       if (!f.prenom || !f.nom) err = 'Indique ton prénom et ton nom.'
       else if (f.email.indexOf('@') < 1) err = 'Ton email semble incomplet.'
       else if (f.tel.replace(/\s/g, '').length < 8) err = 'Ton numéro de téléphone semble incomplet.'
+      else if (f.ddnErr) err = f.ddnErr
       else if (!f.jeu) err = 'Coche la première case pour valider.'
-      r.profil = { prenom: f.prenom, nom: f.nom, email: f.email, tel: f.tel, cp: f.cp, age: f.age, genre: f.genre, src: f.src }
+      r.profil = { prenom: f.prenom, nom: f.nom, email: f.email, tel: f.tel, cp: f.cp, age: f.age, ddn: f.ddn, genre: f.genre, src: f.src }
       r.consent = { jeu: f.jeu, anim: f.anim, com: f.com }
       if (err) { r.erreur = err; montrer('c-inscription', true); return }
       r.erreur = ''
@@ -514,7 +527,7 @@ export default function JouerClient(p: Props) {
       bonus.optin_flowin_event = f.anim
       const res = await writeJoueur({
         email: f.email, prenom: f.prenom, nom: f.nom, tel: f.tel, code_postal: f.cp || undefined,
-        genre: f.genre || undefined, age_tranche: f.age || undefined, decouverte: f.src || undefined,
+        genre: f.genre || undefined, age_tranche: f.age || undefined, date_naissance: f.ddn || undefined, decouverte: f.src || undefined,
         score_moy: quiz ? r.bonnes + '/' + v.questions.length : undefined,
         lot_gagne: cas && cas.issue === 'imm' ? cas.label : undefined,
         events: [p.evId], ticket_code: r.ticket || generateTicket(p.prefixe as TicketPrefix), source: p.source, prefix: p.prefixe,
@@ -528,6 +541,16 @@ export default function JouerClient(p: Props) {
       if (!res.success) { r.erreur = 'Enregistrement impossible pour le moment, réessaie dans un instant.'; montrer('c-inscription', true); return }
       r.ticket = res.ticket
       r.inscrit = true
+      /* E-mail de gain ou de ticket (fonction mail-participant) : la fonction relit l'adresse en base et n'envoie
+         qu'une fois par ticket ; on ne lui donne que la preuve de la partie. Sans effet sur le jeu en cas d'échec. */
+      if ((res.joueurId && !v.immediat) || (res.gain && res.gain.retraitToken)) {
+        try {
+          fetch(SUPABASE_URL + '/functions/v1/mail-participant', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+            body: JSON.stringify(res.gain && res.gain.retraitToken ? { retrait_token: res.gain.retraitToken } : { joueur_id: res.joueurId, ticket_code: res.ticket }),
+          }).catch(() => { /* ignore */ })
+        } catch { /* ignore */ }
+      }
       if (res.gain) { r.gain = { lot: res.gain.lot, cond: res.gain.conditions || 'Gain immédiat', token: res.gain.retraitToken }; if (res.gain.ticketCode) r.ticket = res.gain.ticketCode; montrer('c-billet'); return }
       /* Mode demo (?demo=1) sur un event de demonstration existant : les ecritures sont court-circuitees,
          la base ne renvoie donc jamais de gain. La case « gain immediat » de la roue montre quand meme
