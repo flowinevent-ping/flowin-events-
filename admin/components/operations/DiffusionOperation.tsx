@@ -64,7 +64,9 @@ export function DiffusionStation({ op, s, mode }: { op: DonneesOperation; s: Sta
   const url = lienJeuStation(s)
   const dd = cfg.diffusion_demandee as { physique?: boolean; digital?: boolean; qr_tracking?: boolean; statut?: string } | undefined
   const [traitee, setTraitee] = useState(dd?.statut === 'traitee')
-  const demandes = dd && !traitee ? [dd.physique && 'supports imprimés', dd.digital && 'diffusion digitale', dd.qr_tracking && 'QR de suivi'].filter(Boolean) : []
+  /* 13/12 : côté pro, seul le kit imprimé demande un travail de Flowin ; la diffusion digitale et les QR de suivi sont automatiques
+     (jamais « Flowin la traite » pour un kit digital). Le Super Admin voit toujours toutes les demandes. */
+  const demandes = dd && !traitee ? [dd.physique && 'supports imprimés', (mode === 'sa' || dd.physique) && dd.digital && 'diffusion digitale', (mode === 'sa' || dd.physique) && dd.qr_tracking && 'QR de suivi'].filter(Boolean) : []
 
   /* Le SA solde la demande une fois les supports produits (ecran Controle). */
   async function marquerTraitee() {
@@ -95,7 +97,7 @@ export function DiffusionStation({ op, s, mode }: { op: DonneesOperation; s: Sta
           <div style={{ fontSize: 10.5, color: MUT, wordBreak: 'break-all' }}>{url}</div>
           {demandes.length > 0 && (
             <div style={{ fontSize: 11, color: '#B45309', marginTop: 2 }}>
-              Demande enregistrée ({demandes.join(', ')}) — {mode === 'sa' ? 'à traiter.' : 'Flowin la traite et revient vers vous.'}
+              Demande enregistrée ({demandes.join(', ')}) — {mode === 'sa' ? 'à traiter.' : 'votre kit imprimé est en préparation.'}
               {mode === 'sa' && <button style={{ ...btn, marginLeft: 8, padding: '2px 8px', fontSize: 11 }} onClick={marquerTraitee}>✓ Marquer traitée</button>}
             </div>
           )}
