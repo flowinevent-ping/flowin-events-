@@ -14,6 +14,7 @@ import { Ico } from '@/lib/proicons'
 import { buildInviteLink } from '@/lib/parrainage'
 import { estDemo } from '@/lib/demo'
 import MesLots from '@/components/joueur/MesLots'
+import MesFavoris from '@/components/joueur/MesFavoris'
 import ConnexionEmail from '@/components/joueur/ConnexionEmail'
 import CaseRappels from '@/components/joueur/CaseRappels'
 import { fetchCarteCommercesPublique, type CommerceCarte } from '@/lib/carteReseau'
@@ -282,6 +283,7 @@ export default function MonComptePage() {
       <div data-rubrique={rub} style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '14px 18px 10px' }}>
         <div style={{ maxWidth: 540, margin: '0 auto' }}>
           {rub === 'lots' && (<>
+            {joueur.id !== 'demo' && <MesFavoris />}
             {/* Mes tickets : en tête du profil (promesse n°1 du jeu), plus cachée dans « Compte » */}
             <div data-mes-tickets style={{ ...carte, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, marginBottom: 12, border: `1.5px solid ${BLEU}` }}>
               <div style={{ flexShrink: 0, width: 52, height: 52, borderRadius: 14, background: BLEU, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ico k="ticket" size={26} /></div>

@@ -19,8 +19,8 @@ export default async function Page({ searchParams }: { searchParams: { pro?: str
     } else if (fiche?.nom) nom = fiche.nom
   }
   return (
-    <ProShell proName={nom} proId={proId} active="operations">
-      <OffreFlashPro proId={proId} />
+    <ProShell proName={nom} proId={proId} active="flash">
+      <OffreFlashPro proId={proId} nom={nom} />
     </ProShell>
   )
 }

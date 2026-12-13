@@ -27,7 +27,7 @@ const GMAIL_USER = Deno.env.get("GMAIL_USER") || "";
 const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT") || (GMAIL_USER ? `mailto:${GMAIL_USER}` : SITE_ORIGIN);
 const LIMITE = 200;
 
-type Mode = "gain" | "rappel" | "lendemain";
+type Mode = "gain" | "rappel" | "lendemain" | "flash";
 interface Ligne { abo_id: string; joueur_id: string; endpoint: string; p256dh: string; auth: string; ref: string; detail: string }
 
 function json(b: unknown, status = 200): Response {
@@ -60,7 +60,12 @@ function heureParis(): number {
 }
 
 // Textes courts, tutoiement, sans emoji ; jamais le mot « tirage » (gain immédiat).
-function texte(mode: Mode, detail: string): { titre: string; corps: string; tag: string } {
+function texte(mode: Mode, detail: string): { titre: string; corps: string; tag: string; url?: string } {
+  if (mode === "flash") {
+    // detail = « commerce|texte de l'offre|cle du commerce » (RPC push_flash_a_envoyer). Ouverture : écran « Offre flash en direct ».
+    const [commerce, offre, cle] = detail.split("|");
+    return { titre: "Offre flash en direct", corps: `${commerce} : ${offre}`, tag: `flowin-flash-${cle || "x"}`, url: cle ? `/commerce/${cle}?alerte=1` : "/moi" };
+  }
   if (mode === "gain") {
     return { titre: "Ton lot est prêt", corps: detail ? `${detail} : montre ton billet en caisse.` : "Montre ton billet en caisse.", tag: "flowin-gain" };
   }
@@ -77,16 +82,21 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (!SUPABASE_URL || !SERVICE_KEY) return json({ ok: false, error: "configuration" }, 500);
   if (!(await cronAutorise(req))) { console.warn("push-envoyer : appel refuse (en-tete x-flowin-cron absent ou invalide)"); return json({ ok: false, error: "interdit" }, 403); }
 
-  const corps = await req.json().catch(() => ({})) as { mode?: string; dry?: boolean };
+  const corps = await req.json().catch(() => ({})) as { mode?: string; dry?: boolean; offre?: string };
   const mode = corps.mode as Mode;
-  if (mode !== "gain" && mode !== "rappel" && mode !== "lendemain") return json({ ok: false, error: "mode" }, 400);
+  if (mode !== "gain" && mode !== "rappel" && mode !== "lendemain" && mode !== "flash") return json({ ok: false, error: "mode" }, 400);
   if (!VAPID_PUBLIC || !VAPID_PRIVATE) return json({ ok: false, error: "cles VAPID absentes" }, 409);
 
   const h = heureParis();
   if (h < 8 || h >= 21) return json({ ok: true, mode, silence: true, envoyes: 0 });
 
   let lignes: Ligne[] = [];
-  try { lignes = ((await rpc("push_a_envoyer", { p_type: mode, p_limite: LIMITE })) || []) as Ligne[]; }
+  try {
+    if (mode === "flash") {
+      if (!/^[0-9a-f-]{36}$/i.test(corps.offre || "")) return json({ ok: false, error: "offre" }, 400);
+      lignes = ((await rpc("push_flash_a_envoyer", { p_offre: corps.offre, p_limite: LIMITE })) || []) as Ligne[];
+    } else lignes = ((await rpc("push_a_envoyer", { p_type: mode, p_limite: LIMITE })) || []) as Ligne[];
+  }
   catch (e) { return json({ ok: false, error: String(e) }, 500); }
   if (corps.dry === true) return json({ ok: true, mode, dry: true, a_envoyer: lignes.length });
 
@@ -98,7 +108,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     try {
       await webpush.sendNotification(
         { endpoint: l.endpoint, keys: { p256dh: l.p256dh, auth: l.auth } },
-        JSON.stringify({ titre: t.titre, corps: t.corps, tag: t.tag, url: "/moi" }),
+        JSON.stringify({ titre: t.titre, corps: t.corps, tag: t.tag, url: t.url || "/moi" }),
         { TTL: 6 * 3600, urgency: "normal" },
       );
       envoyes++;
