@@ -23,8 +23,21 @@ export interface FichePro {
 }
 
 /** Fiche publique d'un pro : `fiche` null si introuvable ; `repli` true si la RPC n'existe pas encore. */
-export async function lireFichePro(proId: string, client: SupabaseClient = supabaseVivant): Promise<{ fiche: FichePro | null; repli: boolean }> {
-  if (!proId) return { fiche: null, repli: false }
+type LectureFiche = { fiche: FichePro | null; repli: boolean }
+/** 13/12 : dans le navigateur, une seule lecture par pro toutes les 10 s (l'accueil l'appelait 3 fois : coquille, droits, opérations). */
+const FICHES_EN_COURS = new Map<string, { t: number; p: Promise<LectureFiche> }>()
+
+export function lireFichePro(proId: string, client: SupabaseClient = supabaseVivant): Promise<LectureFiche> {
+  if (!proId) return Promise.resolve({ fiche: null, repli: false })
+  if (typeof window === 'undefined') return lireFicheProBrut(proId, client)
+  const vu = FICHES_EN_COURS.get(proId)
+  if (vu && Date.now() - vu.t < 10000) return vu.p
+  const p = lireFicheProBrut(proId, client)
+  FICHES_EN_COURS.set(proId, { t: Date.now(), p })
+  return p
+}
+
+async function lireFicheProBrut(proId: string, client: SupabaseClient): Promise<LectureFiche> {
   try {
     const r = await client.rpc('pro_fiche_publique', { p_pro_id: proId }, { get: true })
     if (r.error) return { fiche: null, repli: rpcAbsente(r.error) }
