@@ -112,6 +112,7 @@ export default function PremiereFois() {
 
   /* Recherche entreprise par SIRET */
   const [recherche, setRecherche] = useState('')
+  const [siretManuel, setSiretManuel] = useState(false)
   const [etatRecherche, setEtatRecherche] = useState<'idle' | 'loading' | 'ok' | 'vide' | 'indispo' | 'erreur'>('idle')
   const [messageRecherche, setMessageRecherche] = useState('')
   const [resultats, setResultats] = useState<EntrepriseTrouvee[]>([])
@@ -242,9 +243,18 @@ export default function PremiereFois() {
       setResultats(r)
       setEtatRecherche(r.length ? 'ok' : 'vide')
       if (r.length === 1) choisir(r[0])
+      else if (!r.length) continuerSansAnnuaire(q)
     } catch {
       setEtatRecherche('indispo'); setMessageRecherche('Le service public ne répond pas : saisissez vos informations à la main.')
+      continuerSansAnnuaire(q)
     }
+  }
+
+  /** 13/12 : SIRET valide au controle (14 chiffres, Luhn) mais absent de l'annuaire (ou annuaire en panne) : on continue, nom et adresse a la main. Jamais de donnee inventee. */
+  function continuerSansAnnuaire(q: string) {
+    const c = chiffres(q)
+    if (c.length !== 14 || !siretValide(c)) return
+    maj({ siret: c }); setSiretManuel(true); setMode('manuel'); setTente(false)
   }
 
   /** Le SIRET complet (14 chiffres, cle valide) lance la recherche tout seul : un toucher de moins. */
@@ -460,6 +470,7 @@ export default function PremiereFois() {
 
                 {mode === 'manuel' && (
                   <>
+                    {siretManuel && f.siret && <div className="pf-info" data-siret-manuel>SIRET {f.siret} valide, mais absent de l’annuaire : indiquez le nom et l’adresse.</div>}
                     <Champ label="Nom de l’établissement" v={f.nom} set={v => maj({ nom: v })} auto="organization" ko={tente && !!erreurs.entreprise} />
                     {err('entreprise')}
                     <Champ label="Adresse" v={f.adresse} set={v => maj({ adresse: v })} auto="street-address" ko={tente && !!erreurs.adresse} />

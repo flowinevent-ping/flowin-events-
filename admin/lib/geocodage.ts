@@ -24,3 +24,31 @@ export async function geocoderAdresse(adresse: string | null, codePostal: string
     return null
   }
 }
+
+const pause = (ms: number) => new Promise<void>(r => setTimeout(r, ms))
+
+/** Geocodage serveur (/api/geocode : cache, 1 req/s, User-Agent generique). */
+async function geocoderServeur(adresse: string | null, codePostal: string | null, ville: string | null): Promise<{ lat: number; lng: number } | null> {
+  try {
+    const u = `/api/geocode?adresse=${encodeURIComponent(adresse || '')}&cp=${encodeURIComponent(codePostal || '')}&ville=${encodeURIComponent(ville || '')}`
+    const res = await fetch(u)
+    if (!res.ok) return null
+    const j = (await res.json()) as { ok?: boolean; lat?: number; lng?: number }
+    return j.ok && typeof j.lat === 'number' && typeof j.lng === 'number' ? { lat: j.lat, lng: j.lng } : null
+  } catch { return null }
+}
+
+/** 13/12 : navigateur (3 essais espaces), puis serveur (2 essais). Null seulement si tout echoue. */
+export async function geocoderAvecReprise(adresse: string | null, codePostal: string | null, ville: string | null): Promise<{ lat: number; lng: number } | null> {
+  for (let i = 0; i < 3; i++) {
+    const g = await geocoderAdresse(adresse, codePostal, ville)
+    if (g) return g
+    await pause(900 * (i + 1))
+  }
+  for (let i = 0; i < 2; i++) {
+    const g = await geocoderServeur(adresse, codePostal, ville)
+    if (g) return g
+    await pause(1200)
+  }
+  return null
+}

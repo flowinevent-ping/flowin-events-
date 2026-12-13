@@ -13,6 +13,7 @@
  *
  * Rien n est code en dur sur NDS : le super event est toujours un parametre.
  */
+import { estSuperEventDemo } from '@/lib/demoFetes'
 import { supabase, sessionPourTirage, MESSAGE_CONNEXION_TIRAGE, sessionSAFraiche, MESSAGE_SESSION_SA_EXPIREE, erreurSessionSA } from './supabase'
 import { BASE_CANONIQUE } from './qrPermalien'
 import { GMAIL_COMPOSE_BASE } from './messaging'
@@ -343,6 +344,12 @@ export interface ResultatDuplication {
   events_hors_convention?: number
   partenaires_reutilisables?: number
   note?: string
+}
+
+/** 13/12 : un super event est ouvert aux inscriptions si sa date de fin n'est pas passee (date_f >= aujourd'hui) et s'il n'est pas une demo. */
+export function ouvertAuxInscriptions(s: { id?: string | null; date_f?: string | null; cfg_jeu?: unknown }, aujourdhui: string): boolean {
+  if (estSuperEventDemo(s)) return false
+  return !s.date_f || String(s.date_f).slice(0, 10) >= aujourdhui
 }
 
 /** Super events. Le gabarit master est exclu (famille B) : seule la page

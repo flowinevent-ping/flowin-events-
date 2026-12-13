@@ -9,6 +9,7 @@
 import { useEffect, useState } from 'react'
 import { VERT_OK, VERT_OK_FOND, CHARTE_PRO as C } from '@/lib/charte'
 import { BTN, BTN2, MUTED } from '@/lib/proui'
+import { retourQuizFlowin } from '@/lib/pro'
 import { qrFlowinPng, qrFlowinSvg } from '@/lib/qrLogo'
 import { ouvrirAfficheA4, lirePersoAffiche } from '@/lib/afficheQr'
 import { PersonnaliserAffiche } from '@/components/operations/QrTraces'
@@ -59,7 +60,7 @@ export function Celebration() {
   )
 }
 
-export default function EnLigne({ commerce, qrs, lienEspace, lienDiffusion, debut, info, quizFlowin, eventId, logoUrl }: { commerce: string; qrs: QrFin[]; lienEspace: string; lienDiffusion?: string; /** AAAA-MM-JJ : si dans le futur, le jeu est programme. */ debut?: string; info: string; quizFlowin: boolean; eventId?: string; logoUrl?: string | null }) {
+export default function EnLigne({ commerce, qrs, lienEspace, lienDiffusion, debut, info, quizFlowin, delai, eventId, logoUrl }: { delai?: string; commerce: string; qrs: QrFin[]; lienEspace: string; lienDiffusion?: string; /** AAAA-MM-JJ : si dans le futur, le jeu est programme. */ debut?: string; info: string; quizFlowin: boolean; eventId?: string; logoUrl?: string | null }) {
   const [perso, setPerso] = useState(false)
   const [k, setK] = useState(0)
   const sel = qrs[Math.min(k, qrs.length - 1)]
@@ -96,7 +97,7 @@ export default function EnLigne({ commerce, qrs, lienEspace, lienDiffusion, debu
     <div data-ecran="valide" style={{ textAlign: 'center' }}>
       <Celebration />
       <div style={{ fontSize: 22, fontWeight: 900 }}>C’est en ligne</div>
-      <div style={{ fontSize: 13.5, ...MUTED, marginTop: 4 }}>{debut && debut > aujourdhuiParis() ? `Votre jeu démarre le ${libelleDateFr(debut)}.` : 'Vos clients peuvent jouer.'}{quizFlowin ? ' Votre quiz : retour sous 72 h.' : ''}</div>
+      <div style={{ fontSize: 13.5, ...MUTED, marginTop: 4 }}>{debut && debut > aujourdhuiParis() ? `Votre jeu démarre le ${libelleDateFr(debut)}.` : 'Vos clients peuvent jouer.'}{quizFlowin ? ` Votre quiz : ${retourQuizFlowin(delai)}.` : ''}</div>
       {sel && perso && eventId && (
         <div data-affiche-perso style={{ marginTop: 12 }}>
           <PersonnaliserAffiche eventId={eventId} commerce={commerce} logoUrl={logoUrl ?? null} />

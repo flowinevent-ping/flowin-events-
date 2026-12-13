@@ -147,7 +147,7 @@ export const BLOCS: BlocRoadmap[] = [
     titre: 'Envoi en masse — connecteur email tiers (19/09, à cadrer)',
     items: [
       { etat: 'ok', titre: 'Canal WhatsApp + filtres CRM (source, statut gagnant) ajoutés', detail: 'Envoi en masse (SA) a maintenant un canal WhatsApp (liens wa.me un par un, pas de BCC possible côté WhatsApp) à côté du Gmail existant, plus les mêmes filtres que le reste du CRM (source, gagnant/lot en attente/confirmé/utilisé), ville et code postal affichés.' },
-      { etat: 'todo', titre: 'Connecteur email tiers (Brevo, Mailchimp, ou autre) -- décision de Romain à venir', detail: 'Romain veut un vrai envoi groupé (suivi ouverture/clic, désabonnement automatique -- absent du lien Gmail actuel). Mailchimp écarté : plafond gratuit à 500 contacts (déjà 471 destinataires opt-in aujourd\\u2019hui). Brevo (ex-Sendinblue, français) recommandé en alternative : gratuit jusqu\\u2019à 300 emails/jour, aucune limite de contacts, pas de carte bancaire. Romain : "si tu as une autre solution que Brevo ou Mailchimp tu me diras" -- à rechercher/proposer si une meilleure option existe. Quel que soit l\\u2019outil choisi, ça reste une vraie intégration (compte à créer, expéditeur à vérifier, clé API) -- pas un simple bouton à ajouter. Écriture/câblage bloqués tant que Romain n\\u2019a pas créé de compte et fourni la clé API.' },
+      { etat: 'todo', titre: 'Envoi groupé d\u2019e-mails par Resend (décision de Romain : plus de Brevo)', detail: 'Resend uniquement : compte et domaine expéditeur à vérifier, clé API à fournir par Romain. Suivi ouverture/clic et désabonnement automatique à prévoir. Écriture/câblage bloqués tant que la clé API n\u2019est pas fournie ; aucun envoi réel sans le go de Romain.' },
     ],
   },
   {

@@ -13,13 +13,15 @@
  */
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { supabase } from '@/lib/supabase'
-import { creerAnimation, enregistrerDemandeQuiz, idAnimation } from '@/lib/pro'
+import { creerAnimation, enregistrerDemandeQuiz, idAnimation, retourQuizFlowin } from '@/lib/pro'
 import type { Banque, QuestionQuiz } from '@/lib/banques'
 import { creerBanque, enregistrerBanque, nouvelleQuestionQuiz } from '@/lib/banques'
 import { GABARIT_MODULE } from '@/lib/gabarit'
 import { creerQrsParDefaut, urlDuQr } from '@/lib/qrTraces'
 import LotsEcran, { lotVide, verifierLot, valeurNombre, casesRoue, type LotC } from './LotFormulaire'
-import { geocoderAdresse } from '@/lib/geocodage'
+import { geocoderAvecReprise } from '@/lib/geocodage'
+import SuperEventMap from '@/app/se/_components/SuperEventMap'
+import { CENTRE_VENCE } from '@/components/carte/maplibre'
 import { BASE_CANONIQUE } from '@/lib/qrPermalien'
 import { cfgDepuisTirage } from '@/components/operations/ReglageTirage'
 import { cfgMaster, MASTER_VIDE } from '@/components/masters/PersoMaster'
@@ -75,6 +77,8 @@ export default function Configurateur({ pro, banques }: { pro: ProConfigurateur;
   const [siret, setSiret] = useState(p.siret || '')
   const [adresse, setAdresse] = useState(p.adresse || '')
   const [cp, setCp] = useState(p.code_postal || '')
+  const [placer, setPlacer] = useState(false)
+  const [pointPlace, setPointPlace] = useState<{ lat: number; lng: number } | null>(null)
   const [ville, setVille] = useState(p.ville || '')
   /* 13/12 : le SIRET est demandé UNE fois, à l'inscription. S'il est déjà enregistré, on ne le redemande pas (ni ne le revalide) ; seul un pro
      « Pas de SIRET » (fiche sans SIRET) le saisit ici. Jamais de SIRET inventé. */
@@ -191,7 +195,7 @@ export default function Configurateur({ pro, banques }: { pro: ProConfigurateur;
   const [erreur, setErreur] = useState('')
   const [fait, setFait] = useState<{ info: string; qrs: QrFin[] } | null>(null)
   const objectifFlowin = [`Nombre : ${nbQuiz} questions${jeu === 'quizbonus' ? ` + ${nbBonus} bonus` : ''}`, `Ton : ${ton}`, `Délai : ${delai}`, motFlowin.trim() ? `Mot pour Flowin : ${motFlowin.trim()}` : ''].filter(Boolean).join(' · ')
-  async function valider() {
+  async function valider(pointChoisi?: { lat: number; lng: number }) {
     setEnvoi('envoi'); setErreur('')
     const contact = `${prenom.trim()} ${nomFam.trim()}`.trim()
     const coords = { contact, tel: tel.trim(), email: email.trim(), nom: commerce.trim(), siret: chiffres(siret), adresse: adresse.trim(), code_postal: cp.trim() || null, ville: ville.trim() }
@@ -224,16 +228,18 @@ export default function Configurateur({ pro, banques }: { pro: ProConfigurateur;
     }
     const spin = jeu === 'spin'
     /* Position du commerce pour la carte des commerces participants (jamais inventée : sans résultat, pas de point). */
-    let gps = await geocoderAdresse(adresse.trim(), cp.trim() || null, ville.trim()).catch(() => null)
-    /* 13/12 : geocodage indisponible -> position DEJA enregistree d'une autre animation du meme pro a la meme adresse (donnee reelle, jamais inventee),
-       pour que le commerce reste visible sur la carte. */
+    let gps: { lat: number; lng: number } | null = pointChoisi ?? await geocoderAvecReprise(adresse.trim(), cp.trim() || null, ville.trim()).catch(() => null)
+    /* 13/12 : repli 1 = position DEJA enregistree d'une autre animation du meme pro (donnee reelle) ; repli 2 = centre de la ville (code postal). */
     if (!gps && p.id) {
       const adr = [adresse.trim(), [cp.trim(), ville.trim()].filter(Boolean).join(' ')].filter(Boolean).join(', ')
       const { data: anc } = await supabase.from('events').select('lat,lng,adresse').eq('pro_id', p.id).not('lat', 'is', null).not('lng', 'is', null).limit(20)
       const l = ((anc ?? []) as { lat: number; lng: number; adresse: string | null }[])
-      const m = l.find(x => (x.adresse || '').trim().toLowerCase() === adr.toLowerCase())
+      const m = l.find(x => (x.adresse || '').trim().toLowerCase() === adr.toLowerCase()) ?? l[0]
       if (m) gps = { lat: m.lat, lng: m.lng }
     }
+    if (!gps && (cp.trim() || ville.trim())) gps = await geocoderAvecReprise(null, cp.trim() || null, ville.trim()).catch(() => null)
+    /* Dernier recours : jamais d'animation en ligne sans position, le pro place son point. */
+    if (!gps) { setEnvoi(''); setPlacer(true); return }
     const lotsEnvoi = lotsOk.map(l => ({
       nom: l.nom.trim(), quantite: Number(l.quantite) || 1, valeur: valeurNombre(l.valeur) ?? undefined, cessible: l.cessible, type: gainImmediat ? 'instantane' as const : 'tirage' as const, conditions: l.conditions.trim(),
       validiteJours: l.validite === 'jours' ? Number(l.jours) || null : null,
@@ -289,21 +295,35 @@ export default function Configurateur({ pro, banques }: { pro: ProConfigurateur;
   }
 
   const q = `?pro=${encodeURIComponent(p.id)}`
-  const lienEspace = `/pro${q}&bienvenue=jeu${quizFlowin ? '&quiz=1' : ''}`
+  const lienEspace = `/pro${q}&bienvenue=jeu${quizFlowin ? '&quiz=1&delai=' + encodeURIComponent(delai) : ''}`
   const lienDiffusion = `/pro/operation${q}&op=${encodeURIComponent('ev:' + evId)}&onglet=diffusion`
+
+  /* ── 13/12 : aucune position trouvee -> le pro place son point (jamais d'animation en ligne sans lat/lng) ── */
+  if (placer && !fait) {
+    return (
+      <Cadre>
+        <div data-placer-point style={{ padding: '4px 0' }}>
+          <div style={{ fontSize: 20, fontWeight: 900, color: BLEU }}>Placez votre point sur la carte</div>
+          <p style={{ fontSize: 14, color: C.attenue, margin: '6px 0 12px' }}>Glissez le repère sur votre commerce.</p>
+          <SuperEventMap lieux={[{ id: 'ma-station', nom: commerce.trim() || 'Votre commerce', lat: CENTRE_VENCE[1], lng: CENTRE_VENCE[0], module: null, couleur: BLEU }]} height={300} editable onMove={(_id, lat, lng) => setPointPlace({ lat, lng })} />
+          <button type="button" data-point-valider style={{ ...BTN, marginTop: 14, width: '100%', opacity: pointPlace && !envoi ? 1 : 0.5 }} disabled={!pointPlace || !!envoi} onClick={() => { if (pointPlace) { setPlacer(false); valider(pointPlace) } }}>{envoi ? 'Mise en ligne…' : 'Mettre en ligne'}</button>
+        </div>
+      </Cadre>
+    )
+  }
 
   /* ── Validé ── */
   if (fait) {
     const urlBon = lienBonCommande({ proId: p.id, offre: 'lancement', quizFlowin, customisation: false, eventId: evId, kit })
     if (!PAIEMENT_ACTIF) {
-      return <Cadre><EnLigne commerce={commerce.trim()} qrs={fait.qrs} lienEspace={lienEspace} lienDiffusion={lienDiffusion} debut={dateD} info={fait.info} quizFlowin={quizFlowin} eventId={evId} logoUrl={logoUrl} /></Cadre>
+      return <Cadre><EnLigne commerce={commerce.trim()} qrs={fait.qrs} lienEspace={lienEspace} lienDiffusion={lienDiffusion} debut={dateD} info={fait.info} quizFlowin={quizFlowin} delai={delai} eventId={evId} logoUrl={logoUrl} /></Cadre>
     }
     return (
       <Cadre>
         <div data-ecran="valide" style={{ textAlign: 'center' }}>
           <Celebration />
           <div style={{ fontSize: 21, fontWeight: 900 }}>Bon de commande validé</div>
-          <div style={{ fontSize: 13.5, ...MUTED, marginTop: 4 }}>Votre facture vous est envoyée par email.{quizFlowin ? ' Votre quiz : retour sous 72 h.' : ''}</div>
+          <div style={{ fontSize: 13.5, ...MUTED, marginTop: 4 }}>Votre facture vous est envoyée par email.{quizFlowin ? ` Votre quiz : ${retourQuizFlowin(delai)}.` : ''}</div>
         </div>
         <div style={{ marginTop: 12 }}>
           <QrVirement montant={Math.round(totalHt * 1.2 * 100) / 100} reference={referenceVirement(evId)} taille={150} />
@@ -354,6 +374,7 @@ export default function Configurateur({ pro, banques }: { pro: ProConfigurateur;
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
             {THEMES_QUIZ.map(t => <button key={t} type="button" data-theme={t} aria-pressed={theme === t} style={puce(theme === t)} onClick={() => setTheme(t)}>{t}</button>)}
           </div>
+          <div data-theme-aide style={{ fontSize: 12.5, ...MUTED, marginBottom: 6 }}>Flowin rédige vos questions sur ce thème. En attendant leur livraison, vous pouvez ajouter les vôtres avec « Mes questions ».</div>
           <input data-theme-libre style={{ ...IN, marginBottom: 8 }} value={theme} onChange={e => setTheme(e.target.value)} aria-label="Thème" placeholder="Ou votre thème" />
           {PAIEMENT_ACTIF && <div style={{ fontSize: 12.5, fontWeight: 800, color: BLEU, marginBottom: 6 }}>Option Flowin · {eur(PRIX_ANIMATION.quizFlowinLancement)} HT la 1re année</div>}
           <button type="button" data-options-quiz aria-expanded={optionsQuiz} style={{ ...puce(false), border: 'none', background: 'none', color: BLEU, padding: '10px 0', minHeight: 44 }} onClick={() => setOptionsQuiz(o => !o)}>{optionsQuiz ? 'Masquer les options' : `Options : ${nbQuiz}${jeu === 'quizbonus' ? ` + ${nbBonus}` : ''} questions, ton ${ton.toLowerCase()}`}</button>
@@ -461,7 +482,7 @@ export default function Configurateur({ pro, banques }: { pro: ProConfigurateur;
         {retourRecap && ecran !== 'validation' && ecran !== 'quiz' && <button type="button" data-retour-recap style={{ ...BTN2, width: '100%', marginTop: 10 }} onClick={() => { if (bloque[ecran]) { setTente(true); return } setRetourRecap(false); allerA('validation') }}>Retour au récapitulatif</button>}
         {msg && <div style={{ fontSize: 12.5, color: '#B45309', fontWeight: 700, marginTop: 8, textAlign: 'right' }}>{msg}</div>}
         <NavCarrousel sansPoints n={ecrans.length} i={cur} setI={setEcran} suivantBloque={bloque[ecran]} onTenter={() => setTente(true)}
-          dernier={<button type="button" data-valider style={{ ...BTN, opacity: envoi ? 0.6 : 1 }} disabled={!!envoi} onClick={valider}>{envoi ? 'Mise en ligne…' : PAIEMENT_ACTIF ? 'Valider mon bon de commande' : 'Mettre en ligne'}</button>} />
+          dernier={<button type="button" data-valider style={{ ...BTN, opacity: envoi ? 0.6 : 1 }} disabled={!!envoi} onClick={() => valider()}>{envoi ? 'Mise en ligne…' : PAIEMENT_ACTIF ? 'Valider mon bon de commande' : 'Mettre en ligne'}</button>} />
       </div>
     </Cadre>
   )
