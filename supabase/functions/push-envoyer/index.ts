@@ -21,8 +21,8 @@ import webpush from "npm:web-push@3.6.7";
 const SITE_ORIGIN = Deno.env.get("SITE_ORIGIN") || "https://flowin-events.vercel.app";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-const VAPID_PUBLIC = Deno.env.get("VAPID_PUBLIC_KEY") || "";
-const VAPID_PRIVATE = Deno.env.get("VAPID_PRIVATE_KEY") || "";
+let VAPID_PUBLIC = Deno.env.get("VAPID_PUBLIC_KEY") || "";
+let VAPID_PRIVATE = Deno.env.get("VAPID_PRIVATE_KEY") || "";
 const GMAIL_USER = Deno.env.get("GMAIL_USER") || "";
 const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT") || (GMAIL_USER ? `mailto:${GMAIL_USER}` : SITE_ORIGIN);
 const LIMITE = 200;
@@ -85,6 +85,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const corps = await req.json().catch(() => ({})) as { mode?: string; dry?: boolean; offre?: string };
   const mode = corps.mode as Mode;
   if (mode !== "gain" && mode !== "rappel" && mode !== "lendemain" && mode !== "flash") return json({ ok: false, error: "mode" }, 400);
+  if (!VAPID_PUBLIC || !VAPID_PRIVATE) {
+    // Repli : les cles VAPID sont dans le coffre de la base (RPC vapid_cles, reservee au service_role).
+    try {
+      const c = (await rpc("vapid_cles")) as { pub?: string; priv?: string } | null;
+      VAPID_PUBLIC = c?.pub || ""; VAPID_PRIVATE = c?.priv || "";
+    } catch (_e) { /* pas de cles */ }
+  }
   if (!VAPID_PUBLIC || !VAPID_PRIVATE) return json({ ok: false, error: "cles VAPID absentes" }, 409);
 
   const h = heureParis();
