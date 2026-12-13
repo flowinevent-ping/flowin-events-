@@ -492,12 +492,14 @@ export default function Configurateur({ pro, banques }: { pro: ProConfigurateur;
             {manque.adresse && <>{champ('adresse', 'Adresse', adresse, setAdresse, { autoComplete: 'street-address' })}<div style={{ display: 'grid', gridTemplateColumns: '110px 1fr', gap: 8 }}>{champ('cp', 'Code postal', cp, setCp, { inputMode: 'numeric' })}{champ('ville', 'Ville', ville, setVille, { autoComplete: 'address-level2' })}</div></>}
           </div>
         )}
+        {PAIEMENT_ACTIF && (
         <div style={{ border: `1.5px solid ${C.bordure}`, borderRadius: 16, background: '#fff', padding: '2px 14px', marginTop: 10 }}>
           <LignePrix t="Animation, 1re année" barre={`${PRIX_ANIMATION.annuelle} € HT/an`} v={`${PRIX_ANIMATION.lancement} € HT`} />
           {quizFlowin && <LignePrix t="Quiz rédigé par Flowin" barre={eur(PRIX_ANIMATION.quizFlowin)} v={`${eur(PRIX_ANIMATION.quizFlowinLancement)} HT`} />}
           {kit === 'physique' && <LignePrix t={`Kit imprimé${nbBoutiques > 1 ? ` × ${nbBoutiques}` : ''}`} v={`${PRIX_KIT_PHYSIQUE * nbBoutiques} € HT`} />}
           <div style={{ display: 'flex', justifyContent: 'space-between', padding: '9px 0', fontWeight: 900, fontSize: 16 }}><span>Total</span><span data-total>{eur(totalHt)} HT</span></div>
         </div>
+        )}
         {erreur && <div style={{ fontSize: 12.5, color: '#B91C1C', fontWeight: 700, marginTop: 8 }}>{erreur}</div>}
       </>
     )
@@ -522,7 +524,7 @@ export default function Configurateur({ pro, banques }: { pro: ProConfigurateur;
         {retourRecap && ecran !== 'validation' && ecran !== 'quiz' && <button type="button" data-retour-recap style={{ ...BTN2, width: '100%', marginTop: 10 }} onClick={() => { if (bloque[ecran]) { setTente(true); return } setRetourRecap(false); allerA('validation') }}>Retour au récapitulatif</button>}
         {msg && <div style={{ fontSize: 12.5, color: '#B45309', fontWeight: 700, marginTop: 8, textAlign: 'right' }}>{msg}</div>}
         <NavCarrousel sansPoints n={ecrans.length} i={cur} setI={setEcran} suivantBloque={bloque[ecran]} onTenter={() => setTente(true)}
-          dernier={<button type="button" data-valider style={{ ...BTN, opacity: envoi ? 0.6 : 1 }} disabled={!!envoi} onClick={valider}>{envoi ? 'Validation…' : 'Valider mon bon de commande'}</button>} />
+          dernier={<button type="button" data-valider style={{ ...BTN, opacity: envoi ? 0.6 : 1 }} disabled={!!envoi} onClick={valider}>{envoi ? 'Mise en ligne…' : PAIEMENT_ACTIF ? 'Valider mon bon de commande' : 'Mettre en ligne'}</button>} />
       </div>
     </Cadre>
   )
