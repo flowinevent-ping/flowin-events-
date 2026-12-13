@@ -148,3 +148,4 @@ Ce journal n'est pas une preuve de production : l'état vérifié est dans `ETAT
 - 2026-12-13 · SA · Recette participant en production : collecte possible avec réserves, 7 bugs consignés dans A-FAIRE (moteur du jeu).
 - 2026-12-13 · SA · Audit participant : boucle d'appels du profil (garde de signature), gain immédiat rangé comme lot à retirer dans le profil du jeu, fin des [saisi] / [partenaires à compléter], « deux tickets » retiré sur gain immédiat, page lot en bleu nuit sans bloc vide, joueur déjà inscrit prévenu tout de suite.
 - 2026-12-13 · SA · Fin de parcours joueur : carte « Créer mon compte » sur l'écran du ticket et du billet gagnant (mène à l'espace participant par lien e-mail).
+- 2026-12-13 · SA · Liste consolidée des installations en base en attente (docs/claude/SQL-A-INSTALLER-2026-12-13.md).
