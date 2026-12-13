@@ -149,6 +149,7 @@ export default function OffreFlashPro({ proId, nom = 'Mon commerce' }: { proId: 
             <input data-prevenir type="checkbox" checked={prevenir} onChange={e => setPrevenir(e.target.checked)} style={{ width: 22, height: 22, accentColor: ORANGE_FLASH }} />
             Prévenir mes clients favoris
           </label>
+          <div data-prevenir-aide style={{ fontSize: 13, color: GRIS, marginTop: -6 }}>Seuls ceux qui vous ont mis en favori.</div>
           <Apercu nom={nom} produit={produit.trim()} prix={prix.trim()} fin={finApercu} restante={qte} categorie={categorie} vivant />
           {erreur && <div role="alert" style={{ fontSize: 14, fontWeight: 700, color: '#B91C1C' }}>{erreur}</div>}
           {!proId && <div style={{ fontSize: 14, color: GRIS }}>Ouvre cette page depuis ton espace pro.</div>}

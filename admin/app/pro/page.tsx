@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
+import { retourQuizFlowin } from '@/lib/pro'
 import { fetchOperationsPro } from '@/lib/operations'
 import { rangerParPeriode, type FiltreType } from '@/lib/rangementOperations'
 import ProShell from '@/components/pro/ProShell'
@@ -18,7 +19,7 @@ import MonMateriel from '@/components/pro/MonMateriel'
 export const metadata: Metadata = { title: 'Mes animations — Flowin Pro' }
 export const dynamic = 'force-dynamic'
 
-interface Props { searchParams: { pro?: string; ev?: string; type?: string; bienvenue?: string; quiz?: string; liste?: string } }
+interface Props { searchParams: { pro?: string; ev?: string; type?: string; bienvenue?: string; quiz?: string; delai?: string; liste?: string } }
 
 const TYPES: { id: '' | 'event' | 'super'; label: string }[] = [
   { id: '', label: 'Toutes' },
@@ -77,7 +78,7 @@ export default async function ProAccueilPage({ searchParams }: Props) {
         <div data-bienvenue-jeu style={{ ...CARD, border: `1.5px solid ${C.violet}`, background: C.violetClair }}>
           <div style={{ fontSize: 18, fontWeight: 900, marginBottom: 8 }}>Bienvenue dans votre espace Flowin</div>
           <div style={{ display: 'grid', gap: 8, fontSize: 14, lineHeight: 1.45 }}>
-            {searchParams.quiz === '1' && <div>• Flowin vous recontacte sous 72 h avec votre quiz.</div>}
+            {searchParams.quiz === '1' && <div>• Flowin vous recontacte avec votre quiz ({retourQuizFlowin(searchParams.delai)}).</div>}
             <div>• Votre QR code est utilisable dès maintenant sur vos supports : mesurez l’impact de chaque communication.</div>
             <div>• Complétez votre profil :</div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

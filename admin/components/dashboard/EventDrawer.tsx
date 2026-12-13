@@ -106,7 +106,7 @@ export default function EventDrawer() {
   // Liste globale, non scopee a un event -- chargee une seule fois (Pattern G : le SA n'est pas un pro).
   useEffect(() => { fetchBanquesToutes().then(setBanques) }, [])
 
-  const COULEURS_SEGMENT = ['#7C2D92', '#E0218A', '#F5A100', '#1D9E75', '#378ADD', '#cfc4d8', '#9d4edd', '#ff8fab']
+  const COULEURS_SEGMENT = ['#1B3A5C', '#E0218A', '#F5A100', '#1D9E75', '#378ADD', '#cfc4d8', '#9d4edd', '#ff8fab']
 
   async function saveSegments() {
     if (!ev) return

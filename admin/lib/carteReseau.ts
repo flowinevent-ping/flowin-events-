@@ -45,10 +45,19 @@ export interface CommerceCarte {
   nb_stations?: number
 }
 
+/** 13/12 : compte a ne jamais montrer sur la carte publique (technique, gabarit, recette TEST, pro-test-*). Meme regle pour les commerces et les offres flash. */
+export function estCompteCache(nom: string | null | undefined, proId?: string | null): boolean {
+  const n = String(nom || '')
+  if (/\(technique\)|^\s*gabarit/i.test(n)) return true
+  if (proId && /^pro-test-|^gabarit|technique/i.test(String(proId))) return true
+  if (process.env.NEXT_PUBLIC_CARTE_AFFICHER_TEST === '1') return false
+  return /^\s*test\b/i.test(n)
+}
+
 /** Ajoute les offres flash aux commerces (même clé md5(pro_id)) ; un commerce absent de la carte est ajouté. */
 export function avecOffresFlash(l: CommerceCarte[], offres: OffreFlashCarte[]): CommerceCarte[] {
   const parCle: Record<string, OffreFlashCarte> = {}
-  offres.forEach(o => { if (!parCle[o.cle] || o.fin < parCle[o.cle].fin) parCle[o.cle] = o })
+  offres.filter(o => !estCompteCache(o.commerce, (o as { pro_id?: string | null }).pro_id)).forEach(o => { if (!parCle[o.cle] || o.fin < parCle[o.cle].fin) parCle[o.cle] = o })
   const vus: Record<string, boolean> = {}
   const r = l.map(c => { vus[c.cle] = true; return parCle[c.cle] ? { ...c, flash: parCle[c.cle] } : c })
   Object.keys(parCle).forEach(k => {
@@ -84,10 +93,9 @@ function propre(data: unknown): CommerceCarte[] {
   return (data as CommerceCarte[])
     .filter(c => c && typeof c.lat === 'number' && typeof c.lng === 'number' && isFinite(c.lat) && isFinite(c.lng))
     /* 11/12 : jamais un compte technique (gabarit « Master » du super event) sur une carte. */
-    .filter(c => !/\(technique\)|^gabarit/i.test(String(c.nom || '')))
+    .filter(c => !/\(technique\)|^gabarit/i.test(String(c.nom || '')) && !estCompteCache(c.nom, c.pro_id))
     /* 13/12 : jamais un compte de recette (nom commençant par TEST) sur la carte publique ; même règle que le Super Admin (estTest). */
     /* Recette locale seulement : NEXT_PUBLIC_CARTE_AFFICHER_TEST=1 (jamais defini en production) montre les comptes TEST. */
-    .filter(c => process.env.NEXT_PUBLIC_CARTE_AFFICHER_TEST === '1' || !/^\s*test\b/i.test(String(c.nom || '')))
     .map(c => ({ ...c, href: c.pro_id ? undefined : `/commerce/${c.cle}`, reseau: 'partenaire' as const, jeux: Array.isArray(c.jeux) ? c.jeux : [], type: (c.type === 'animation' || c.type === 'super_event' || c.type === 'les_deux') ? c.type : 'animation' }))
 }
 

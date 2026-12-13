@@ -48,7 +48,7 @@ const MODES_GAIN: { val: SegmentSpin['mode']; label: string }[] = [
   { val: 'voisin', label: 'Passe ton ticket à ton voisin' },
 ]
 
-const COULEURS = ['#7C2D92', '#E0218A', '#F5A100', '#1D9E75', '#378ADD', '#9d4edd', '#ff8fab', '#cfc4d8']
+const COULEURS = ['#1B3A5C', '#E0218A', '#F5A100', '#1D9E75', '#378ADD', '#9d4edd', '#ff8fab', '#cfc4d8']
 
 export const EST_QUIZ = (m: string) => m === 'quiz' || m === 'quizsolo' || m === 'quizmaster'
 
@@ -268,7 +268,7 @@ function ConfigJeuContenu({
                 onChange={e => set({ spinSegments: segments.map((x, j) => j === i ? { ...x, label: e.target.value } : x) })}
               />
               <input
-                className="sa-input" type="color" style={{ height: 36, padding: 3 }} value={sg.color ?? sg.couleur ?? '#7C2D92'}
+                className="sa-input" type="color" style={{ height: 36, padding: 3 }} value={sg.color ?? sg.couleur ?? '#1B3A5C'}
                 onChange={e => set({ spinSegments: segments.map((x, j) => j === i ? { ...x, color: e.target.value } : x) })}
               />
               <label style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', cursor: 'pointer' }}>

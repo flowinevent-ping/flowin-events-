@@ -12,6 +12,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { estDemo } from '@/lib/demo'
+import { retourQuizFlowin } from '@/lib/pro'
 import { fetchOperationsPro, libelleModule, libelleDates, libelleStatut, type DonneesOperation } from '@/lib/operations'
 import { fetchQrTraces, avecDefauts, fetchFlashsAujourdhui } from '@/lib/qrTraces'
 import { statutDemande } from '@/lib/inscriptionPro'
@@ -41,9 +42,10 @@ async function flashsDuJour(op: DonneesOperation): Promise<number | null> {
 
 /** Statut de la demande « Flowin rédige mon quiz » (cfg.quizFlowin.statut), visible par le pro ; rien si aucune demande. */
 function libelleQuizFlowin(cfg: unknown): string | undefined {
-  const st = ((cfg as { quizFlowin?: { statut?: string } } | null | undefined)?.quizFlowin?.statut || '').toLowerCase()
+  const q = (cfg as { quizFlowin?: { statut?: string; delai?: string } } | null | undefined)?.quizFlowin
+  const st = (q?.statut || '').toLowerCase()
   if (!st) return undefined
-  return /pret|prêt|livre|livré|fait|termine|terminé/.test(st) ? 'Quiz prêt' : 'Quiz demandé à Flowin : retour sous 72 h'
+  return /pret|prêt|livre|livré|fait|termine|terminé/.test(st) ? 'Quiz prêt' : `Quiz demandé à Flowin : ${retourQuizFlowin(q?.delai)}`
 }
 
 function joursRestants(iso: string | null | undefined): string {

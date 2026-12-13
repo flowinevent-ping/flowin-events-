@@ -62,7 +62,7 @@ export function casesRoue(lots: LotC[], nbPerdu: number, nbTicket: number): Segm
 const IN: CSSProperties = { width: '100%', minHeight: 44, padding: '10px 13px', background: '#fff', border: `1.5px solid ${C.bordureChamp}`, borderRadius: 12, color: C.texte, fontSize: 15, fontWeight: 600, fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box' }
 const LAB: CSSProperties = { display: 'block', fontSize: 12.5, fontWeight: 800, color: C.attenue, margin: '0 0 4px' }
 const puce = (on: boolean): CSSProperties => ({ minHeight: 44, border: `1.5px solid ${on ? BLEU : C.bordureChamp}`, background: on ? BLEU : '#fff', color: on ? '#fff' : C.texte, borderRadius: 99, padding: '0 15px', fontSize: 13.5, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' })
-const CONDITIONS_TYPE = ['Dès 30 € d’achat', 'Pour tout achat en magasin', 'Non cumulable']
+const CONDITIONS_TYPE = ['Dès 30 € d’achat', 'Tout achat', 'Non cumulable']
 
 function Champ({ l, children }: { l: string; children: ReactNode }) {
   return <label style={{ display: 'block', marginBottom: 9 }}><span style={LAB}>{l}</span>{children}</label>
@@ -79,11 +79,11 @@ function Stepper({ v, set, min = 0, max = 999, label, data }: { v: number; set: 
 }
 
 /** Le ticket tel que le recevra le joueur. */
-export function TicketApercu({ lot, mode, commerce, logoUrl, vide }: { lot: LotC; mode: 'immediat' | 'tirage'; commerce: string; logoUrl: string | null; vide?: boolean }) {
+export function TicketApercu({ lot, mode, commerce, logoUrl, vide, compact, pied = true }: { lot: LotC; mode: 'immediat' | 'tirage'; commerce: string; logoUrl: string | null; vide?: boolean; /** 13/12 : sans la ligne des conditions (le champ est juste dessous). */ compact?: boolean; pied?: boolean }) {
   const v = valeurNombre(lot.valeur)
   const valid = lot.validite === 'sans' ? 'Sans limite' : lot.validite === 'jours' ? `${lot.jours} j après le gain` : (lot.du && lot.au ? `Du ${dateFr(lot.du)} au ${dateFr(lot.au)}` : 'Dates à choisir')
   return (
-    <div data-ticket-apercu aria-label="Aperçu du ticket" style={{ border: `2px solid ${vide ? C.bordure : BLEU}`, background: vide ? C.subtil : '#fff', borderRadius: 16, padding: '10px 12px', opacity: vide ? 0.75 : 1 }}>
+    <div data-ticket-apercu aria-label="Aperçu du ticket" style={{ border: `2px solid ${vide ? C.bordure : BLEU}`, background: vide ? C.subtil : '#fff', borderRadius: 16, padding: compact ? '6px 10px' : '10px 12px', opacity: vide ? 0.75 : 1 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <div style={{ width: 40, height: 40, borderRadius: 10, border: `1px solid ${C.bordure}`, background: '#fff', display: 'grid', placeItems: 'center', overflow: 'hidden', flex: '0 0 auto', fontWeight: 900, color: BLEU }}>
           {logoUrl ? <img src={logoUrl} alt="" style={{ maxWidth: '100%', maxHeight: '100%' }} /> : (commerce.trim()[0] || 'F').toUpperCase()}
@@ -94,11 +94,11 @@ export function TicketApercu({ lot, mode, commerce, logoUrl, vide }: { lot: LotC
         </div>
         {v !== null && <span data-ticket-valeur style={{ background: BLEU, color: '#fff', borderRadius: 99, padding: '4px 10px', fontSize: 12, fontWeight: 800, whiteSpace: 'nowrap' }}>Valeur {eur(v)}</span>}
       </div>
-      <div style={{ borderTop: `1.5px dashed ${C.bordureChamp}`, margin: '8px 0', paddingTop: 8, fontSize: 13.5, fontWeight: 600, ...(lot.conditions.trim() ? {} : MUTED) }}>{lot.conditions.trim() || 'Conditions d’utilisation'}</div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 12.5, fontWeight: 700 }}>
+      {!compact && <div style={{ borderTop: `1.5px dashed ${C.bordureChamp}`, margin: '8px 0', paddingTop: 8, fontSize: 13.5, fontWeight: 600, ...(lot.conditions.trim() ? {} : MUTED) }}>{lot.conditions.trim() || 'Conditions d’utilisation'}</div>}
+      {pied && <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 12.5, fontWeight: 700, marginTop: compact ? 6 : 0 }}>
         <span data-ticket-cessible style={{ background: lot.cessible ? '#E7F6EC' : '#EEF2F7', borderRadius: 99, padding: '2px 9px' }}>{lot.cessible ? 'Cessible à un tiers' : 'Non cessible'}</span>
         <span style={MUTED}>{valid}</span>
-      </div>
+      </div>}
     </div>
   )
 }
@@ -133,22 +133,22 @@ export default function LotsEcran({ lots, setLots, lotI, setLotI, mode, spin, nb
   const nom = (l: LotC, k: number) => l.nom.trim() ? (l.nom.trim().length > 13 ? l.nom.trim().slice(0, 12) + '…' : l.nom.trim()) : `Lot ${k + 1}`
   return (
     <div data-lots-ecran>
-      <div style={{ fontSize: 20, fontWeight: 900, lineHeight: 1.2, marginBottom: 8 }}>{spin ? 'Lot de la roue' : 'Votre lot'}</div>
+      <div style={{ fontSize: 17, fontWeight: 900, lineHeight: 1.2, marginBottom: 6 }}>{spin ? 'Lot de la roue' : 'Votre lot'}</div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
         {lots.map((l, k) => <button key={l.id} type="button" data-lot-onglet={k} style={puce(l.id === lot.id)} onClick={() => { setLotI(k); setVolet(0) }}>{nom(l, k)}</button>)}
         {lots.length < maxLots && <button type="button" data-lot-ajout style={{ ...puce(false), color: BLEU }} onClick={() => { setLots(ls => ls.concat([lotVide()])); setLotI(lots.length); setVolet(0) }}>+ Lot</button>}
       </div>
-      <TicketApercu lot={lot} mode={mode} commerce={commerce} logoUrl={logoUrl} vide={lotNeuf} />
-      <div role="tablist" aria-label="Volets du lot" style={{ display: 'flex', gap: 6, margin: '10px 0' }}>
+      <TicketApercu lot={lot} mode={mode} commerce={commerce} logoUrl={logoUrl} vide={lotNeuf} compact pied={false} />
+      <div role="tablist" aria-label="Volets du lot" style={{ display: 'flex', gap: 6, margin: '6px 0' }}>
         {volets.map((t, k) => <button key={t} type="button" role="tab" aria-selected={volet === k} data-volet={k} style={{ ...puce(volet === k), flex: 1, padding: '0 6px' }} onClick={() => setVolet(k)}>{t}</button>)}
       </div>
 
       {volet === 0 && (
         <div data-volet-ecran="quoi">
           <Champ l="Intitulé du produit"><input data-lot-nom style={IN} value={lot.nom} onChange={e => maj({ nom: e.target.value })} placeholder="Ex. Un café offert" /></Champ>
-          <Champ l="Conditions d’utilisation"><textarea data-lot-cond style={{ ...IN, minHeight: 64, resize: 'none' }} value={lot.conditions} onChange={e => maj({ conditions: e.target.value })} placeholder="Ex. Un café offert pour un bagel acheté" /></Champ>
+          <Champ l="Conditions d’utilisation"><textarea data-lot-cond style={{ ...IN, minHeight: 40, height: 48, resize: 'none' }} value={lot.conditions} onChange={e => maj({ conditions: e.target.value })} placeholder="Ex. Un café offert pour un bagel acheté" /></Champ>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            {CONDITIONS_TYPE.map(c => <button key={c} type="button" data-condition-type style={{ ...puce(false), fontSize: 12.5, background: '#F1F5FB' }} onClick={() => maj({ conditions: lot.conditions.trim() ? `${lot.conditions.trim()}. ${c}` : c })}>{c}</button>)}
+            {CONDITIONS_TYPE.map(c => <button key={c} type="button" data-condition-type style={{ ...puce(false), fontSize: 12, padding: '0 10px', minHeight: 34, height: 34, background: '#F1F5FB' }} onClick={() => maj({ conditions: lot.conditions.trim() ? `${lot.conditions.trim()}. ${c}` : c })}>{c}</button>)}
           </div>
         </div>
       )}
@@ -156,7 +156,7 @@ export default function LotsEcran({ lots, setLots, lotI, setLotI, mode, spin, nb
       {volet === 1 && (
         <div data-volet-ecran="combien">
           <span style={LAB}>Cessible à un tiers</span>
-          <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
+          <div style={{ display: 'flex', gap: 6, marginBottom: 4 }}>
             <button type="button" data-cessible="oui" style={{ ...puce(lot.cessible), flex: 1 }} onClick={() => maj({ cessible: true })}>Oui</button>
             <button type="button" data-cessible="non" style={{ ...puce(!lot.cessible), flex: 1 }} onClick={() => maj({ cessible: false })}>Non</button>
           </div>

@@ -6,6 +6,8 @@
  */
 import { supabase, supabaseVivant } from './supabase'
 import { geocoderAdresse } from './geocodage'
+import { ouvertAuxInscriptions } from './nds'
+import { aujourdhuiParis } from './etatAnimation'
 import type { SuperOuvert } from '@/components/creation/ParcoursCreation'
 
 type Ligne = SuperOuvert & { events: string[] | null; lieu?: string | null }
@@ -18,7 +20,9 @@ export async function chargerSupersOuverts(opts: { geocoder?: boolean } = {}): P
   const { data: ses } = await db.from('super_events').select('*')
     .neq('id', 'se-master-superevent').not('status', 'in', '("past","pending")').order('date_d', { ascending: false })
   /* Les super events de test (recette automatique, `se-test-*`) ne sont jamais proposés aux commerçants. */
-  const lignes = ((ses ?? []) as Ligne[]).filter(s => String(s.id).indexOf('se-test-') !== 0)
+  /* 13/12 : ni demo, ni passe (date_f < aujourd'hui) : un seul super event ouvert = presélectionné, sans écran de choix. */
+  const auj = aujourdhuiParis()
+  const lignes = ((ses ?? []) as Ligne[]).filter(s => String(s.id).indexOf('se-test-') !== 0 && ouvertAuxInscriptions(s, auj))
   const premieres = lignes.map(s => (s.events ?? [])[0]).filter(Boolean) as string[]
   const { data: stationsRes } = premieres.length
     ? await db.from('events').select('id,adresse,lat,lng').in('id', premieres)

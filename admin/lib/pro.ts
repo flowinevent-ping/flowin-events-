@@ -150,6 +150,7 @@ export async function creerAnimation(params: CreationAnimation): Promise<{ ok: b
     /* 20/11 (E2E prod) : sans paiement a declarer, l'animation est EN LIGNE (cf. Configurateur PAIEMENT_ACTIF=false).
        'upcoming' sans date la rendait injouable (« pas encore commencee ») alors que l'ecran annoncait « Votre jeu est en ligne ».
        Date de debut dans le futur : 'upcoming' (etatAnimation la garde fermee jusqu'au jour J). */
+    couleur: '#1B3A5C', /* 13/12 : bleu de la charte par defaut (jamais le violet) */
     status: params.paiement ? 'pending' : (params.dateD && params.dateD.slice(0, 10) > aujourdhuiParis() ? 'upcoming' : 'live'),
     date_d: params.dateD,
     date_f: params.dateF,
@@ -360,4 +361,13 @@ export async function enregistrerDemandeSuperEvent(d: {
   })
   if (error) { console.error('[enregistrerDemandeSuperEvent]', error.message); return { ok: false, error: error.message } }
   return { ok: true }
+}
+
+/** 13/12 : delai de retour du quiz Flowin tel que CHOISI par le pro (jamais un delai fixe). Vide si inconnu. */
+export function retourQuizFlowin(delai: string | null | undefined): string {
+  const d = String(delai || '').toLowerCase()
+  if (!d) return 'retour sous 1 semaine'
+  if (d.indexOf('urgent') >= 0) return 'retour en urgence'
+  if (d.indexOf('date') >= 0) return 'retour à la date que vous avez indiquée'
+  return `retour ${d.replace(/^sous/, 'sous')}`
 }
