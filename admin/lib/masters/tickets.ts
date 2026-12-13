@@ -15,6 +15,7 @@
  */
 import { supabase } from '@/lib/supabase'
 import { rpcAbsente } from '../rpcRepli'
+import { chargerMesLots, type MonLot } from '../mesLots'
 import type { GroupeTickets, ResultatVue, TicketLigne } from './engine'
 
 export interface ResultatRow {
@@ -46,7 +47,7 @@ function tirageAVenir(cfg: Record<string, unknown> | null): string {
 }
 
 /** Composition pure (testable) : participations + evenements + resultats -> groupes par commerce. */
-export function composerGroupes(parts: PartRow[], evs: EvRow[], supers: Record<string, string>, res: ResultatRow[], dispo: boolean): GroupeTickets[] {
+export function composerGroupes(parts: PartRow[], evs: EvRow[], supers: Record<string, string>, res: ResultatRow[], dispo: boolean, lotsGagnes: MonLot[] = []): GroupeTickets[] {
   const evMap: Record<string, EvRow> = {}
   evs.forEach(e => { evMap[e.id] = e })
   const groupes: Record<string, GroupeTickets & { _t: number }> = {}
@@ -66,7 +67,10 @@ export function composerGroupes(parts: PartRow[], evs: EvRow[], supers: Record<s
     const concerne = res.filter(r => (r.event_id === p.event_id) || (!r.event_id && r.super_event_id && ev && r.super_event_id === ev.super_event_id))
       .filter(r => new Date(r.tirage_le).getTime() >= new Date(p.created_at).getTime())
       .sort((a, b) => new Date(a.tirage_le).getTime() - new Date(b.tirage_le).getTime())[0]
-    const statut: TicketLigne['statut'] = !dispo ? 'inconnu' : concerne ? concerne.statut : 'attente'
+    /* 13/12 (recette) : un gain immédiat n'est pas un ticket de tirage « en attente » : le lot gagné avec ce ticket le dit. */
+    const lotGagne = lotsGagnes.find(l => !!l.ticketCode && l.ticketCode === p.ticket_code && l.etat !== 'expire')
+    if (lotGagne && lotGagne.token && !(g.lots || []).some(l => l.token === lotGagne.token)) g.lots = (g.lots || []).concat({ nom: lotGagne.lot, token: lotGagne.token })
+    const statut: TicketLigne['statut'] = lotGagne ? 'gagne' : !dispo ? 'inconnu' : concerne ? concerne.statut : 'attente'
     if (concerne) g.tirageDate = dateFr(concerne.tirage_le) || g.tirageDate
     if (concerne && concerne.statut === 'gagne' && concerne.lot_nom && !(g.lots || []).some(l => l.nom === concerne.lot_nom)) g.lots = (g.lots || []).concat({ nom: concerne.lot_nom, token: concerne.retrait_token || undefined })
     g._t = Math.max(g._t, new Date(p.created_at).getTime())
@@ -99,7 +103,8 @@ export async function chargerMesTickets(joueurId: string): Promise<{ groupes: Gr
     if (error) dispo = false
     else resultats = (data ?? []) as ResultatRow[]
   } catch { dispo = false }
-  return { groupes: composerGroupes(parts, evs, supers, resultats, dispo), resultats, dispo }
+  const lotsGagnes = await chargerMesLots(joueurId).catch(() => [] as MonLot[])
+  return { groupes: composerGroupes(parts, evs, supers, resultats, dispo, lotsGagnes), resultats, dispo }
 }
 
 /** Resultats pas encore vus (serveur ET navigateur). */

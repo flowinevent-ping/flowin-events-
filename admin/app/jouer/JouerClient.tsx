@@ -186,11 +186,17 @@ export default function JouerClient(p: Props) {
     function chargerProfil(apresChargement?: () => void) {
       if (!joueurLocal) return
       chargerMesTickets(joueurLocal.id).then(d => {
+        /* 13/12 (recette) : réafficher le profil relançait ce chargement sans fin (12 appels en 5 s). On ne réaffiche
+           que si les données ont changé. */
+        let sig = ''
+        try { sig = JSON.stringify([d.groupes, d.resultats.map(x => x.id + ':' + x.statut)]) } catch { /* rien */ }
+        const inchange = !!sig && sig === (r as unknown as { _sigTickets?: string })._sigTickets
+        ;(r as unknown as { _sigTickets?: string })._sigTickets = sig
         r.mesTickets = d.groupes
         file.current = nonVus(d.resultats)
         reglePastille(file.current.length)
         if (apresChargement) apresChargement()
-        else if (courant.current === 'c-profil') montrer('c-profil', true)
+        else if (courant.current === 'c-profil') { if (!inchange) montrer('c-profil', true) }
         else { const pa = host!.querySelector('.nav a:last-child') as HTMLElement | null; if (pa && !pa.querySelector('.pastille') && file.current.length) pa.insertAdjacentHTML('beforeend', '<span class="pastille">' + file.current.length + '</span>') }
       }).catch(() => { /* mode degrade : ancien affichage */ })
     }
@@ -718,6 +724,8 @@ export default function JouerClient(p: Props) {
       dernierEmail = em
       lookupJoueurByEmail(em, p.evId).then(j => {
         if (!j || courant.current !== 'c-inscription') return
+        /* 13/12 (recette) : déjà joué aujourd'hui dans ce commerce : on le dit tout de suite, pas après tout le formulaire. */
+        if (j.alreadyPlayed && !p.demo && !p.apercu) { if (j.ticket) r.ticket = j.ticket; montrer('c-demain'); return }
         const f = lireForm()
         const m = { prenom: f.prenom || j.prenom || '', nom: f.nom || j.nom || '', email: f.email, tel: f.tel || j.tel || '', cp: f.cp || j.cp || '', age: f.age || j.age || '', genre: f.genre || j.genre || '', src: f.src }
         r.profil = m
