@@ -11,6 +11,7 @@ import TablesMobiles from '@/components/dashboard/TablesMobiles'
 import { lireDroitsPro, peutOuvrirNouvelle, DROITS_DEFAUT, type DroitsPro } from '@/lib/droitsPro'
 import { CHARTE_PRO, POLICE_PRO, VARIABLES_CSS, VARIABLES_PRO_CSS } from '@/lib/charte'
 import '@/styles/sa-kanban.css'
+import { PAIEMENT_ACTIF } from '@/lib/reglement'
 
 /**
  * Coquille brandee de l'espace Pro (identite Flowin Pro de la maquette validee).
@@ -120,7 +121,9 @@ export default function ProShell({ proName, proId, active, children }: { proName
         erreur = !!r.error
       }
       if (fini) return
-      setAcces(!erreur && d?.onboarding_source === 'premiere-fois' && (d?.statut ?? '') === 'en_attente' ? 'bloque' : 'ok')
+      /* 13/12 (Romain) : plus de validation manuelle par Flowin. L'espace s'ouvre tout de suite ; le blocage ne revient
+         que quand le paiement par carte sera branché (PAIEMENT_ACTIF), validé alors automatiquement. */
+      setAcces(PAIEMENT_ACTIF && !erreur && d?.onboarding_source === 'premiere-fois' && (d?.statut ?? '') === 'en_attente' ? 'bloque' : 'ok')
     })()
     return () => { fini = true }
   }, [proId])

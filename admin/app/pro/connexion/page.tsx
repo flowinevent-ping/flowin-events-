@@ -1,5 +1,6 @@
 'use client'
 import ChampMotDePasse from '@/components/ChampMotDePasse'
+import { PAIEMENT_ACTIF } from '@/lib/reglement'
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -44,7 +45,7 @@ export default function ConnexionProPage() {
       setEtat('error')
       return
     }
-    if (pro.statut === 'en_attente') { setEtat('attente'); return }
+    if (PAIEMENT_ACTIF && pro.statut === 'en_attente') { setEtat('attente'); return }
     if (pro.statut === 'refuse') { setEtat('refuse'); return }
 
     router.push(`/pro?pro=${encodeURIComponent(pro.id)}`)

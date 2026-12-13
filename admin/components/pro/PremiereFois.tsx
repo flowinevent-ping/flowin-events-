@@ -538,7 +538,7 @@ export default function PremiereFois() {
           <div className="pf-corps pf-fin">
             <Celebration />
             <h1 className="pf-h2">Compte créé{perso.prenom ? `, ${perso.prenom}` : ''}</h1>
-            <p className="pf-sous">Il reste à régler votre jeu. Flowin valide votre fiche en parallèle.</p>
+            <p className="pf-sous">Votre espace est prêt : créez votre jeu, c’est gratuit pour démarrer.</p>
             {!fin.session && <div className="pf-info">Un email de confirmation vient de vous être envoyé à <b>{f.email}</b>. Cliquez sur le lien qu’il contient, puis connectez-vous.</div>}
             {fin.degrade && <div className="pf-aide">Certaines informations seront à compléter dans votre profil.</div>}
           </div>
