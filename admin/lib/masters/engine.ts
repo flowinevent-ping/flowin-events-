@@ -426,7 +426,7 @@ function rappelsLigne(): string {
 function creerCompteCarte(): string {
   return '<div class="card autres a-rise" data-creer-compte style="--d:.65s"><span class="ai">' + icon('user', 24) + '</span><div style="flex:1;min-width:0"><b>Retrouve tes tickets et tes lots sur ton compte</b>' +
     '<small>Un lien reçu par e-mail ouvre ton espace, sans mot de passe à retenir.</small>' +
-    '<button class="btn" style="margin-top:10px;min-height:46px;font-size:15px" data-go="c-connexion">Créer mon compte</button></div></div>'
+    '<a class="btn" style="margin-top:10px;min-height:46px;font-size:15px;display:flex;align-items:center;justify-content:center;text-decoration:none" href="/moi">Créer mon compte</a></div></div>'
 }
 function autresCommerces(v: VueMaster): string {
   const nb = v.demo ? 0 : Math.max(0, v.commerces.length - 1)

@@ -88,13 +88,17 @@ export const urlDuQr = (q: QrTrace, eventId: string, module: string | null | und
   q.code_court ? lienPermanent(q.code_court) : lienAncien(eventId, module, q.source_qr)
 export const estPermanent = (q: QrTrace): boolean => !!q.code_court
 
-/** Les 3 QR donnes a la fin de la creation, corriges selon la convention :
- *  le QR reseaux est DIGITAL (`reseaux-instagram`, plus `instagram`). */
+/** Les 2 QR donnes a la creation (13/12/2026) : un QR digital et un QR « autre support » avec lien de suivi.
+ *  Ils sont enregistres a la creation de l'animation (creerQrsParDefaut), jamais a la simple consultation.
+ *  Un event ancien SANS aucun QR en base les voit ici (non enregistres, lien toujours valide). */
 export const QR_PAR_DEFAUT: QrTrace[] = [
-  { id: null, nom: 'En magasin', support: 'Vitrine / comptoir', type: 'physique', source_qr: 'magasin', publie: true, parDefaut: true },
   { id: null, nom: 'Réseaux sociaux', support: 'Instagram', type: 'digital', source_qr: 'reseaux-instagram', publie: true, parDefaut: true },
-  { id: null, nom: 'Tracking', support: 'Affiche', type: 'physique', source_qr: 'tracking', publie: true, parDefaut: true },
+  { id: null, nom: 'Autre support', support: 'Autre', type: 'physique', source_qr: 'tracking', publie: true, parDefaut: true },
 ]
+/** Slugs deja utilises par d'anciens defauts : jamais reattribues a un QR cree par le pro (statistiques des QR imprimes). */
+const SLUGS_RESERVES = ['magasin', 'reseaux-instagram', 'tracking']
+/** Noms des anciens QR par defaut, pour les statistiques. */
+const NOMS_ANCIENS: QrTrace[] = [{ id: null, nom: 'En magasin', support: 'Vitrine / comptoir', type: 'physique', source_qr: 'magasin', publie: true, parDefaut: true }]
 
 export const estDigital = (source: string | null | undefined) => !!source && source.indexOf('reseaux-') === 0
 
@@ -113,7 +117,7 @@ export function slugQr(nom: string, support: string, type: TypeQr, existants: st
   } else if (base.indexOf('reseaux-') === 0) {
     base = base.slice(8) || 'qr' /* un physique ne doit jamais etre lu comme digital */
   }
-  const pris = existants.concat(QR_PAR_DEFAUT.map(q => q.source_qr))
+  const pris = existants.concat(SLUGS_RESERVES)
   let s = base, n = 2
   while (pris.indexOf(s) >= 0) { s = base + '-' + n; n++ }
   return s
@@ -132,19 +136,6 @@ export async function fetchQrTraces(eventId: string): Promise<QrTrace[]> {
   return ((data ?? []) as LigneQr[]).map(versQrTrace)
 }
 
-/** Cree en base (sans doublon) les 3 QR par defaut d'une animation pour qu'ils aient un code
- *  permanent : RPC qr_assurer_defauts (sql/08). Silencieux si le SQL n'est pas applique. Retourne
- *  true quand la liste doit etre rechargee. */
-export async function assurerQrParDefaut(eventId: string, qrs: QrTrace[]): Promise<boolean> {
-  /* Ne rien ecrire en simple consultation tant que le SQL 08 n'est pas applique : on le
-     detecte par la presence de la colonne (une ligne portant code_court) ou en sondant. */
-  const sonde = await supabase.from('qr_stations').select('code_court').limit(1)
-  if (sonde.error) return false
-  if (QR_PAR_DEFAUT.every(d => qrs.some(q => q.source_qr === d.source_qr && q.code_court))) return false
-  const r = await supabase.rpc('qr_assurer_defauts', { p_event_id: eventId })
-  return !r.error
-}
-
 export type ResultatChangementJeu = { ok: boolean; erreur?: string }
 
 /** Change le jeu derriere TOUS les QR de l'animation (module + master ensemble) : le QR imprime ne
@@ -157,16 +148,16 @@ export async function changerJeuStation(eventId: string, jeu: string): Promise<R
   return { ok: false, erreur: m }
 }
 
-/** QR enregistres + QR par defaut absents de la base (fusion par slug). */
+/** QR enregistres ; sans aucun QR en base (event ancien), les 2 QR par defaut non enregistres. */
 export function avecDefauts(qrs: QrTrace[]): QrTrace[] {
-  const vus = qrs.map(q => q.source_qr)
-  return QR_PAR_DEFAUT.filter(d => vus.indexOf(d.source_qr) < 0).concat(qrs)
+  /* 13/12 : les defauts ne sont montres que pour un event ancien sans AUCUN QR en base (archives comprises). */
+  return qrs.length ? qrs : QR_PAR_DEFAUT.slice()
 }
 
 /** Cree un QR publie immediatement. Retourne le QR cree, ou une erreur. */
-export async function creerQrTrace(eventId: string, p: { nom: string; support: string; type: TypeQr }, existants: string[]): Promise<{ qr: QrTrace | null; erreur?: string }> {
+export async function creerQrTrace(eventId: string, p: { nom: string; support: string; type: TypeQr; source?: string }, existants: string[]): Promise<{ qr: QrTrace | null; erreur?: string }> {
   const nom = p.nom.trim() || p.support
-  const source_qr = slugQr(nom, p.support, p.type, existants)
+  const source_qr = p.source && existants.indexOf(p.source) < 0 ? p.source : slugQr(nom, p.support, p.type, existants)
   const base = { event_id: eventId, nom, source_qr, publie: true }
   let r = await supabase.from('qr_stations').insert({ ...base, support: p.support, type_qr: p.type }).select('*').single()
   /* Colonnes support/type_qr pas encore creees (SQL non applique) : on
@@ -177,6 +168,24 @@ export async function creerQrTrace(eventId: string, p: { nom: string; support: s
   if (r.error || !r.data) return { qr: null, erreur: r.error?.message ?? 'QR non enregistré' }
   const qr = versQrTrace(r.data as LigneQr)
   return { qr: { ...qr, support: qr.support ?? p.support, type: p.type } }
+}
+
+/** Cree les 2 QR par defaut d'une nouvelle animation (un digital, un « autre support » avec lien de suivi). Jamais de doublon :
+ *  les slugs sont fixes et la base refuse un second (event_id, source_qr). Retourne les QR enregistres. */
+export async function creerQrsParDefaut(eventId: string): Promise<{ qrs: QrTrace[]; erreurs: number }> {
+  const qrs: QrTrace[] = []
+  let erreurs = 0
+  for (const d of QR_PAR_DEFAUT) {
+    const r = await creerQrTrace(eventId, { nom: d.nom, support: d.support || d.nom, type: d.type, source: d.source_qr }, qrs.map(x => x.source_qr))
+    if (r.qr) qrs.push(r.qr); else erreurs++
+  }
+  return { qrs, erreurs }
+}
+
+/** Support propose pour un intitule saisi : celui dont le mot figure dans le nom, sinon « Autre ». */
+export function supportPourNom(nom: string): string {
+  const p = pictoDuSupport('', nom)
+  return SUPPORTS_QR.find(s => s.p === p)?.v ?? 'Autre'
 }
 
 export async function renommerQrTrace(id: string, nom: string): Promise<boolean> {
@@ -233,7 +242,7 @@ export async function fetchStatsQr(eventIds: string[]): Promise<StatQr[]> {
   if (!rpc.error && Array.isArray(rpc.data)) {
     const { data: qrsRows } = await supabase.from('qr_stations').select('*').in('event_id', eventIds)
     const noms = new Map<string, QrTrace>()
-    QR_PAR_DEFAUT.forEach(q => noms.set(q.source_qr, q))
+    NOMS_ANCIENS.concat(QR_PAR_DEFAUT).forEach(q => noms.set(q.source_qr, q))
     ;((qrsRows ?? []) as LigneQr[]).forEach(r => noms.set(r.source_qr, versQrTrace(r)))
     const rows = (rpc.data as { source: string | null; flashs: number; parties: number; joueurs: number }[]).slice()
     /* Les QR enregistres apparaissent meme a zero (le pro voit qu'ils existent). */
@@ -258,7 +267,7 @@ export async function fetchStatsQr(eventIds: string[]): Promise<StatQr[]> {
     supabase.from('participations').select('source_qr,joueur_id').in('event_id', eventIds).limit(20000),
   ])
   const noms = new Map<string, QrTrace>()
-  QR_PAR_DEFAUT.forEach(q => noms.set(q.source_qr, q))
+  NOMS_ANCIENS.concat(QR_PAR_DEFAUT).forEach(q => noms.set(q.source_qr, q))
   ;((qrRes.data ?? []) as LigneQr[]).forEach(r => noms.set(r.source_qr, versQrTrace(r)))
   const m = new Map<string, { flashs: number; parties: number; joueurs: Set<string> }>()
   const cle = (s: string | null | undefined) => {

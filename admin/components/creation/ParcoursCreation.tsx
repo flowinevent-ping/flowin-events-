@@ -779,7 +779,7 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
       if (!sa) {
         /* Point GPS calculé depuis l'adresse dès l'envoi : la station apparaît sur la carte sans intervention de Flowin. */
         const coordsPro = rejoindre3 && persona === 'commerce'
-          ? (pointManuel ?? stationGeo ?? await geocoderAdresse(ligne.adresse, ligne.code_postal, ligne.ville).catch(() => null) ?? (se && se.lat != null && se.lng != null ? { lat: se.lat, lng: se.lng } : null))
+          ? (pointManuel ?? stationGeo ?? await geocoderAdresse(ligne.adresse, ligne.code_postal, ligne.ville).catch(() => null) ?? await geocoderAdresse(null, ligne.code_postal, ligne.ville).catch(() => null) ?? (se && se.lat != null && se.lng != null ? { lat: Number(se.lat), lng: Number(se.lng) } : null))
           : null
         let { error } = await supabase.from('demandes_rattachement_super_event').insert({ ...ligne, ...extras, ...(coordsPro ? { lat: coordsPro.lat, lng: coordsPro.lng } : {}) })
         /* sql/13 pas encore applique : colonnes inconnues -> meme demande sans elles (le pack reste dans `offre`). */

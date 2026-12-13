@@ -49,7 +49,7 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
      nulle part tant que le SA n a pas valide (audit UX 21/10, Romain). Une
      fois validee, event_id est rempli et l operation apparait via opsSE
      ci-dessus -- on exclut donc 'validee' pour ne pas doublonner. */
-  const demandesBrutes = proId
+  const demandes = proId
     ? (await supabase
         .from('demandes_rattachement_super_event')
         .select('id,super_event_id,statut,created_at,note_sa')
@@ -57,12 +57,12 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
         .neq('statut', 'validee')
         .order('created_at', { ascending: false })).data ?? []
     : []
-  /* 13/12 : une demande restee « en_attente » pour un super event ou le pro a deja sa station n'a plus rien a dire. */
-  const demandes = demandesBrutes.filter(d => d.statut === 'refusee' || !opsSE.some(o => o.id === d.super_event_id && o.stations.length > 0))
+  /* 13/12 : une demande « en attente » d'un super event où le pro a déjà sa station (activée tout de suite) n'est plus à afficher. */
+  const demandesEnAttente = demandes.filter(d => !opsSE.some(o => o.id === d.super_event_id && o.stations.length > 0))
   const nomSuper = (id: string) => (supersRes ?? []).find(s => s.id === id)?.nom ?? id
-  const blocDemandes = demandes.length > 0 && (
+  const blocDemandes = demandesEnAttente.length > 0 && (
     <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
-      {demandes.map(d => (
+      {demandesEnAttente.map(d => (
         <div key={d.id} style={{ ...CARD, margin: 0, padding: '12px 16px', borderLeft: `3px solid ${d.statut === 'refusee' ? '#C23B3B' : '#C2410C'}` }}>
           <div style={{ fontWeight: 800, fontSize: 13.5 }}>
             {d.statut === 'refusee' ? '✕ Demande refusée — ' : 'Demande enregistrée — '}{nomSuper(d.super_event_id)}
@@ -86,7 +86,7 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
         <h1 style={H1}>Mes super events</h1>
         <div style={{ ...SUB, marginBottom: 16 }}>Les animations collectives auxquelles vous participez. Ouvrez-en une pour voir le bilan de vos stations.</div>
         {blocDemandes}
-        {opsSE.length === 0 && demandes.length === 0 && <div style={{ ...CARD, fontSize: 13, ...MUTED }}>Vous ne participez à aucun super event.</div>}
+        {opsSE.length === 0 && demandesEnAttente.length === 0 && <div style={{ ...CARD, fontSize: 13, ...MUTED }}>Vous ne participez à aucun super event.</div>}
         {opsSE.map(op => (
           <BlocOperation key={op.cle} op={op} droite={
             <Link href={`/pro/super${qp}&se=${encodeURIComponent(op.id)}`} style={{ color: ACC, fontWeight: 800, fontSize: 13, textDecoration: 'none' }}>Voir le bilan →</Link>
