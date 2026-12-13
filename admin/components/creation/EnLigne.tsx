@@ -12,6 +12,7 @@ import { BTN, BTN2, MUTED } from '@/lib/proui'
 import { qrFlowinPng, qrFlowinSvg } from '@/lib/qrLogo'
 import { ouvrirAfficheA4, lirePersoAffiche } from '@/lib/afficheQr'
 import { PersonnaliserAffiche } from '@/components/operations/QrTraces'
+import { aujourdhuiParis, libelleDateFr } from '@/lib/etatAnimation'
 
 export type QrFin = { nom: string; support: string; code: string | null; url: string }
 
@@ -58,7 +59,7 @@ export function Celebration() {
   )
 }
 
-export default function EnLigne({ commerce, qrs, lienEspace, info, quizFlowin, eventId, logoUrl }: { commerce: string; qrs: QrFin[]; lienEspace: string; info: string; quizFlowin: boolean; eventId?: string; logoUrl?: string | null }) {
+export default function EnLigne({ commerce, qrs, lienEspace, lienDiffusion, debut, info, quizFlowin, eventId, logoUrl }: { commerce: string; qrs: QrFin[]; lienEspace: string; lienDiffusion?: string; /** AAAA-MM-JJ : si dans le futur, le jeu est programme. */ debut?: string; info: string; quizFlowin: boolean; eventId?: string; logoUrl?: string | null }) {
   const [perso, setPerso] = useState(false)
   const [k, setK] = useState(0)
   const sel = qrs[Math.min(k, qrs.length - 1)]
@@ -95,7 +96,7 @@ export default function EnLigne({ commerce, qrs, lienEspace, info, quizFlowin, e
     <div data-ecran="valide" style={{ textAlign: 'center' }}>
       <Celebration />
       <div style={{ fontSize: 22, fontWeight: 900 }}>C’est en ligne</div>
-      <div style={{ fontSize: 13.5, ...MUTED, marginTop: 4 }}>Vos clients peuvent jouer.{quizFlowin ? ' Votre quiz : retour sous 72 h.' : ''}</div>
+      <div style={{ fontSize: 13.5, ...MUTED, marginTop: 4 }}>{debut && debut > aujourdhuiParis() ? `Votre jeu démarre le ${libelleDateFr(debut)}.` : 'Vos clients peuvent jouer.'}{quizFlowin ? ' Votre quiz : retour sous 72 h.' : ''}</div>
       {sel && perso && eventId && (
         <div data-affiche-perso style={{ marginTop: 12 }}>
           <PersonnaliserAffiche eventId={eventId} commerce={commerce} logoUrl={logoUrl ?? null} />
@@ -129,6 +130,7 @@ export default function EnLigne({ commerce, qrs, lienEspace, info, quizFlowin, e
       )}
       {msg && <div role="status" style={{ fontSize: 13, color: msg === 'Lien copié.' ? VERT_OK : '#B45309', fontWeight: 700, marginTop: 8 }}>{msg}</div>}
       {info && <div style={{ fontSize: 13, color: '#B45309', fontWeight: 700, marginTop: 8 }}>{info}</div>}
+      {lienDiffusion && <a data-qr-diffusion href={lienDiffusion} style={{ ...BTN2, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 48, textDecoration: 'none', marginTop: 8 }}>QR et diffusion</a>}
       <a data-espace href={lienEspace} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 48, marginTop: 8, fontSize: 14.5, fontWeight: 800, color: BLEU, textDecoration: 'none' }}>Mon espace pro</a>
     </div>
   )
