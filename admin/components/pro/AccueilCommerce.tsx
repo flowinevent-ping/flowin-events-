@@ -20,7 +20,7 @@ import { IcoModule, Ico } from '@/lib/proicons'
 import CarrouselOrange, { Bientot, EtiquetteDemo, carteBlanche, boutonOrange, ORANGE, BLEU, VERT, GRIS, ENCRE, type EcranOrange } from '@/components/pro/CarrouselOrange'
 
 type Statut3 = 'Demandé' | 'Accepté' | 'En cours'
-interface LigneAnim { cle: string; nom: string; jeu: string; module: string; enLigne: boolean; statut: string; flashs: number | null; href: string; hrefQr?: string }
+interface LigneAnim { cle: string; nom: string; jeu: string; module: string; enLigne: boolean; statut: string; flashs: number | null; href: string; hrefQr?: string; quiz?: string }
 interface LigneSE { cle: string; nom: string; dates: string; statut: Statut3; flashs: number | null; href: string }
 interface LigneLot { id: string; lot: string; prenom: string; code: string; valable: string }
 
@@ -37,6 +37,13 @@ async function flashsDuJour(op: DonneesOperation): Promise<number | null> {
     }
     return total
   } catch { return null }
+}
+
+/** Statut de la demande « Flowin rédige mon quiz » (cfg.quizFlowin.statut), visible par le pro ; rien si aucune demande. */
+function libelleQuizFlowin(cfg: unknown): string | undefined {
+  const st = ((cfg as { quizFlowin?: { statut?: string } } | null | undefined)?.quizFlowin?.statut || '').toLowerCase()
+  if (!st) return undefined
+  return /pret|prêt|livre|livré|fait|termine|terminé/.test(st) ? 'Quiz prêt' : 'Quiz demandé à Flowin : retour sous 72 h'
 }
 
 function joursRestants(iso: string | null | undefined): string {
@@ -89,7 +96,7 @@ export default function AccueilCommerce({ proId, proNom, operations, peutCreer, 
     ]
     return ops.filter(o => o.type === 'event').map(o => ({
       cle: o.cle, nom: o.nom, jeu: libelleModule(o.stations[0]?.module), module: o.stations[0]?.module || 'quiz',
-      enLigne: o.status === 'live', statut: o.status === 'live' ? 'En ligne' : libelleStatut(o.status), flashs: flashs[o.cle] ?? null, href: lien(o.cle), hrefQr: `${lien(o.cle)}&onglet=diffusion`,
+      enLigne: o.status === 'live', statut: o.status === 'live' ? 'En ligne' : libelleStatut(o.status), flashs: flashs[o.cle] ?? null, href: lien(o.cle), hrefQr: `${lien(o.cle)}&onglet=diffusion`, quiz: libelleQuizFlowin(o.stations[0]?.cfg),
     }))
   }, [demo, ops, flashs]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -156,6 +163,7 @@ export default function AccueilCommerce({ proId, proNom, operations, peutCreer, 
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <b style={{ display: 'block', fontSize: 16, overflowWrap: 'anywhere' }}>{a.nom}</b>
                   <span style={{ display: 'block', fontSize: 13, color: GRIS }}>{a.jeu}</span>
+                  {a.quiz && <span data-quiz-flowin style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: BLEU }}>{a.quiz}</span>}
                   <span style={{ display: 'inline-block', fontSize: 12.5, fontWeight: 800, borderRadius: 99, padding: '1px 9px', background: a.enLigne ? '#E3F3EC' : '#EEF1F5', color: a.enLigne ? VERT : GRIS }}>{a.statut}</span>
                 </span>
                 <span style={{ flex: 'none', textAlign: 'right', fontWeight: 900, fontSize: 22 }}>{a.flashs === null ? '…' : a.flashs}<small style={{ display: 'block', fontSize: 12.5, color: GRIS, fontWeight: 700 }}>flashs</small></span>

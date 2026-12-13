@@ -25,6 +25,7 @@ import { lienAncien } from '@/lib/qrPermalien'
 import { qrFlowinPng, qrFlowinSvg } from '@/lib/qrLogo'
 import { ouvrirAfficheA4, lirePersoAffiche, ecrirePersoAffiche, COULEURS_AFFICHE, TEXTES_AFFICHE, TEXTE_AFFICHE_MAX, type PersoAffiche } from '@/lib/afficheQr'
 import { supabase } from '@/lib/supabase'
+import { enregistrerDemandeKit } from '@/lib/pro'
 import { libelleModule } from '@/lib/operations'
 import { PictoSupport, PictoQr } from './PictoSupport'
 
@@ -165,6 +166,34 @@ export function PersonnaliserAffiche({ eventId, commerce, logoUrl, onChange }: {
   )
 }
 
+/** « Recevoir le kit imprimé » (13/12) : UNE ligne, apres la mise en ligne. Un appui = une demande a Flowin (file crm_retours, aucun envoi externe),
+ *  avec les coordonnees du profil ; une seule demande par ecran. */
+function KitImprime({ eventId, titre }: { eventId: string; titre: string }) {
+  const [etat, setEtat] = useState<'' | 'envoi' | 'ok' | 'ko'>('')
+  async function demander() {
+    setEtat('envoi')
+    try {
+      const { data: ev } = await supabase.from('events').select('pro_id').eq('id', eventId).maybeSingle()
+      const proId = (ev as { pro_id?: string } | null)?.pro_id
+      const { data: pro } = proId ? await supabase.from('pros').select('*').eq('id', proId).maybeSingle() : { data: null }
+      const p = (pro ?? {}) as Record<string, string | null>
+      const r = await enregistrerDemandeKit({
+        proId: proId || '', proNom: p.nom || titre, nbBoutiques: 1, contactNom: p.contact || '', contactTel: p.tel || '', contactEmail: p.email || '',
+        siret: p.siret || undefined, adresse: p.adresse || undefined, cp: p.code_postal || undefined, ville: p.ville || undefined, eventId, animationNom: titre,
+      })
+      setEtat(r.ok ? 'ok' : 'ko')
+    } catch { setEtat('ko') }
+  }
+  return (
+    <div data-kit-imprime style={{ marginTop: 8 }}>
+      <button type="button" data-kit-demander style={{ ...btn, minHeight: 44, width: '100%', justifyContent: 'center', fontSize: 14 }} disabled={etat === 'envoi' || etat === 'ok'} onClick={demander}>
+        {etat === 'ok' ? 'Demande envoyée : Flowin vous recontacte' : etat === 'envoi' ? 'Envoi…' : 'Recevoir le kit imprimé'}
+      </button>
+      {etat === 'ko' && <div role="status" style={{ fontSize: 12.5, color: '#B45309', fontWeight: 700, marginTop: 4 }}>Demande non transmise : appelez Flowin au 04 93 59 91 37.</div>}
+    </div>
+  )
+}
+
 /**
  * MES QR (lot 6 B, maquette validée le 24/11/2026) : vue du pro en UN écran. Un QR identifié par support, le nombre de FLASHS
  * de chacun (fetchStatsQr), puis un QR : plein écran, flashs du jour, copier le lien, imprimer l'affiche, « Remplacer ce QR ».
@@ -265,6 +294,7 @@ function MesQr({ eventId, jeu, titre, qrs, tousLesSlugs, onAjouter, onRemplace, 
           ? <div style={{ marginTop: 10 }}><FormulaireQr onAjouter={async q => { await onAjouter(q); setAjout(false) }} occupe={occupe} libelle="Créer le QR" /></div>
           : <button type="button" data-ajouter-support style={{ ...BP, width: '100%', marginTop: 10 }} onClick={() => setAjout(true)}>Ajouter un support</button>}
         {erreur && <div style={{ fontSize: 12.5, color: '#B45309', fontWeight: 700, marginTop: 6 }}>{erreur}</div>}
+        <KitImprime eventId={eventId} titre={titre} />
         <div style={{ fontSize: 12.5, color: MUT, marginTop: 8 }}>{QR_INCLUS} QR inclus · chaque flash est compté pour son support. Un support de plus : tarif à confirmer.</div>
       </div>
     )

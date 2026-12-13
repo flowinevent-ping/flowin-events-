@@ -224,7 +224,16 @@ export default function Configurateur({ pro, banques }: { pro: ProConfigurateur;
     }
     const spin = jeu === 'spin'
     /* Position du commerce pour la carte des commerces participants (jamais inventée : sans résultat, pas de point). */
-    const gps = await geocoderAdresse(adresse.trim(), cp.trim() || null, ville.trim()).catch(() => null)
+    let gps = await geocoderAdresse(adresse.trim(), cp.trim() || null, ville.trim()).catch(() => null)
+    /* 13/12 : geocodage indisponible -> position DEJA enregistree d'une autre animation du meme pro a la meme adresse (donnee reelle, jamais inventee),
+       pour que le commerce reste visible sur la carte. */
+    if (!gps && p.id) {
+      const adr = [adresse.trim(), [cp.trim(), ville.trim()].filter(Boolean).join(' ')].filter(Boolean).join(', ')
+      const { data: anc } = await supabase.from('events').select('lat,lng,adresse').eq('pro_id', p.id).not('lat', 'is', null).not('lng', 'is', null).limit(20)
+      const l = ((anc ?? []) as { lat: number; lng: number; adresse: string | null }[])
+      const m = l.find(x => (x.adresse || '').trim().toLowerCase() === adr.toLowerCase())
+      if (m) gps = { lat: m.lat, lng: m.lng }
+    }
     const lotsEnvoi = lotsOk.map(l => ({
       nom: l.nom.trim(), quantite: Number(l.quantite) || 1, valeur: valeurNombre(l.valeur) ?? undefined, cessible: l.cessible, type: gainImmediat ? 'instantane' as const : 'tirage' as const, conditions: l.conditions.trim(),
       validiteJours: l.validite === 'jours' ? Number(l.jours) || null : null,
@@ -248,7 +257,7 @@ export default function Configurateur({ pro, banques }: { pro: ProConfigurateur;
       lots: lotsEnvoi,
       /* Quiz en gain immédiat : un lot par joueur et par jour tant qu'il en reste (appliquer_regle_gain). */
       regleRecompense: spin ? { mode: 'aleatoire', everyX: 10, probabilite: 15 } : gainImmediat ? { mode: 'aleatoire', everyX: 1, probabilite: 100 } : undefined,
-      lieu: gps ? { lat: gps.lat, lng: gps.lng, adresse: [adresse.trim(), [cp.trim(), ville.trim()].filter(Boolean).join(' ')].filter(Boolean).join(', '), photoUrl: logoUrl } : null,
+      lieu: { lat: gps ? gps.lat : null, lng: gps ? gps.lng : null, adresse: [adresse.trim(), [cp.trim(), ville.trim()].filter(Boolean).join(' ')].filter(Boolean).join(', '), photoUrl: logoUrl },
       diffusionPhysique: false,
       diffusionDigital: true,
       diffusionQrTracking: true,
