@@ -76,6 +76,8 @@ function propre(data: unknown): CommerceCarte[] {
     .filter(c => c && typeof c.lat === 'number' && typeof c.lng === 'number' && isFinite(c.lat) && isFinite(c.lng))
     /* 11/12 : jamais un compte technique (gabarit « Master » du super event) sur une carte. */
     .filter(c => !/\(technique\)|^gabarit/i.test(String(c.nom || '')))
+    /* 13/12 : jamais un compte de recette (nom commençant par TEST) sur la carte publique ; même règle que le Super Admin (estTest). */
+    .filter(c => !/^\s*test\b/i.test(String(c.nom || '')))
     .map(c => ({ ...c, jeux: Array.isArray(c.jeux) ? c.jeux : [], type: (c.type === 'animation' || c.type === 'super_event' || c.type === 'les_deux') ? c.type : 'animation' }))
 }
 
