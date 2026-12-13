@@ -61,3 +61,10 @@
 - 25/07 · Faux constats à ne pas refaire : « Instagram bloque le stockage local » (en réalité les flashs d'avant le 11/07 n'avaient aucun `visiteur_id`) ; « 53 visuels sans source » (convention, pas défaut). Un zéro = rien ne s'est passé OU rien n'a été mesuré : distinguer par la date, jamais par le contexte (HUB 25/07).
 - 27/07 · Valider depuis `dashboard.html` > « VOIR COMME PRO » = valider le simulateur du vieux monolithe, pas l'app. Toujours donner l'URL `/pro/...` exacte (REP27).
 - 27/07 · Romain : « régressions et divergences fréquentes » : avant d'ajouter une fonction, auditer les écrans `/pro/*` non touchés (`/pro/events`, `/entreprise`, `/jeu`, `/crm`, `/lots`, `/tracking`) (REP27).
+
+## Recette prod du 13/12/2026 (compte flowinevent+test-pro-1312, pro `pro-test-boulangerie-grand-jardin`)
+- OK : inscription (signup 200, pros 201, statut en_attente), e-mail de confirmation reçu (objet en anglais), mot de passe oublié bout à bout (recover 200, PUT user 200).
+- BLOQUÉ : compte « premiere-fois » en_attente = tout /pro fermé (« s'ouvre dès votre paiement ») alors que PAIEMENT_ACTIF=false ; il faut une validation SA (statut) avant animation, QR, rejoindre.
+- BUG : /rejoindre ne reconnaît pas le pro connecté (pros.created_at inexistant, 400) ; écran 1 sans champ nom : impasse pour tous.
+- Piège : un nom « TEST ... » donne un id `pro-test-*`, exclu du planning et du Kanban SA par estTest(). La carte publique ne filtre pas TEST.
+- Connecteur Supabase execute_sql refusé ce jour (même en SELECT) : preuve par réseau Playwright. Chromium : executablePath /opt/pw-browsers/chromium-1243/chrome-linux64/chrome.
