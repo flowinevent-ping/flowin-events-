@@ -46,7 +46,7 @@ export interface EtatPartie {
   vitrineVote: boolean
   tombolaNo: string
   after: string | null
-  profil: { prenom?: string; nom?: string; email?: string; tel?: string; cp?: string; age?: string; genre?: string; src?: string } | null
+  profil: { prenom?: string; nom?: string; email?: string; tel?: string; cp?: string; age?: string; ddn?: string; genre?: string; src?: string } | null
   /** Coordonnees validees pour cette partie (audit jeux 17/11) : decide si le parrainage
    *  mene encore aux coordonnees. Avant, la tombola (ticket tire AVANT l'inscription)
    *  restait bloquee sur le parrainage, sans acces au formulaire. */
@@ -323,7 +323,7 @@ S['q-resultat'] = { r: function (v, r) {
       ? '<div class="card reward a-rise" style="--d:1.3s">' + glyph(v.immediat ? v.billet : L('ticket', '1', 'ticket')) + '<div class="tx"><small>' + (v.immediat ? 'Bravo' : 'Tu gagnes') + '</small><b>' + (v.immediat ? 'Ton gain t\'attend' : '1 ticket pour le tirage') + '</b>' + (v.immediat ? '' : '<span>Tirage le ' + txt(v.tirage) + '</span>') + '</div></div>'
       : '<div class="card reward a-rise" style="--d:1.3s">' + glyph(L('ticket', '0', 'ticket')) + '<div class="tx"><small>Il faut ' + tot + '/' + tot + (v.immediat ? ' pour gagner' : ' pour le ticket') + '</small><b>' + (bonus ? (v.immediat ? 'Les questions bonus te donnent une chance de plus' : 'Les questions bonus te donnent un ticket') : 'Reviens demain pour retenter') + '</b>' + (v.immediat ? '' : '<span>Tirage le ' + txt(v.tirage) + '</span>') + '</div></div>') +
     '</div>' +
-    foot(bonus ? btn(v.immediat ? 'Questions bonus' : 'Questions bonus : +1 ticket', 'q-bonusintro', 'a-pulse', ' style="background:#fff;color:var(--fl-ink)"') + '<button class="lnk" data-go="c-inscription" data-after="' + (v.immediat && parfait ? 'c-billet' : 'c-ticket') + '">' + (v.immediat ? 'Passer et recevoir mon gain' : 'Passer et valider mon ticket') + '</button>' : btn(v.immediat ? (parfait ? 'Recevoir mon gain' : 'Enregistrer ma participation') : (parfait ? 'Valider mon ticket' : 'Enregistrer ma participation'), 'c-inscription', '', ' data-after="' + (v.immediat && parfait ? 'c-billet' : 'c-ticket') + '"')) + '</div>'
+    foot(bonus ? btn(v.immediat ? 'Questions bonus' : 'Questions bonus : +1 ticket', 'q-bonus', 'a-pulse', ' style="background:#fff;color:var(--fl-ink)"') + '<button class="lnk" data-go="c-inscription" data-after="' + (v.immediat && parfait ? 'c-billet' : 'c-ticket') + '">' + (v.immediat ? 'Passer et recevoir mon gain' : 'Passer et valider mon ticket') + '</button>' : btn(v.immediat ? (parfait ? 'Recevoir mon gain' : 'Enregistrer ma participation') : (parfait ? 'Valider mon ticket' : 'Enregistrer ma participation'), 'c-inscription', '', ' data-after="' + (v.immediat && parfait ? 'c-billet' : 'c-ticket') + '"')) + '</div>'
 } }
 S['q-bonusintro'] = { r: function (v) {
   return '<div class="scr bg-s">' + barre() + geo([['c', 90, 140, 210, '#fff'], ['h', 230, 300, 120, 'var(--c)', 0, .15], ['o', 60, 120, 60, 'var(--c3)', 0, .25]]) + hdr(v) +
@@ -366,7 +366,7 @@ function consentements(v: VueMaster, r: EtatPartie): string {
     caseConsent('jeu', c.jeu, 'J\'autorise Flowin à conserver mes coordonnées uniquement dans le cadre du jeu. Mes données ne sont ni échangées ni revendues.', true) +
     caseConsent('anim', c.anim, 'Je souhaite rester en contact avec Flowin Event : offres, bons deals, prochains events.', false) +
     caseConsent('com', c.com, 'Je souhaite rester en contact avec ce commerce' + (v.who.nom ? ' : ' + esc(v.who.nom) : '') + '.', false) +
-    '<p class="mention" style="text-align:left">Tes données sont utilisées par Flowin ou par le commerce choisi. Elles ne sont jamais vendues, échangées ni commercialisées.</p></div>'
+    '<p class="mention" style="text-align:left">Tes données restent chez Flowin : ni échangées, ni vendues.</p></div>'
 }
 S['c-inscription'] = { tall: true, r: function (v, r) {
   const ages = ['Moins de 18', '18–24', '25–34', '35–44', '45–54', '55–64', '65 et +'], src = ['Instagram', 'Facebook', 'Affiche', 'Bouche à oreille', 'Autre']
@@ -382,20 +382,28 @@ S['c-inscription'] = { tall: true, r: function (v, r) {
      à décider (les 3 cases, texte inchangé). Le volet 1 reste atteignable par « Modifier mes coordonnées ». */
   const connu = !!r.connu && vol1Ok
   const vol = r.erreur ? (vol1Ok ? 2 : 1) : (connu ? (r.inscVolet || 2) : (r.inscVolet || 1))
-  const ageConnu = !!p.age
+  const ageConnu = !!p.age || !!p.ddn
   const masqueSrc = connu || !!r.reco
-  const blocAge = '<div class="fld"' + (connu && ageConnu ? ' hidden' : '') + '><div class="lab">Tranche d\'âge</div><div class="ages">' + ages.map(function (a) { return '<button class="chip' + (p.age === a ? ' on' : '') + '" data-one="age" data-val="' + esc(a) + '">' + a + '</button>' }).join('') + '</div></div>'
+  const imm2 = !!r.after && r.after === 'c-billet' || !!v.immediat
+  const dd = (p.ddn || '').split('-'), ddA = dd[0] || '', ddM = dd[1] ? String(parseInt(dd[1], 10)) : '', ddJ = dd[2] ? String(parseInt(dd[2], 10)) : ''
+  const MOIS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
+  const anCourant = new Date().getFullYear()
+  const opt = function (val: string, lib: string, cur: string) { return '<option value="' + val + '"' + (cur === val ? ' selected' : '') + '>' + lib + '</option>' }
+  const optsJ = opt('', 'Jour', ddJ) + Array.from({ length: 31 }, function (_, k) { return opt(String(k + 1), String(k + 1), ddJ) }).join('')
+  const optsM = opt('', 'Mois', ddM) + MOIS_FR.map(function (m, k) { return opt(String(k + 1), m, ddM) }).join('')
+  const optsA = opt('', 'Année', ddA) + Array.from({ length: anCourant - 1919 }, function (_, k) { return opt(String(anCourant - k), String(anCourant - k), ddA) }).join('')
+  const blocAge = '<div class="fld"' + (connu && ageConnu ? ' hidden' : '') + '><div class="lab">Date de naissance</div><div class="ddn"><select id="fdj" class="inp" aria-label="Jour de naissance">' + optsJ + '</select><select id="fdm" class="inp" aria-label="Mois de naissance">' + optsM + '</select><select id="fda" class="inp" aria-label="Année de naissance">' + optsA + '</select></div></div>'
   const blocSrc = '<div class="fld"' + (masqueSrc ? ' hidden' : '') + '><div class="lab">Comment nous as-tu connus ?</div><div class="chips">' + src.map(function (s) { return '<button class="chip' + (p.src === s ? ' on' : '') + '" data-one="src" data-val="' + esc(s) + '">' + s + '</button>' }).join('') + '</div></div>'
   const recoLigne = r.reco ? '<p class="reco" data-reco role="status">Content de te revoir, ' + esc(r.reco) + '.</p>' : ''
   const accueilConnu = connu ? '<h2 class="h2" style="font-size:23px">Content de te revoir, ' + esc(p.prenom || '') + '</h2><p class="mention" style="text-align:left;margin:2px 0 10px">' + esc((p.prenom || '') + ' ' + (p.nom || '')) + ' · ' + esc(p.email || '') + '</p><div class="card recap">' + glyph(rec.gl) + '<div><b>' + txt(rec.t) + '</b><small>' + txt(rec.s) + '</small></div></div>' : ''
+  const sexeBloc = '<div class="fld"><div class="lab">Sexe <span class="opt-l">facultatif</span></div><div class="seg" role="radiogroup" aria-label="Sexe"><button data-seg data-genre="Homme"' + (p.genre === 'Homme' ? ' class="on"' : '') + '>Homme</button><button data-seg data-genre="Femme"' + (p.genre === 'Femme' ? ' class="on"' : '') + '>Femme</button></div></div>'
   return '<div class="scr bg-w insc' + (connu ? ' connu' : '') + ' v' + vol + '">' + barre() + hdr(v, { back: 's-accueil', title: 'Dernière étape', small: 'Tes coordonnées' }) + etapes(2) +
     '<div class="body" style="padding-top:8px"><div class="iv1"><h2 class="h2" style="font-size:26px">Où t\'envoyer<br>ton gain ?</h2>' +
     '<div class="card recap">' + glyph(rec.gl) + '<div><b>' + txt(rec.t) + '</b><small>' + txt(rec.s) + '</small></div></div>' +
     '<div class="fld"><label for="f3">Email</label><input id="f3" class="inp" type="email" autocomplete="email" value="' + esc(p.email || '') + '"></div>' + recoLigne +
     '<div class="two"><div class="fld"><label for="f1">Prénom</label><input id="f1" class="inp" autocomplete="given-name" value="' + esc(p.prenom || '') + '"></div><div class="fld"><label for="f2">Nom</label><input id="f2" class="inp" autocomplete="family-name" value="' + esc(p.nom || '') + '"></div></div>' +
-    '<div class="two"><div class="fld"><label for="f4">Téléphone</label><input id="f4" class="inp" type="tel" autocomplete="tel" value="' + esc(p.tel || '') + '"></div><div class="fld"><label for="f6">Code postal</label><input id="f6" class="inp" inputmode="numeric" autocomplete="postal-code" value="' + esc(p.cp || '') + '"></div></div>' +
-    '<div class="fld"><div class="lab">Sexe <span class="opt-l">facultatif</span></div><div class="seg" role="radiogroup" aria-label="Sexe"><button data-seg data-genre="Homme"' + (p.genre === 'Homme' ? ' class="on"' : '') + '>Homme</button><button data-seg data-genre="Femme"' + (p.genre === 'Femme' ? ' class="on"' : '') + '>Femme</button></div></div>' +
-    '</div><div class="iv2">' + accueilConnu + blocAge + blocSrc +
+    (imm2 ? '<div class="fld"><label for="f4">Téléphone</label><input id="f4" class="inp" type="tel" autocomplete="tel" value="' + esc(p.tel || '') + '"></div>' : '<div class="two"><div class="fld"><label for="f4">Téléphone</label><input id="f4" class="inp" type="tel" autocomplete="tel" value="' + esc(p.tel || '') + '"></div><div class="fld"><label for="f6">Code postal</label><input id="f6" class="inp" inputmode="numeric" autocomplete="postal-code" value="' + esc(p.cp || '') + '"></div></div>') +
+    '</div><div class="iv2">' + accueilConnu + blocAge + (imm2 ? '' : sexeBloc) + (imm2 ? '' : blocSrc) +
     consentements(v, r) + '</div>' +
     (r.erreur ? '<p class="fm-err" role="alert">' + esc(r.erreur) + '</p>' : '') + '</div>' +
     foot('<div class="iv1">' + btn('Continuer', '@insc-2') + '<p class="mention">Étape 1 sur 2 · encore quelques choix rapides.</p></div>' +
@@ -558,7 +566,7 @@ function raccourci(v: VueMaster, os: string): string {
   const stA = [['Ouvre cette page dans <b>Chrome</b>', ''], ['Touche le menu <b>⋮</b> en haut à droite', dotsI()], ['Choisis <b>« Installer l\'application »</b> ou <b>« Ajouter à l\'écran d\'accueil »</b>', icon('plus', 18, 2)], ['Confirme avec <b>« Installer »</b>', '']]
   function steps(list: string[][], k: string) { return '<div class="card infobox" data-os="' + k + '" style="margin-top:12px;' + ((k === 'ios') === ios ? '' : 'display:none') + '">' + list.map(function (x, i) { return '<div class="inforow"><b style="color:var(--c-ink);width:22px;font-size:17px">' + (i + 1) + '</b><span style="flex:1">' + x[0] + '</span>' + (x[1] ? '<span class="sicon" style="width:36px;height:36px;border-radius:11px">' + x[1] + '</span>' : '') + '</div>' }).join('') + '</div>' }
   return '<div class="scr bg-o">' + barre() + hdr(v) + '<div class="body"><div class="kicker" style="margin-top:8px">' + esc(v.who.nom) + '</div><h1 class="big">Jouer<br>et gagner</h1><div class="card gain">' + v.lots.slice(0, 1).map(function (l) { return lotRow(v, l) }).join('') + '</div></div>' +
-    '<div class="veil" data-go="@retour"></div><div class="sheet"><div class="grab"></div><h3 style="font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.1">Installe le raccourci<br>sur ton téléphone</h3>' +
+    '<div class="veil" data-go="@retour"></div><div class="sheet"><div class="grab"></div><h3 style="font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.1">Plus rapide<br>qu\'une appli</h3><p class="mention" style="text-align:left;margin-top:6px">Installe Flowin sur ton téléphone en 3 étapes.</p>' +
     '<div class="seg" style="margin-top:14px"><button class="' + (ios ? 'on' : '') + '" data-one="os" data-osv="ios">iPhone</button><button class="' + (ios ? '' : 'on') + '" data-one="os" data-osv="and">Android</button></div>' +
     steps(stI, 'ios') + steps(stA, 'and') + '<p class="mention" style="text-align:left" data-os-note>' + (ios ? 'Sur iPhone, le raccourci s\'installe depuis Safari uniquement.' : 'Sur Android, depuis Chrome (ou le navigateur du téléphone).') + '</p>' +
     '<button class="btn" data-pwa-installer style="display:none;margin-top:12px;width:100%">Installer maintenant</button>' +
@@ -570,7 +578,7 @@ S['c-raccourci-a'] = { r: function (v) { return raccourci(v, 'and') } }
 
 S['c-commerces'] = { tall: true, r: function (v) {
   return '<div class="scr bg-o">' + barre() + '<div class="body" style="padding-top:4px"><button class="iconbtn" data-go="@retour" data-repli="s-accueil" aria-label="Retour" style="margin-bottom:8px">' + icon('chevL', 22, 2) + '</button><div class="kicker">Où jouer</div><h2 class="h2">Les commerces</h2>' +
-    (v.demo ? '<div class="toggle"><button class="on">' + icon('list', 18, 2) + 'Liste</button><button data-go="c-carte">' + icon('map', 18, 2) + 'Carte</button></div>' : (v.superEvent && v.superEvent.id ? '<div class="toggle"><button class="on">' + icon('list', 18, 2) + 'Liste</button><a href="/se/' + encodeURIComponent(v.superEvent.id) + '" style="text-decoration:none;color:inherit;display:flex;align-items:center;justify-content:center;gap:8px;flex:1;font-weight:800;font-size:15px">' + icon('map', 18, 2) + 'Carte</a></div>' : '<div style="height:12px"></div>')) +
+    (v.demo ? '<div class="toggle"><button class="on">' + icon('list', 18, 2) + 'Liste</button><button data-go="c-carte">' + icon('map', 18, 2) + 'Carte</button></div>' : (v.superEvent && v.superEvent.id ? '<div class="toggle"><button class="on">' + icon('list', 18, 2) + 'Liste</button><a href="/se/' + encodeURIComponent(v.superEvent.id) + '" style="text-decoration:none;color:inherit;display:flex;align-items:center;justify-content:center;gap:8px;flex:1;font-weight:800;font-size:15px">' + icon('map', 18, 2) + 'Carte</a></div>' : '<div class="toggle"><button class="on">' + icon('list', 18, 2) + 'Liste</button><a href="/carte-commerces" style="text-decoration:none;color:inherit;display:flex;align-items:center;justify-content:center;gap:8px;flex:1;font-weight:800;font-size:15px">' + icon('map', 18, 2) + 'Carte</a></div>')) +
     v.commerces.map(function (p, i) { return '<div class="card pcard a-rise" style="--d:' + (i * .05) + 's" ' + (p.href ? 'data-href="' + esc(p.href) + '"' : 'data-go="c-fiche"') + '><span class="pmono" style="background:' + ['#E6F7F4', '#EAEFFB', '#F4F6F9'][i % 3] + ';color:' + ['#00796B', '#2C49A6', '#8E3B6E'][i % 3] + '">' + esc(p.mono) + '</span><div class="tx"><b>' + esc(p.nom) + '</b><small>' + (p.cat ? esc(p.cat) + ' · ' : '') + txt(p.adresse || '[adresse à compléter]') + '</small>' + (p.enjeu ? '<div class="enjeu">En jeu : ' + txt(p.enjeu) + '</div>' : '') + '<div class="surplace">' + icon('pin', 15, 2) + 'À jouer sur place chez le commerçant</div></div>' + icon('chevR', 20, 2) + '</div>' }).join('') +
     v.partenaires.filter(function (p) { return p.sponsor }).map(function (p) { return '<div class="card pcard"><span class="pmono" style="background:#fff;color:var(--ink)">' + esc(p.nom.slice(0, 2).toUpperCase()) + '</span><div class="tx"><b>' + esc(p.nom) + '</b><small>Sponsor de l\'événement</small>' + (p.distance ? '<span class="tag dist">Participation à distance autorisée</span>' : '') + '</div></div>' }).join('') +
     '</div>' + dock({ nav: 'c-commerces' }) + '</div>'
