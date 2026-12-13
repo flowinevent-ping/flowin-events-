@@ -6,13 +6,13 @@
  * Démo (?demo=1) : aucune permission demandée, aucune écriture.
  * Stockage : RPC push_abonner / push_desabonner (sql/2026-11-24-push-abonnements.sql). Tant que la migration
  * n'est pas appliquée, la RPC est absente : on ignore sans bruit.
- * Clé publique VAPID : NEXT_PUBLIC_VAPID_PUBLIC_KEY (la clé privée ne vit que dans les secrets Supabase).
+ * Clé publique VAPID : NEXT_PUBLIC_VAPID_PUBLIC_KEY (la clé privée ne vit que dans le coffre de la base (vault, RPC vapid_cles)).
  */
 import { supabase } from '@/lib/supabase'
 import { rpcAbsente } from '@/lib/rpcRepli'
 import { estDemo } from '@/lib/demo'
 
-const CLE_PUBLIQUE = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || 'BIfRxeL5gwdS__iOoxtJ6YS8cmf08UJHCXu5gDJlihkxXNQJBZfvNQwC2xszvfHbEuaAPoF_wcrFISqpRduia-I'
+const CLE_PUBLIQUE = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || 'BN-nWz2BqPWYkmiYIU_whmyXUkt7LIL9BFDV_RjpPjNwYxAzwMjcDh-M8ES7kVkDyTY1RhuleCD0K2pwDHr2cPc'
 const K_PREF = 'flowin_rappels'          // '0' = décoché ; absent = coché (défaut)
 const K_DEMANDE = 'flowin_push_demande'  // la demande automatique n'est faite qu'une fois
 const K_SYNC = 'flowin_push_sync'        // joueur|endpoint déjà enregistré
