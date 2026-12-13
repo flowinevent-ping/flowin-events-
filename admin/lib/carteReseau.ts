@@ -79,7 +79,8 @@ function propre(data: unknown): CommerceCarte[] {
     /* 11/12 : jamais un compte technique (gabarit « Master » du super event) sur une carte. */
     .filter(c => !/\(technique\)|^gabarit/i.test(String(c.nom || '')))
     /* 13/12 : jamais un compte de recette (nom commençant par TEST) sur la carte publique ; même règle que le Super Admin (estTest). */
-    .filter(c => !/^\s*test\b/i.test(String(c.nom || '')))
+    /* Recette locale seulement : NEXT_PUBLIC_CARTE_AFFICHER_TEST=1 (jamais defini en production) montre les comptes TEST. */
+    .filter(c => process.env.NEXT_PUBLIC_CARTE_AFFICHER_TEST === '1' || !/^\s*test\b/i.test(String(c.nom || '')))
     .map(c => ({ ...c, jeux: Array.isArray(c.jeux) ? c.jeux : [], type: (c.type === 'animation' || c.type === 'super_event' || c.type === 'les_deux') ? c.type : 'animation' }))
 }
 

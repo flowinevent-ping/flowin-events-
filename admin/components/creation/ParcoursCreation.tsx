@@ -170,7 +170,7 @@ function QrOperation({ url, taille = 170 }: { url: string; taille?: number }) {
     : <div style={{ width: taille, height: taille, margin: '0 auto', background: '#F4F6F9', borderRadius: 8 }} />
 }
 const RJ_CSS = `
-.rj{max-width:480px;margin:0 auto;min-height:calc(100dvh - 116px);display:flex;flex-direction:column;background:#F4F6F9;border-radius:0 0 26px 26px;color:#1B3A5C}
+.rj{max-width:480px;margin:0 auto;min-height:calc(100dvh - 64px);display:flex;flex-direction:column;background:#F4F6F9;border-radius:0 0 26px 26px;color:#1B3A5C}
 .rj *{box-sizing:border-box}
 .rj-bande{background:linear-gradient(135deg,#C2410C 0%,#E05A0E 55%,#FF8A14 100%);color:#fff;border-radius:0 0 26px 26px;box-shadow:0 14px 28px -16px rgba(120,30,0,.6);padding:10px 18px 4px;flex:none}
 .rj-plq{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -185,9 +185,9 @@ const RJ_CSS = `
 .rj-g span{font-size:13px;font-weight:800;color:rgba(255,255,255,.9);display:flex;align-items:center;gap:4px;white-space:nowrap}
 .rj-nn{font-size:20px;font-weight:900;line-height:1;padding-bottom:16px}
 .rj-nn small{font-size:13px;opacity:.9}
-.rj-corps{flex:1 1 auto;display:flex;flex-direction:column;gap:10px;padding:12px 18px 0}
+.rj-corps{flex:1 1 auto;display:flex;flex-direction:column;gap:8px;padding:8px 18px 0}
 .rj-centre{align-items:center;text-align:center;gap:8px}
-.rj-t{font-size:24px;font-weight:900;line-height:1.15;margin:0}
+.rj-t{font-size:22px;font-weight:900;line-height:1.15;margin:0}
 .rj-s{font-size:14px;color:#52647A;line-height:1.35;margin:2px 0 0}
 .rj-carte{border-radius:20px;overflow:hidden;border:1px solid #DCE3EC}
 .rj-ok{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid #C2410C;border-radius:18px;padding:10px 14px}
@@ -210,7 +210,7 @@ const RJ_CSS = `
 .rj-pk ul{list-style:none;padding:0 0 12px 32px;margin:0;font-size:14px;font-weight:600;color:#52647A;line-height:1.5}
 .rj-pk li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#C2410C;margin-right:8px;vertical-align:middle}
 .rj-pk em{font-style:normal;font-size:13px;font-weight:800;background:#FFF1E8;color:#9A3412;border-radius:99px;padding:1px 8px}
-.rj-pied{flex:none;padding:10px 18px 14px;display:flex;flex-direction:column;gap:2px}
+.rj-pied{flex:none;padding:8px 18px 10px;display:flex;flex-direction:column;gap:2px}
 .rj-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:99px;font:inherit;font-weight:900;font-size:17px;color:#fff;background:linear-gradient(135deg,#C2410C,#FF8A14);box-shadow:0 12px 22px -12px rgba(194,65,12,.85);text-decoration:none;cursor:pointer}
 .rj-btn:disabled{opacity:.55;cursor:default}
 .rj-lien{background:none;border:0;padding:0;font:inherit;font-weight:800;font-size:14px;color:#C2410C;text-decoration:underline;cursor:pointer;display:inline-flex;align-items:center;min-height:44px}
@@ -218,7 +218,7 @@ const RJ_CSS = `
 .rj-modif{padding:0 4px}
 .rj-err{font-size:13px;color:#B45309;font-weight:700;line-height:1.4}
 .rj-puces{display:flex;flex-wrap:wrap;gap:8px}
-.rj-puce{min-height:44px;padding:8px 14px;border-radius:99px;border:1.5px solid #DCE3EC;background:#fff;color:#1B3A5C;font-weight:800;font-size:14px;font-family:inherit;cursor:pointer}
+.rj-puce{min-height:40px;padding:6px 12px;border-radius:99px;border:1.5px solid #DCE3EC;background:#fff;color:#1B3A5C;font-weight:800;font-size:14px;font-family:inherit;cursor:pointer}
 .rj-puce.on{border-color:#C2410C;background:#FFF1E8;color:#9A3412}
 .rj-qr{background:#fff;border:2px solid #C2410C;border-radius:22px;padding:12px 14px 6px;box-shadow:0 14px 28px -16px rgba(194,65,12,.8)}
 .rj-qr small{display:block;font-size:14px;font-weight:800;margin-top:6px}
@@ -1279,7 +1279,7 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
                   )}
                   {lieux.length > 0 && persona === 'commerce' && (
                     <div data-point-carte>
-                      <div className="rj-carte"><SuperEventMap key={editPoint ? 'edit' : 'fixe'} lieux={lieux} height={110} editable={editPoint} onMove={(_id, lat, lng) => setPointManuel({ lat, lng })} /></div>
+                      <div className="rj-carte"><SuperEventMap key={editPoint ? 'edit' : 'fixe'} lieux={lieux} height={88} editable={editPoint} onMove={(_id, lat, lng) => setPointManuel({ lat, lng })} /></div>
                       <p className="rj-s" style={{ marginTop: 6 }}>
                         {editPoint
                           ? <>Glissez le repère sur votre commerce. {!pointManuel && <button type="button" className="rj-lien" data-point-ici onClick={() => setPointManuel(depart)}>Mon point est ici</button>}{pointManuel && corrigerPoint && <button type="button" className="rj-lien" data-point-ok onClick={() => { setCorrigerPoint(false); setDepartPoint(null) }}>OK</button>}</>
@@ -1293,7 +1293,6 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
             </div>
             <div className="rj-pied">
               <button className="rj-btn" data-suivant onClick={() => { if (b1) { setTenteEtape(t => ({ ...t, '1': true })); return } setEtape(2); window.scrollTo({ top: 0 }) }}>Suivant</button>
-              {!visiteur && <button type="button" className="rj-lien rj-bas" onClick={() => { setType(null); setEtape(0) }}>Changer de choix</button>}
               <div style={{ textAlign: 'center' }}><BoutonVideo video="superEvent" libelle="Voir la vidéo (40 s)" /></div>
             </div>
           </>
