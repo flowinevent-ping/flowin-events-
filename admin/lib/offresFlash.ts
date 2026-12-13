@@ -189,7 +189,7 @@ export async function listerToutesOffres(): Promise<{ liste: OffreFlash[]; indis
   const liste = (data ?? []).map((d: Record<string, unknown>) => {
     const p = d.pros as { nom?: string | null; nom_commercial?: string | null } | null
     const { pros: _p, ...reste } = d // eslint-disable-line @typescript-eslint/no-unused-vars
-    return { ...(reste as unknown as OffreFlash), commerce: (p?.nom_commercial || p?.nom || '[commerce à compléter]') }
+    return { ...(reste as unknown as OffreFlash), commerce: (p?.nom_commercial || p?.nom || 'Commerce') }
   })
   return { liste, indisponible: false }
 }

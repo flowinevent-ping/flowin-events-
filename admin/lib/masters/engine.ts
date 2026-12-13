@@ -152,7 +152,12 @@ function btn(lbl: string, go: string, cls?: string, extra?: string): string {
 }
 function foot(inner: string): string { return '<div class="foot">' + inner + '</div>' }
 function glyph(l: LotAffiche): string { return '<span class="glyph g-' + esc(l.type) + '"><b>' + esc(l.big) + '</b><small>' + esc(l.small) + '</small></span>' }
-function modeTag(v: VueMaster, m: string): string { return m === 'imm' ? '<span class="tag imm">Gain immédiat</span>' : '<span class="tag tir">Tirage le ' + esc(courte(v.tirage)) + '</span>' }
+/** Date du tirage pour une phrase (« le 30 novembre »), « prochainement » si le commerce ne l'a pas saisie : jamais de crochets cote public. m : 0 brut, 1 texte, 2 courte, 3 « du … ». */
+function dtir(v: VueMaster, m: number): string {
+  if (!v.tirage) return 'prochainement'
+  return m === 2 ? 'le ' + esc(courte(v.tirage)) : m === 3 ? 'du ' + txt(courte(v.tirage)) : m === 1 ? 'le ' + txt(v.tirage) : 'le ' + v.tirage
+}
+function modeTag(v: VueMaster, m: string): string { return m === 'imm' ? '<span class="tag imm">Gain immédiat</span>' : '<span class="tag tir">Tirage ' + dtir(v, 2) + '</span>' }
 /** « 30 novembre 2026 » -> « 30 novembre » (comme la maquette). */
 function courte(t: string): string { return /^\d{1,2} \S+ \d{4}$/.test(t) ? t.replace(/ \d{4}$/, '') : t }
 function lotRow(v: VueMaster, l: LotAffiche): string {
@@ -226,7 +231,7 @@ function confetti(n: number, seed?: number, base?: number): string {
   return h + '</div>'
 }
 function homeDeco(): string { return geo([['c', 272, 214, 130, 'var(--c)', 0, 0], ['h', 318, 320, 84, 'var(--c3)', 0, .1], ['o', 246, 222, 36, 'var(--c2)', 0, .2]]) }
-function tirLigne(v: VueMaster): string { if (v.immediat) return ''; return '<div class="tirline">' + icon('cal', 20) + 'Tirage au sort le ' + txt(v.tirage) + '</div>' }
+function tirLigne(v: VueMaster): string { if (v.immediat) return ''; return '<div class="tirline">' + icon('cal', 20) + 'Tirage au sort ' + dtir(v, 1) + '</div>' }
 function nbLots(n: number): string { return n + ' lot' + (n > 1 ? 's' : '') }
 function codeTicket(r: EtatPartie): string { return r.ticket || 'TK-0000' }
 function numCourt(code: string): string { const m = String(code).match(/(\d{3,})\s*$/); return m ? m[1].slice(-4) : code }
@@ -237,10 +242,10 @@ const S: Record<string, Ecran> = {}
 
 S['s-flash'] = { r: function (v) {
   const logo = v.who.logo && urlSure(v.who.logo)
-  return '<div class="scr" style="--bg:var(--home);background:var(--home)">' + barre() + geo([['c', 95, 150, 200, 'var(--c)', 0, 0], ['h', 40, 330, 120, 'var(--c3)', 0, .15], ['r', 268, 312, 64, '#fff', 18, .25], ['o', 282, 110, 56, '#fff', 0, .3]]) +
-    '<div class="body" style="align-items:center;text-align:center;padding-top:150px">' +
+  return '<div class="scr" style="--bg:var(--home);background:var(--home)">' + barre() + geo([['c', 95, 50, 200, 'var(--c)', 0, 0], ['h', 40, 270, 120, 'var(--c3)', 0, .15], ['r', 268, 252, 64, '#fff', 18, .25], ['o', 282, 110, 56, '#fff', 0, .3]]) +
+    '<div class="body" style="align-items:center;text-align:center;padding-top:84px;padding-bottom:12px">' +
     '<div class="a-pop" style="--d:.45s;width:130px;height:130px;border-radius:38px;background:#fff;border:1.5px solid var(--line);display:grid;place-items:center;overflow:hidden">' + (logo ? '<img class="fm-logo" alt="" src="' + logo + '" style="width:110px;height:110px">' : '<span class="mono" style="width:94px;height:94px;border-radius:28px;font-size:33px">' + esc(v.who.mono) + '</span>') + '</div>' +
-    '<div class="a-rise card" style="--d:.75s;margin-top:150px;padding:18px 22px;width:100%"><div class="kicker" style="color:var(--muted)">Bienvenue chez</div><div class="h2" style="font-size:29px;margin-top:6px">' + esc(v.who.nom) + '</div><p class="sub" style="margin-top:6px">qui t\'offre une partie gratuite</p></div></div>' +
+    '<div class="a-rise card" style="--d:.75s;margin-top:84px;padding:18px 22px;width:100%"><div class="kicker" style="color:var(--muted)">Bienvenue chez</div><div class="h2" style="font-size:29px;margin-top:6px">' + esc(v.who.nom) + '</div><p class="sub" style="margin-top:6px">qui t\'offre une partie gratuite</p></div></div>' +
     foot(btn('Découvrir le jeu', 's-accueil', 'a-rise', ' style="--d:1s"') + '<div class="mention">Jeu proposé avec <b style="color:var(--ink);font-weight:800">Flow<span style="color:var(--fl-blue)">in</span></b></div>') + '</div>'
 } }
 
@@ -265,7 +270,7 @@ S['s-regles'] = { r: function (v) {
     '<div class="card infobox">' +
     '<div class="inforow">' + icon('store', 21) + '<span><b style="color:var(--ink)">1 partie par jour et par commerce</b><br>À jouer sur place, en flashant le QR</span></div>' +
     '<div class="inforow">' + icon('ticket', 21) + '<span><b style="color:var(--ink)">' + esc(v.achat) + '</b><br>Chaque commerce choisit sa règle</span></div>' +
-    (v.immediat ? '<div class="inforow">' + icon('ticket', 21) + '<span><b style="color:var(--ink)">Gain immédiat</b><br>Ton billet est dans ton profil</span></div>' : '<div class="inforow">' + icon('cal', 21) + '<span><b style="color:var(--ink)">Tirage au sort le ' + txt(v.tirage) + '</b><br>Les gagnants sont prévenus par email</span></div>') +
+    (v.immediat ? '<div class="inforow">' + icon('ticket', 21) + '<span><b style="color:var(--ink)">Gain immédiat</b><br>Ton billet est dans ton profil</span></div>' : '<div class="inforow">' + icon('cal', 21) + '<span><b style="color:var(--ink)">Tirage au sort ' + dtir(v, 1) + '</b><br>Les gagnants sont prévenus par email</span></div>') +
     '<div class="inforow">' + icon('users', 21) + '<span><b style="color:var(--ink)">Parrainage</b><br>' + esc(v.parrain) + '</span></div>' +
     (reg ? '<div class="inforow">' + icon('info', 21) + '<span>Cases, lots et chances sont réglés par le commerce et par Flowin.</span></div>' : '') +
     '</div></div>' + foot(btn('C\'est parti', PREMIER_ECRAN[v.key] || 'q-question')) + '</div>'
@@ -320,8 +325,8 @@ S['q-resultat'] = { r: function (v, r) {
     '<div class="ring"><svg width="206" height="206" viewBox="0 0 206 206"><circle cx="103" cy="103" r="92" fill="none" stroke="#E7ECF3" stroke-width="14"/><circle class="arc" cx="103" cy="103" r="92" fill="none" stroke="var(--ring,var(--c))" stroke-width="14" stroke-linecap="round" style="stroke-dashoffset:' + n1(578 * (1 - pct)) + '"/></svg><div class="v"><b class="score num" data-score="' + r.bonnes + '" data-tot="' + tot + '">' + r.bonnes + '/' + tot + '</b><small>bonnes réponses</small></div></div>' +
     '<h2 class="h2 a-rise" style="--d:1.1s;margin-top:14px;font-size:34px">' + (parfait ? 'Sans faute&nbsp;!' : 'Presque&nbsp;!') + '</h2>' +
     (parfait
-      ? '<div class="card reward a-rise" style="--d:1.3s">' + glyph(v.immediat ? v.billet : L('ticket', '1', 'ticket')) + '<div class="tx"><small>' + (v.immediat ? 'Bravo' : 'Tu gagnes') + '</small><b>' + (v.immediat ? 'Ton gain t\'attend' : '1 ticket pour le tirage') + '</b>' + (v.immediat ? '' : '<span>Tirage le ' + txt(v.tirage) + '</span>') + '</div></div>'
-      : '<div class="card reward a-rise" style="--d:1.3s">' + glyph(L('ticket', '0', 'ticket')) + '<div class="tx"><small>Il faut ' + tot + '/' + tot + (v.immediat ? ' pour gagner' : ' pour le ticket') + '</small><b>' + (bonus ? (v.immediat ? 'Les questions bonus te donnent une chance de plus' : 'Les questions bonus te donnent un ticket') : 'Reviens demain pour retenter') + '</b>' + (v.immediat ? '' : '<span>Tirage le ' + txt(v.tirage) + '</span>') + '</div></div>') +
+      ? '<div class="card reward a-rise" style="--d:1.3s">' + glyph(v.immediat ? v.billet : L('ticket', '1', 'ticket')) + '<div class="tx"><small>' + (v.immediat ? 'Bravo' : 'Tu gagnes') + '</small><b>' + (v.immediat ? 'Ton gain t\'attend' : '1 ticket pour le tirage') + '</b>' + (v.immediat ? '' : '<span>Tirage ' + dtir(v, 1) + '</span>') + '</div></div>'
+      : '<div class="card reward a-rise" style="--d:1.3s">' + glyph(L('ticket', '0', 'ticket')) + '<div class="tx"><small>Il faut ' + tot + '/' + tot + (v.immediat ? ' pour gagner' : ' pour le ticket') + '</small><b>' + (bonus ? (v.immediat ? 'Les questions bonus te donnent une chance de plus' : 'Les questions bonus te donnent un ticket') : 'Reviens demain pour retenter') + '</b>' + (v.immediat ? '' : '<span>Tirage ' + dtir(v, 1) + '</span>') + '</div></div>') +
     '</div>' +
     foot(bonus ? btn(v.immediat ? 'Questions bonus' : 'Questions bonus : +1 ticket', 'q-bonus', 'a-pulse', ' style="background:#fff;color:var(--fl-ink)"') + '<button class="lnk" data-go="c-inscription" data-after="' + (v.immediat && parfait ? 'c-billet' : 'c-ticket') + '">' + (v.immediat ? 'Passer et recevoir mon gain' : 'Passer et valider mon ticket') + '</button>' : btn(v.immediat ? (parfait ? 'Recevoir mon gain' : 'Enregistrer ma participation') : (parfait ? 'Valider mon ticket' : 'Enregistrer ma participation'), 'c-inscription', '', ' data-after="' + (v.immediat && parfait ? 'c-billet' : 'c-ticket') + '"')) + '</div>'
 } }
@@ -372,7 +377,7 @@ S['c-inscription'] = { tall: true, r: function (v, r) {
   const ages = ['Moins de 18', '18–24', '25–34', '35–44', '45–54', '55–64', '65 et +'], src = ['Instagram', 'Facebook', 'Affiche', 'Bouche à oreille', 'Autre']
   const imm = r.after === 'c-billet'
   const lotGagne = imm ? (r.caseIdx != null && v.cases[r.caseIdx] ? L('produit', '1', 'offert', v.cases[r.caseIdx].label, 'Gain immédiat', 'imm') : v.billet) : null
-  const rec = imm && lotGagne ? { gl: lotGagne, t: lotGagne.nom, s: 'Gain immédiat · ton billet est prêt' } : v.immediat ? { gl: v.billet, t: 'Ta participation', s: 'Gain immédiat : ' + v.billet.nom } : { gl: L('ticket', '1', 'ticket'), t: v.key === 'vote' ? 'Ton ticket pour la loterie' : 'Ton ticket pour le tirage', s: 'Tirage au sort le ' + v.tirage }
+  const rec = imm && lotGagne ? { gl: lotGagne, t: lotGagne.nom, s: 'Gain immédiat · ton billet est prêt' } : v.immediat ? { gl: v.billet, t: 'Ta participation', s: 'Gain immédiat : ' + v.billet.nom } : { gl: L('ticket', '1', 'ticket'), t: v.key === 'vote' ? 'Ton ticket pour la loterie' : 'Ton ticket pour le tirage', s: 'Tirage au sort ' + dtir(v, 0) }
   const p = r.profil || {}
   /* Audit 17/11 : formulaire en 2 temps (carrousel), sans défilement à 390 x 844. Mêmes champs,
      mêmes consentements ; tout reste dans la page (lireForm lit les deux volets). Une erreur sur
@@ -402,7 +407,7 @@ S['c-inscription'] = { tall: true, r: function (v, r) {
     '<div class="card recap">' + glyph(rec.gl) + '<div><b>' + txt(rec.t) + '</b><small>' + txt(rec.s) + '</small></div></div>' +
     '<div class="fld"><label for="f3">Email</label><input id="f3" class="inp" type="email" autocomplete="email" value="' + esc(p.email || '') + '"></div>' + recoLigne +
     '<div class="two"><div class="fld"><label for="f1">Prénom</label><input id="f1" class="inp" autocomplete="given-name" value="' + esc(p.prenom || '') + '"></div><div class="fld"><label for="f2">Nom</label><input id="f2" class="inp" autocomplete="family-name" value="' + esc(p.nom || '') + '"></div></div>' +
-    (imm2 ? '<div class="fld"><label for="f4">Téléphone</label><input id="f4" class="inp" type="tel" autocomplete="tel" value="' + esc(p.tel || '') + '"></div>' : '<div class="two"><div class="fld"><label for="f4">Téléphone</label><input id="f4" class="inp" type="tel" autocomplete="tel" value="' + esc(p.tel || '') + '"></div><div class="fld"><label for="f6">Code postal</label><input id="f6" class="inp" inputmode="numeric" autocomplete="postal-code" value="' + esc(p.cp || '') + '"></div></div>') +
+    (imm2 ? '<div class="fld"><label for="f4">Téléphone <span class="opt-l" style="display:block">obligatoire pour récupérer ton lot</span></label><input id="f4" class="inp" type="tel" autocomplete="tel" value="' + esc(p.tel || '') + '"></div>' : '<div class="two"><div class="fld"><label for="f4">Téléphone <span class="opt-l" style="display:block">obligatoire pour récupérer ton lot</span></label><input id="f4" class="inp" type="tel" autocomplete="tel" value="' + esc(p.tel || '') + '"></div><div class="fld"><label for="f6">Code postal</label><input id="f6" class="inp" inputmode="numeric" autocomplete="postal-code" value="' + esc(p.cp || '') + '"></div></div>') +
     '</div><div class="iv2">' + accueilConnu + blocAge + (imm2 ? '' : sexeBloc) + (imm2 ? '' : blocSrc) +
     consentements(v, r) + '</div>' +
     (r.erreur ? '<p class="fm-err" role="alert">' + esc(r.erreur) + '</p>' : '') + '</div>' +
@@ -456,7 +461,7 @@ S['c-ticket'] = { tall: true, r: function (v, r) {
   }
   return '<div class="scr bg-o">' + (n ? confetti(38, 17) : '') + barre() + hdr(v, { title: n ? 'Ticket validé' : 'Participation validée', small: v.key === 'vote' ? 'Loterie' : 'Tirage au sort', back: 's-accueil' }) +
     '<div class="body" style="padding-top:2px"><h2 class="h2 a-rise" style="font-size:33px">' + (n ? 'Tu es<br>dans le tirage&nbsp;!' : 'Merci<br>d\'avoir joué&nbsp;!') + '</h2>' +
-    (n ? '<div class="tk"><div class="main"><small>Ticket · ' + esc(v.who.nom) + '</small><b class="num" style="--n:' + Math.max(8, String(code).length) + '">' + esc(code) + '</b><span>Tirage au sort le ' + txt(v.tirage) + '</span></div><div class="stub"><b>N° ' + esc(numCourt(code)) + '</b></div></div>' : '') +
+    (n ? '<div class="tk"><div class="main"><small>Ticket · ' + esc(v.who.nom) + '</small><b class="num" style="--n:' + Math.max(8, String(code).length) + '">' + esc(code) + '</b><span>Tirage au sort ' + dtir(v, 1) + '</span></div><div class="stub"><b>N° ' + esc(numCourt(code)) + '</b></div></div>' : '') +
     '<div class="card stack a-rise" style="--d:.5s"><span class="cnt">' + n + '</span><p>' + (n > 1 ? 'tickets pour ce tirage. ' : 'ticket pour ce tirage. ') + (n ? 'On te prévient par email si tu gagnes.' : 'Fais un sans-faute demain pour gagner ton ticket.') + '</p></div>' +
     '<div class="card infobox a-rise" style="--d:.6s"><div class="inforow">' + icon('users', 21) + '<span>' + esc(v.parrain) + '</span></div><div class="inforow">' + icon('clock', 21) + 'Reviens demain : une partie par jour et par commerce</div></div>' + (n ? rappelsLigne() : '') + '</div>' +
     creerCompteCarte() + autresCommerces(v) + '<button class="lnk" data-go="c-profil">Voir mes tickets dans mon profil</button>' +
@@ -478,7 +483,7 @@ S['c-parrainage'] = { tall: true, r: function (v, r) {
     '<div class="share"><button data-share="wa">' + icon('chat', 26) + 'WhatsApp</button><button data-share="sms">' + icon('sms', 26) + 'SMS</button><button data-share="mail">' + icon('mail', 26) + 'Email</button></div>' +
     '<div class="card msg"><div class="mh">Ce que reçoit ton ami</div><div class="bubble">Je joue chez ' + esc(v.who.nom) + ' : une partie gratuite par jour, des lots à gagner. Viens jouer avec moi&nbsp;! <span class="placeholder">[lien d\'invitation]</span></div>' +
     '<div class="mini">' + mono(v, 'width:40px;height:40px;font-size:13px') + '<div style="flex:1;min-width:0"><b style="display:block;font-size:14.5px;font-weight:800">' + esc(v.who.nom) + '</b><small style="display:block;font-size:12px;font-weight:600;color:var(--muted)">Fiche du commerce · ' + txt(v.commerce.adresse) + '</small></div></div>' +
-    '<div class="mini"><span class="glyph g-ticket" style="width:40px;height:40px;border-radius:12px"><b style="font-size:13px">JEU</b></span><div style="flex:1"><b style="display:block;font-size:14.5px;font-weight:800">Jeu en cours : ' + esc(v.label) + '</b><small style="display:block;font-size:12px;font-weight:600;color:var(--muted)">À jouer sur place, jusqu\'au ' + txt(v.tirage) + '</small></div></div></div>' +
+    '<div class="mini"><span class="glyph g-ticket" style="width:40px;height:40px;border-radius:12px"><b style="font-size:13px">JEU</b></span><div style="flex:1"><b style="display:block;font-size:14.5px;font-weight:800">Jeu en cours : ' + esc(v.label) + '</b><small style="display:block;font-size:12px;font-weight:600;color:var(--muted)">À jouer sur place' + (v.tirage ? ', jusqu\'au ' + txt(v.tirage) : '') + '</small></div></div></div>' +
     (se ? '<div class="sect"><h4>Événement en cours</h4><span>Super event</span></div>' +
       '<div class="card event comic" data-go="sj-accueil" style="cursor:pointer"><span class="super-logo" style="font-size:26px">Super</span> <span class="se-word" style="font-size:22px">event</span><br><span class="tag dist" style="margin:8px 0 0">' + esc(se.nom) + '</span><div style="font-size:19px;font-weight:800;margin-top:8px;max-width:250px">Super jeu et super ticket</div><p style="font-size:13.5px;font-weight:600;color:var(--ink2);margin-top:4px;max-width:270px;line-height:1.45">Le jeu Flowin du moment, à jouer sur place dans les commerces participants. Chaque commerce joué = 1 ticket de plus.</p><button class="act" style="margin-top:12px;padding:0 16px" data-go="sj-accueil">' + icon('map', 18) + 'Voir le super event</button></div>' : '') +
     '</div>' + (avant ? foot(btn('Continuer : mes coordonnées', 'c-inscription') + '<p class="mention">Tu peux parrainer maintenant ou plus tard, depuis ton profil.</p>') : dock({ nav: '' })) + '</div>'
@@ -496,7 +501,7 @@ function mesTicketsHtml(v: VueMaster, r: EtatPartie, nbT: number): string {
   const g = r.mesTickets
   if (!g) {
     /* Pas (encore) de donnees groupees : ancien affichage, un seul ticket de la partie en cours. */
-    return '<div class="sect"><h4>Mes tickets</h4>' + (v.immediat ? '' : '<span>Tirage le ' + esc(courte(v.tirage)) + '</span>') + '</div>' +
+    return '<div class="sect"><h4>Mes tickets</h4>' + (v.immediat ? '' : '<span>Tirage ' + dtir(v, 2) + '</span>') + '</div>' +
       (nbT ? '<div class="mt"><span class="l"></span><div class="c"><b class="num">' + esc(r.ticket) + '</b><small>' + esc(v.who.nom) + ' · aujourd\'hui</small></div><div class="r">' + icon('ticket', 22) + '</div></div>' : '<div class="card" style="padding:14px 16px;font-size:14px;font-weight:600;color:var(--ink2)">Pas encore de ticket aujourd\'hui.</div>')
   }
   const total = g.reduce(function (n, x) { return n + x.tickets.length }, 0)
@@ -701,7 +706,7 @@ S['m-ok'] = { r: function (v) {
 function tombolaTicket(v: VueMaster, r: EtatPartie): string {
   const no = (r.tombolaNo || '0427').slice(-4).split('').map(function (d) { return +d || 0 })
   return '<div class="ptk"><small>Ticket tombola</small><div class="no"><span>TK-</span>' + no.map(function (d, i) { let s = ''; for (let k = 9; k >= 1; k--) s += '<span style="display:block">' + ((d + k) % 10) + '</span>'; s += '<span style="display:block">' + d + '</span>'; return '<span class="roll"><i style="--d:' + (1.8 + i * .18) + 's">' + s + '</i></span>' }).join('') + '</div>' +
-    '<div class="line"></div><div style="font-size:14px;font-weight:800">Tirage au sort le ' + txt(v.tirage) + '</div><div class="bar"></div><div style="font-size:11px;font-weight:700;color:var(--muted);margin-top:6px">' + esc(v.who.nom) + '</div></div>'
+    '<div class="line"></div><div style="font-size:14px;font-weight:800">Tirage au sort ' + dtir(v, 1) + '</div><div class="bar"></div><div style="font-size:11px;font-weight:700;color:var(--muted);margin-top:6px">' + esc(v.who.nom) + '</div></div>'
 }
 S['t-tirer'] = { r: function (v) {
   return '<div class="scr bg-o">' + barre() + hdr(v, { back: 's-regles' }) + BAND + etapes(0) +
@@ -715,7 +720,7 @@ S['t-impression'] = { r: function (v, r) {
 S['t-res-tirage'] = { r: function (v, r) {
   const premier = v.lots.find(function (l) { return l.mode === 'tir' }) || v.lots[0]
   return '<div class="scr bg-w">' + confetti(40, 23) + barre() + hdr(v) + BAND + etapes(1) + '<div class="body" style="text-align:center;align-items:center">' +
-    '<div class="tk" style="width:100%;text-align:left"><div class="main"><small>Ticket tombola</small><b class="num">TK-' + esc((r.tombolaNo || '0427').slice(-4)) + '</b><span>Tirage au sort le ' + txt(v.tirage) + '</span></div><div class="stub"><b>N° ' + esc((r.tombolaNo || '0427').slice(-4)) + '</b></div></div>' +
+    '<div class="tk" style="width:100%;text-align:left"><div class="main"><small>Ticket tombola</small><b class="num">TK-' + esc((r.tombolaNo || '0427').slice(-4)) + '</b><span>Tirage au sort ' + dtir(v, 1) + '</span></div><div class="stub"><b>N° ' + esc((r.tombolaNo || '0427').slice(-4)) + '</b></div></div>' +
     '<h2 class="h2 a-rise" style="--d:.6s;margin-top:30px;font-size:32px">Ton ticket<br>est dans le tirage</h2><p class="sub a-rise" style="--d:.7s">Valide ton ticket pour être prévenu si tu gagnes' + (premier ? ' : ' + esc(premier.nom.charAt(0).toLowerCase() + premier.nom.slice(1)) : '') + '.</p></div>' +
     foot(btn('Valider mon ticket', 'c-inscription', '', ' data-after="c-ticket"')) + '</div>'
 } }
@@ -747,7 +752,7 @@ function caseCourante(v: VueMaster, r: EtatPartie) { return r.caseIdx != null ? 
 S['r-roue'] = { r: function (v) {
   const tir = v.lots.find(function (l) { return l.mode === 'tir' })
   return '<div class="scr bg-m">' + barre() + hdr(v, { back: 's-regles' }) + BAND + etapes(0) + '<div class="body" style="text-align:center"><div class="kicker" style="margin-top:12px">Un tour offert</div><h2 class="h2" style="font-size:33px;margin-top:4px">Tente ta chance</h2>' + wheelBlock(v, -12) +
-    (v.immediat ? '' : '<div class="legend">' + icon('ticket', 18) + '<span>Case « Ticket » : 1 ticket pour le tirage du ' + txt(courte(v.tirage)) + (tir ? '' : '') + '</span></div>') + '</div>' + foot(btn('Lancer la roue', 'r-lancer', 'a-pulse')) + '</div>'
+    (v.immediat ? '' : '<div class="legend">' + icon('ticket', 18) + '<span>Case « Ticket » : 1 ticket pour le tirage ' + dtir(v, 3) + (tir ? '' : '') + '</span></div>') + '</div>' + foot(btn('Lancer la roue', 'r-lancer', 'a-pulse')) + '</div>'
 } }
 S['r-tourne'] = { r: function (v, r) {
   const c = caseCourante(v, r)
@@ -763,7 +768,7 @@ S['r-gain'] = { r: function (v, r) {
 S['r-ticket'] = { r: function (v, r) {
   const tir = v.lots.find(function (l) { return l.mode === 'tir' })
   return '<div class="scr bg-w">' + barre() + hdr(v) + BAND + etapes(1) + '<div class="body" style="text-align:center;align-items:center"><div style="transform:scale(.6);transform-origin:top center;height:208px;margin-top:6px">' + wheelBlock(v, r.rotation) + '</div>' +
-    '<div class="tk" style="width:100%;text-align:left;margin-top:10px"><div class="main"><small>Case « ' + esc(caseCourante(v, r) ? caseCourante(v, r).label : 'Ticket') + ' »</small><b class="num">Ticket</b><span>Tirage au sort le ' + txt(v.tirage) + '</span></div><div class="stub"><b>Tirage</b></div></div><h2 class="h2 a-rise" style="--d:.5s;font-size:29px;margin-top:20px">' + (tir ? 'Un ticket pour<br>' + esc(tir.nom.charAt(0).toLowerCase() + tir.nom.slice(1)) : 'Un ticket<br>pour le tirage') + '</h2></div>' + foot(btn('Valider mon ticket', 'c-inscription', '', ' data-after="c-ticket"')) + '</div>'
+    '<div class="tk" style="width:100%;text-align:left;margin-top:10px"><div class="main"><small>Case « ' + esc(caseCourante(v, r) ? caseCourante(v, r).label : 'Ticket') + ' »</small><b class="num">Ticket</b><span>Tirage au sort ' + dtir(v, 1) + '</span></div><div class="stub"><b>Tirage</b></div></div><h2 class="h2 a-rise" style="--d:.5s;font-size:29px;margin-top:20px">' + (tir ? 'Un ticket pour<br>' + esc(tir.nom.charAt(0).toLowerCase() + tir.nom.slice(1)) : 'Un ticket<br>pour le tirage') + '</h2></div>' + foot(btn('Valider mon ticket', 'c-inscription', '', ' data-after="c-ticket"')) + '</div>'
 } }
 S['r-perdu'] = { r: function (v, r) {
   return '<div class="scr bg-w">' + barre() + hdr(v) + BAND + etapes(1) + '<div class="body" style="text-align:center;align-items:center"><div style="transform:scale(.6);transform-origin:top center;height:208px;margin-top:6px">' + wheelBlock(v, r.rotation) + '</div>' +
@@ -792,7 +797,7 @@ S['v-resultat'] = { r: function (v, r) {
   const lot = v.lots[0]
   return '<div class="scr bg-w">' + barre() + hdr(v) + BAND + etapes(1) + '<div class="body"><div class="kicker" style="margin-top:12px">Ton vote est compté</div><h2 class="h2" style="font-size:30px">Merci pour<br>ton vote&nbsp;!</h2>' +
     '<div class="card" style="padding:14px 16px;margin-top:16px;display:flex;gap:12px;align-items:center">' + avatar(v, r.voteIdx || 0, 52) + '<div><small style="display:block;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Ton choix</small><b style="font-size:17px;font-weight:800">' + esc(v.candidats[r.voteIdx || 0] ? v.candidats[r.voteIdx || 0].nom : '') + '</b></div></div>' +
-    '<p class="mention" style="text-align:left">Les résultats sont annoncés par l\'organisateur.</p><div class="card reward a-rise" style="--d:.8s">' + glyph(L('ticket', '1', 'ticket')) + '<div class="tx"><small>Ton vote te fait participer</small><b>Loterie' + (lot ? ' : ' + esc(lot.nom) : '') + '</b><span>Tirage le ' + txt(v.tirage) + '</span></div></div></div>' +
+    '<p class="mention" style="text-align:left">Les résultats sont annoncés par l\'organisateur.</p><div class="card reward a-rise" style="--d:.8s">' + glyph(L('ticket', '1', 'ticket')) + '<div class="tx"><small>Ton vote te fait participer</small><b>Loterie' + (lot ? ' : ' + esc(lot.nom) : '') + '</b><span>Tirage ' + dtir(v, 1) + '</span></div></div></div>' +
     foot(btn('Recevoir mon ticket', 'c-inscription', '', ' data-after="c-ticket"')) + '</div>'
 } }
 
@@ -817,7 +822,7 @@ S['v2-flash'] = { r: function (v, r) {
 S['v2-sondage'] = { tall: true, r: function (v) {
   const n = v.sondage.length
   return '<div class="scr bg-w">' + barre() + '<div class="hdr"><span style="width:44px"></span><div class="ttl">A voté !<small>Vitrines de Noël</small></div><span style="width:44px"></span></div>' +
-    '<div class="body"><div class="tk" style="margin-top:6px"><div class="main"><small>Ticket · vitrines de Noël</small><b class="num">TK-1204</b><span>Tirage au sort le ' + txt(v.tirage) + '</span></div><div class="stub"><b>N° 1204</b></div></div>' +
+    '<div class="body"><div class="tk" style="margin-top:6px"><div class="main"><small>Ticket · vitrines de Noël</small><b class="num">TK-1204</b><span>Tirage au sort ' + dtir(v, 1) + '</span></div><div class="stub"><b>N° 1204</b></div></div>' +
     v.sondage.map(function (q, i) { return '<div class="card bcard"><div class="kicker">Question ' + (i + 1) + ' / ' + n + '</div><h4>' + esc(q.label) + '</h4><div class="chips">' + q.opts.map(function (o) { return '<button class="chip" data-one="s' + i + '" data-val="' + esc(o) + '">' + esc(o) + '</button>' }).join('') + '</div></div>' }).join('') +
     '<p class="mention" style="text-align:left">Réglé par l\'association des commerçants, un commerce ou l\'organisateur.</p></div>' + foot(btn('Valider', 'c-inscription', '', ' data-after="c-ticket" data-sondage')) + '</div>'
 } }
@@ -842,7 +847,7 @@ S['sj-accueil'] = { tall: true, r: function (v) {
   const s = seInfo(v)
   return '<div class="scr">' + barre() + superHead(v.key !== 'sej' ? '@retour' : undefined, true) + BAND +
     '<div class="body"><div class="panel" style="padding:18px 16px 16px;margin-top:8px"><span class="ptag">En cours</span><div style="position:absolute;right:-14px;top:-14px">' + burst(s.n + ' STATIONS', 132, '#FFD23F', '#E2231A', 8, 15) + '</div>' +
-    '<div class="h2" style="font-size:34px;margin-top:22px;max-width:220px;line-height:.95">' + esc(s.nom) + '</div><p style="font-size:14px;font-weight:700;color:var(--ink2);margin-top:6px">' + txt(s.dates) + ' · ' + s.n + ' commerces</p>' +
+    '<div class="h2" style="font-size:34px;margin-top:22px;max-width:220px;line-height:.95">' + esc(s.nom) + '</div><p style="font-size:14px;font-weight:700;color:var(--ink2);margin-top:6px">' + (s.dates ? txt(s.dates) + ' · ' : '') + s.n + ' commerces</p>' +
     '<div class="bubble2" style="margin-top:14px">Chaque commerce joué = 1 super ticket&nbsp;!</div></div>' +
     '<div class="panel" style="padding:14px 16px 6px;margin-top:22px;box-shadow:5px 5px 0 var(--fl-super-rouge)"><div class="bang" style="font-size:24px;color:var(--fl-super-rouge-ink)">Le grand tirage</div>' + ((v.superEvent && v.superEvent.lots && v.superEvent.lots.length) || v.key !== 'sej' ? ((v.superEvent && v.superEvent.lots) || []) : v.lots).map(function (l) { return lotRow(v, l) }).join('') + '</div>' +
     '<div class="panel" style="padding:12px 16px;margin-top:22px;display:flex;gap:12px;align-items:center"><span class="bang" style="font-size:44px;color:var(--fl-super-bleu);line-height:1">1</span><span style="font-weight:800;font-size:14.5px">Va à une station · <span class="bang" style="font-size:26px;color:var(--fl-super-rouge)">2</span> flashe le QR · <span class="bang" style="font-size:26px;color:var(--fl-super-rouge-ink)">3</span> joue au super jeu</span></div></div>' +
@@ -878,7 +883,7 @@ S['sj-station'] = { r: function () {
 } }
 S['sj-encours'] = { tall: true, r: function (v) {
   const s = seInfo(v)
-  const ev = (SE_REEL ? [[s.nom, 'Super jeu', 'En cours · ' + s.dates, 0, s.n, '#FFD23F']] : [[s.nom, 'Super quiz', 'En cours · ' + s.dates, 4, s.n, '#FFD23F'], ['Festival Exemple', 'Super ticket', 'Bientôt · [dates à compléter]', 0, 8, '#fff'], ['Fête du quartier Exemple', 'Roue', 'Bientôt · [dates à compléter]', 0, 6, '#fff']]) as (string | number)[][]
+  const ev = (SE_REEL ? [[s.nom, 'Super jeu', (s.dates ? 'En cours · ' + s.dates : 'En cours'), 0, s.n, '#FFD23F']] : [[s.nom, 'Super quiz', 'En cours · ' + s.dates, 4, s.n, '#FFD23F'], ['Festival Exemple', 'Super ticket', 'Bientôt · [dates à compléter]', 0, 8, '#fff'], ['Fête du quartier Exemple', 'Roue', 'Bientôt · [dates à compléter]', 0, 6, '#fff']]) as (string | number)[][]
   return '<div class="scr">' + barre() + superHead() + '<div class="body" style="padding-top:4px"><div class="h2" style="font-size:31px">Événements en cours</div>' +
     ev.map(function (e, i) { return '<div class="panel" style="padding:14px 16px;margin-top:' + (i ? 18 : 12) + 'px;' + (i ? '' : 'box-shadow:5px 5px 0 var(--fl-super-rouge)') + '"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><div class="bang" style="font-size:24px;line-height:1">' + esc(e[0]) + '</div><small style="display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-top:4px">' + txt(e[2]) + '</small></div><span style="background:' + e[5] + ';border:2.5px solid #1B3A5C;border-radius:8px;padding:3px 8px;font-family:Bangers;font-size:15px;letter-spacing:.05em;white-space:nowrap">' + esc(e[1]) + '</span></div>' +
       (e[3] ? '<div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px;margin:10px 0 5px"><span>Ta progression</span><span>' + e[3] + ' / ' + e[4] + ' stations</span></div><div class="sbar"><i style="width:' + Math.round((e[3] as number) / (e[4] as number) * 100) + '%"></i></div>' : '<div style="font-size:13px;font-weight:700;color:var(--ink2);margin-top:8px">' + e[4] + ' stations prévues · on te prévient à l\'ouverture</div>') + '</div>' }).join('') +
@@ -886,12 +891,12 @@ S['sj-encours'] = { tall: true, r: function (v) {
 } }
 S['sj-tickets'] = { tall: true, r: function (v) {
   if (SE_REEL) {
-    return '<div class="scr">' + barre() + superHead('@retour') + '<div class="body" style="padding-top:4px"><div style="display:flex;align-items:center;gap:14px"><span class="bang" data-se-nb style="font-size:86px;color:var(--fl-super-rouge);line-height:.9;-webkit-text-stroke:2px #1B3A5C">0</span><div><div class="h2" style="font-size:30px;line-height:.95">Super tickets</div><p style="font-size:13.5px;font-weight:700;color:var(--ink2)">Grand tirage le ' + txt(v.tirage) + '</p></div></div>' +
+    return '<div class="scr">' + barre() + superHead('@retour') + '<div class="body" style="padding-top:4px"><div style="display:flex;align-items:center;gap:14px"><span class="bang" data-se-nb style="font-size:86px;color:var(--fl-super-rouge);line-height:.9;-webkit-text-stroke:2px #1B3A5C">0</span><div><div class="h2" style="font-size:30px;line-height:.95">Super tickets</div><p style="font-size:13.5px;font-weight:700;color:var(--ink2)">Grand tirage ' + dtir(v, 1) + '</p></div></div>' +
       '<div data-se-tickets><div class="card" style="padding:14px 16px;margin-top:12px;font-weight:600;color:var(--ink2)">Chargement de tes super tickets…</div></div>' +
       '<div class="bubble2" style="margin-top:22px">Parraine un ami : +1 super ticket&nbsp;!</div></div>' + superNav('sj-tickets') + '</div>'
   }
   const st = ['Boulangerie Exemple', 'Fleuriste Exemple', 'Librairie Exemple', 'Opticien Exemple', 'Café Exemple']
-  return '<div class="scr">' + barre() + superHead('sj-accueil') + '<div class="body" style="padding-top:4px"><div style="display:flex;align-items:center;gap:14px"><span class="bang" style="font-size:86px;color:var(--fl-super-rouge);line-height:.9;-webkit-text-stroke:2px #1B3A5C">5</span><div><div class="h2" style="font-size:30px;line-height:.95">Super tickets</div><p style="font-size:13.5px;font-weight:700;color:var(--ink2)">Grand tirage le ' + txt(v.tirage) + '</p></div></div>' +
+  return '<div class="scr">' + barre() + superHead('sj-accueil') + '<div class="body" style="padding-top:4px"><div style="display:flex;align-items:center;gap:14px"><span class="bang" style="font-size:86px;color:var(--fl-super-rouge);line-height:.9;-webkit-text-stroke:2px #1B3A5C">5</span><div><div class="h2" style="font-size:30px;line-height:.95">Super tickets</div><p style="font-size:13.5px;font-weight:700;color:var(--ink2)">Grand tirage ' + dtir(v, 1) + '</p></div></div>' +
     st.map(function (n, i) { return '<div class="panel a-rise" style="--d:' + (i * .06) + 's;display:flex;margin-top:12px;box-shadow:4px 4px 0 #1B3A5C"><span style="width:14px;background:' + (i % 2 ? 'var(--fl-super-bleu)' : 'var(--fl-super-rouge)') + ';border-right:3px solid #1B3A5C"></span><div style="flex:1;padding:10px 14px"><b class="num" style="font-size:16px;font-weight:800">ST-0' + (41 + i) + '</b><small style="display:block;font-size:12.5px;font-weight:700;color:var(--muted)">Station ' + (i + 1) + ' · ' + n + '</small></div><div style="display:grid;place-items:center;padding:0 14px;border-left:3px dotted #1B3A5C">' + icon('ticket', 22) + '</div></div>' }).join('') +
     '<div class="bubble2" style="margin-top:22px">Parraine un ami : +1 super ticket&nbsp;!</div></div>' + superNav('sj-tickets') + '</div>'
 } }

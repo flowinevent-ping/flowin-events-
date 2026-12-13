@@ -124,7 +124,7 @@ export default function FicheCommerce({ cle }: { cle: string }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 'auto' }}>
           {iti.length > 0 && (
             <div style={{ display: 'flex', gap: 8 }}>
-              <a href={iti[0].url} data-j-y-vais target={iti[0].cle === 'plans' ? undefined : '_blank'} rel="noopener noreferrer" style={{ ...btn, flex: 2, background: ORANGE_FLASH, color: '#fff', height: 54, borderRadius: 27, fontSize: 16 }}>J’y vais · Itinéraire</a>
+              <a href={iti[0].url} data-j-y-vais target="_blank" rel="noopener noreferrer" style={{ ...btn, flex: 2, background: ORANGE_FLASH, color: '#fff', height: 54, borderRadius: 27, fontSize: 16 }}>J’y vais · Itinéraire</a>
               {iti[1] && <a href={iti[1].url} data-iti-2 target="_blank" rel="noopener noreferrer" style={{ ...btn, flex: 1, background: '#fff', color: ENCRE, border: `1.5px solid ${BORD}` }}>{iti[1].libelle}</a>}
             </div>
           )}

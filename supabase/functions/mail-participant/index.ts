@@ -97,7 +97,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
     if (!commerce && t.event_id) {
       const e = (await lire("events?select=nom,pro_id&id=eq." + q(t.event_id) + "&limit=1"))[0];
-      if (e) { jeu = jeu || String(e.nom || ""); if (e.pro_id) { const p = (await lire("pros?select=nom&id=eq." + q(e.pro_id) + "&limit=1"))[0]; commerce = String(p?.nom || ""); } }
+      if (e) { jeu = jeu || String(e.nom || "").replace(/^Jeu\s+/i, ""); if (e.pro_id) { const p = (await lire("pros?select=nom&id=eq." + q(e.pro_id) + "&limit=1"))[0]; commerce = String(p?.nom || ""); } }
     }
   } else if (UUID.test(joueurIdIn) && ticketIn) {
     const p = (await lire("participations?select=event_id,ticket_code&joueur_id=eq." + joueurIdIn + "&ticket_code=eq." + q(ticketIn) + "&limit=1"))[0];
@@ -105,7 +105,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     cle = "ticket:" + ticketIn; joueurId = joueurIdIn; code = ticketIn;
     const e = p.event_id ? (await lire("events?select=nom,pro_id,date_f,cfg&id=eq." + q(p.event_id) + "&limit=1"))[0] : null;
     if (e) {
-      jeu = String(e.nom || "");
+      jeu = String(e.nom || "").replace(/^Jeu\s+/i, "");
       const cfg = e.cfg || {};
       tirage = String(cfg.tirageDate || cfg.tirage?.date || cfg.drawDate || "");
       if (/^\d{4}-\d{2}-\d{2}/.test(tirage)) tirage = dateFr(tirage);

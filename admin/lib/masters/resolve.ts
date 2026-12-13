@@ -225,19 +225,19 @@ export function construireVue(data: ParcoursPageData | null, o: OptionsVue = {})
   if (o.perso) c = fusionner(c, o.perso)
 
   /* Niveau 4 : donnees reelles. */
-  const nomReel = ev ? String(((cfg.front as Record<string, unknown> | undefined)?.titre as string) || cfg.nomCourt || ev.nom || '').trim() : ''
-  const nom = (demo ? (c.commerce?.nom || nomReel) : (nomReel || c.commerce?.nom)) || '[nom du commerce à compléter]'
+  const nomReel = ev ? String(((cfg.front as Record<string, unknown> | undefined)?.titre as string) || cfg.nomCourt || ev.nom || '').trim().replace(/^Jeu\s+/i, '') : ''
+  const nom = (demo ? (c.commerce?.nom || nomReel) : (nomReel || c.commerce?.nom)) || (demo ? '[nom du commerce à compléter]' : 'Commerce partenaire')
   const logo = (cfg.logoUrl as string) || (c.commerce?.logoUrl) || null
   const cfgLots = Array.isArray(cfg.lots) ? (cfg.lots as Array<{ nom?: string; type?: string }>) : []
   let lots: LotAffiche[] = c.lots || []
   if (data && data.lots && data.lots.length) {
     lots = data.lots.map(l => lotReel(l as FlowinLot & { conditions?: string | null; validite_jours?: number | null; valide_au?: string | null }, cfgLots.find(x => (x.nom || '').trim() === (l.titre || l.nom || '').trim())))
   } else if (!demo && !(ref?.perso?.lots?.length || o.perso?.lots?.length)) {
-    lots = [L('produit', '?', 'lot', '[lots à compléter]', 'Le commerce n\'a pas encore saisi ses lots', 'tir')]
+    lots = [L('produit', '?', 'lot', 'Des lots à gagner', 'Le détail est communiqué sur place', 'tir')]
   }
   const tirageReel = (cfg.tirageDate as string)
     || dateFr(((cfg.tirage as Record<string, unknown> | undefined)?.date as string) || (cfg.drawDate as string))
-  const tirage = tirageReel || ((demo || ref?.perso?.tirageDate || o.perso?.tirageDate) ? (c.tirageDate || '') : '') || '[date du tirage à compléter]'
+  const tirage = tirageReel || ((demo || ref?.perso?.tirageDate || o.perso?.tirageDate) ? (c.tirageDate || '') : '') || ''
   const achatAvec = (cfg.achat && typeof cfg.achat === 'object' ? (cfg.achat as { obligatoire?: boolean }).obligatoire === true : c.achat === 'avec')
   const achatMin = (cfg.achat && typeof cfg.achat === 'object' ? String((cfg.achat as { montantMin?: string }).montantMin || '') : (c.achatMin || ''))
   const qReelles = data ? questionsReelles(data) : []
@@ -296,8 +296,8 @@ export function construireVue(data: ParcoursPageData | null, o: OptionsVue = {})
     images: c.images || {},
     commerce: {
       activite: c.commerce?.activite || '',
-      adresse: (ev?.adresse as string) || c.commerce?.adresse || '[Adresse à compléter]',
-      horaires: c.commerce?.horaires || '[Horaires à compléter]',
+      adresse: (ev?.adresse as string) || c.commerce?.adresse || (demo ? '[Adresse à compléter]' : ''),
+      horaires: c.commerce?.horaires || (demo ? '[Horaires à compléter]' : ''),
       site: c.commerce?.site || '',
     },
     partenaires,

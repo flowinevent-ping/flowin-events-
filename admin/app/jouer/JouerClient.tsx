@@ -806,6 +806,12 @@ export default function JouerClient(p: Props) {
     if (ex && debut === 'c-inscription' && (v.key === 'spin')) r.after = 'c-billet'
     if (ex && (debut === 'c-profil')) r.mesTickets = TICKETS_EXEMPLE
     montrer(debut, true)
+    /* 13/12 : joueur memorise dans ce telephone ET deja joue aujourd'hui sur cette animation : « Reviens demain » des l'accueil, avant toute question. */
+    if (joueurLocal && p.evId && !p.debut && (debut === 's-flash' || debut === 's-accueil')) {
+      lookupJoueurByEmail(joueurLocal.email, p.evId).then(j => {
+        if (j && j.alreadyPlayed && (courant.current === 's-flash' || courant.current === 's-accueil')) { if (j.ticket) r.ticket = j.ticket; montrer('c-demain') }
+      }).catch(() => { /* hors ligne : le controle a la saisie de l'e-mail reste actif */ })
+    }
     /* Alerte a l'ouverture : si un tirage a eu lieu depuis la derniere visite, le message s'affiche (une seule fois : « vu » memorise). */
     if (joueurLocal) {
       const accueil = ['s-flash', 's-accueil', 'c-demain', 'c-digital'].indexOf(debut) >= 0 && !p.debut
@@ -832,7 +838,7 @@ export default function JouerClient(p: Props) {
       {/* eslint-disable-next-line @next/next/no-css-tags */}
       <link rel="stylesheet" href="/flowin-theme.css" />
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@500;700;900&family=Bangers&display=swap" />
-      <style dangerouslySetInnerHTML={{ __html: CADRE_CSS + MASTER_CSS }} />
+      <style dangerouslySetInnerHTML={{ __html: CADRE_CSS + MASTER_CSS + (p.apercu || p.barre ? '' : '.placeholder{display:none!important}') }} />
       <div className="fm fm-host" ref={hostRef} aria-live="polite" />
     </div>
   )
