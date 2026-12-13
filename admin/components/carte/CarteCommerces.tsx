@@ -17,7 +17,7 @@ import { COULEUR_TYPE, LIBELLE_TYPE, filtrer, type CommerceCarte, type FiltreCar
 import { libelleModule } from '@/lib/operations'
 import { creerRepere, marquerChoisi } from './repere'
 import { CENTRE_VENCE, STYLE_CARTE, chargerMapLibre, distanceM, itineraires, libelleDistance, minutesAPied } from './maplibre'
-import { ORANGE_FLASH, tempsRestant } from '@/lib/offresFlash'
+import { ORANGE_FLASH, chrono, libelleOffre } from '@/lib/offresFlash'
 
 /* Offres flash (09/12/2026) : filtre « Flash » (affiché seulement s'il y en a), pastille sur le repère, fiche dédiée. */
 type Filtre = FiltreCarte | 'flash'
@@ -31,14 +31,23 @@ const GRIS = '#5a6b80'
 type Pos = { lat: number; lng: number }
 type Etat = 'attente' | 'ok' | 'erreur'
 
-export default function CarteCommerces({ commerces, mode, hauteur = 420 }: {
-  commerces: CommerceCarte[]; mode: 'sa' | 'public'; hauteur?: number | string
+export default function CarteCommerces({ commerces: tousCommerces, superEvents = [], mode, hauteur = 420 }: {
+  commerces: CommerceCarte[]; superEvents?: CommerceCarte[]; mode: 'sa' | 'public'; hauteur?: number | string
 }) {
+  /* 13/12 : bascule « Commerces / Super events » (un seul composant de carte) ; filtre « Partenaires Flowin / Tous »
+     affiché seulement s'il existe en base des commerces non partenaires. */
+  const [onglet, setOnglet] = useState<'commerces' | 'super'>('commerces')
+  const [reseau, setReseau] = useState<'tous' | 'partenaire'>('tous')
+  const aAutres = useMemo(() => tousCommerces.some(c => c.reseau === 'autre'), [tousCommerces])
+  const commerces = useMemo(() => {
+    if (onglet === 'super') return superEvents
+    return reseau === 'partenaire' ? tousCommerces.filter(c => c.reseau !== 'autre') : tousCommerces
+  }, [onglet, reseau, tousCommerces, superEvents])
   const [filtre, setFiltre] = useState<Filtre>('les_deux')
   const [maintenant, setMaintenant] = useState(() => Date.now())
   const nbFlash = useMemo(() => commerces.filter(c => c.flash).length, [commerces])
   const filtres: Filtre[] = nbFlash ? ['flash', ...FILTRES] : FILTRES
-  useEffect(() => { if (!nbFlash) return; const t = window.setInterval(() => setMaintenant(Date.now()), 30000); return () => window.clearInterval(t) }, [nbFlash])
+  useEffect(() => { if (!nbFlash) return; const t = window.setInterval(() => setMaintenant(Date.now()), 1000); return () => window.clearInterval(t) }, [nbFlash])
   useEffect(() => { if (!nbFlash && filtre === 'flash') setFiltre('les_deux') }, [nbFlash, filtre])
   const [choisi, setChoisi] = useState<string>('')
   const [moi, setMoi] = useState<Pos | null>(null)
@@ -99,13 +108,16 @@ export default function CarteCommerces({ commerces, mode, hauteur = 420 }: {
         const pf = document.createElement('div')
         pf.className = 'flrep-flash'
         pf.setAttribute('data-pastille-flash', c.cle)
-        pf.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="${ECLAIR}"/></svg>Flash`
+        pf.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="${ECLAIR}"/></svg><span data-pf-texte></span>`
+        pf.setAttribute('data-fin', c.flash.fin)
+        { const lb = libelleOffre(c.flash); pf.setAttribute('data-libelle', lb.length > 17 ? lb.slice(0, 16) + '…' : lb) }
         el.style.position = 'relative'
         el.appendChild(pf)
         el.setAttribute('aria-label', `${c.nom ?? 'Commerce'} : offre flash`)
       }
-      el.addEventListener('click', (e) => { e.stopPropagation(); setChoisi(c.cle); defilerVers(c.cle) })
-      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setChoisi(c.cle); defilerVers(c.cle) } })
+      const ouvrir = () => { if (mode === 'public' && c.href) { window.location.href = c.href } else { setChoisi(c.cle); defilerVers(c.cle) } }
+      el.addEventListener('click', (e) => { e.stopPropagation(); ouvrir() })
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ouvrir() } })
       const m = new ml.Marker({ element: el }).setLngLat([c.lng, c.lat]).addTo(map)
       marqueurs.current[c.cle] = { m, el: ring }
     })
@@ -117,6 +129,19 @@ export default function CarteCommerces({ commerces, mode, hauteur = 420 }: {
       map.jumpTo({ center: [visibles[0].c.lng, visibles[0].c.lat], zoom: 16 })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [etat, visibles])
+
+  /* Pastilles Flash : produit, prix et temps restant, qui tournent chaque seconde (sans reconstruire les points). */
+  useEffect(() => {
+    const maj = () => {
+      document.querySelectorAll<HTMLElement>('[data-pastille-flash]').forEach(pf => {
+        const fin = pf.getAttribute('data-fin') || '', lib = pf.getAttribute('data-libelle') || 'Flash'
+        const sp = pf.querySelector('[data-pf-texte]'); if (sp) sp.textContent = `${lib} · ${chrono(fin)}`
+      })
+    }
+    maj()
+    const i = window.setInterval(maj, 1000)
+    return () => window.clearInterval(i)
   }, [etat, visibles])
 
   /* Marqueur choisi : mis en avant + recentrage doux. */
@@ -184,7 +209,7 @@ export default function CarteCommerces({ commerces, mode, hauteur = 420 }: {
   const h = typeof hauteur === 'number' ? `${hauteur}px` : hauteur
 
   return (
-    <div className={nbFlash ? 'flcarte flcarte-flash' : 'flcarte'} style={{ position: 'relative', height: h, borderRadius: 16, overflow: 'hidden', background: '#E9EEF3', border: '1px solid #DCE3EC' }}>
+    <div className={(nbFlash ? 'flcarte flcarte-flash' : 'flcarte') + (superEvents.length > 0 ? ' flcarte-bas' : '')} style={{ position: 'relative', height: h, borderRadius: 16, overflow: 'hidden', background: '#E9EEF3', border: '1px solid #DCE3EC' }}>
       <style>{CSS}</style>
       <div ref={boite} style={{ position: 'absolute', inset: 0 }} />
 
@@ -194,9 +219,24 @@ export default function CarteCommerces({ commerces, mode, hauteur = 420 }: {
         </div>
       )}
 
+      {/* Bascule Commerces / Super events (haut) : seulement si des super events sont sur la carte */}
+      {superEvents.length > 0 && (
+        <div role="tablist" aria-label="Contenu de la carte" className="flbascule">
+          {(['commerces', 'super'] as const).map(k => (
+            <button key={k} type="button" role="tab" aria-selected={onglet === k} data-onglet-carte={k} onClick={() => { setOnglet(k); setChoisi('') }}
+              style={{ background: onglet === k ? NAVY : '#fff', color: onglet === k ? '#fff' : NAVY }}>{k === 'commerces' ? 'Commerces' : 'Super events'}</button>
+          ))}
+        </div>
+      )}
       {/* Filtres (haut) */}
-      <div role="radiogroup" aria-label="Type de commerce" className="flfiltres">
-        {filtres.map(f => {
+      <div role="radiogroup" aria-label="Type de commerce" className={superEvents.length > 0 ? 'flfiltres flfiltres-bas' : 'flfiltres'}>
+        {onglet === 'commerces' && aAutres && (
+          <button type="button" role="radio" aria-checked={reseau === 'partenaire'} data-filtre-reseau onClick={() => setReseau(reseau === 'partenaire' ? 'tous' : 'partenaire')}
+            style={{ border: '2px solid #B5471E', background: reseau === 'partenaire' ? '#B5471E' : '#fff', color: reseau === 'partenaire' ? '#fff' : '#B5471E' }}>
+            {reseau === 'partenaire' ? 'Partenaires Flowin' : 'Tous les commerces'}
+          </button>
+        )}
+        {(onglet === 'super' ? [] : filtres).map(f => {
           const actif = filtre === f
           if (f === 'flash') return (
             <button key={f} type="button" role="radio" aria-checked={actif} data-filtre-flash onClick={() => { setFiltre(actif ? 'les_deux' : 'flash'); setChoisi('') }}
@@ -216,9 +256,9 @@ export default function CarteCommerces({ commerces, mode, hauteur = 420 }: {
       </div>
 
       {/* Autour de moi */}
-      <button type="button" className="flmoi-btn" onClick={autourDeMoi} aria-label="Autour de moi">
+      <button type="button" className="flmoi-btn" onClick={autourDeMoi} aria-label="Me localiser">
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm9 3h-2.07A7 7 0 0 0 13 5.07V3h-2v2.07A7 7 0 0 0 5.07 11H3v2h2.07A7 7 0 0 0 11 18.93V21h2v-2.07A7 7 0 0 0 18.93 13H21v-2Zm-9 6a5 5 0 1 1 0-10 5 5 0 0 1 0 10Z" /></svg>
-        {geo === 'cherche' ? 'Recherche…' : moi ? 'Recentrer' : 'Autour de moi'}
+        {geo === 'cherche' ? 'Recherche…' : moi ? 'Recentrer' : 'Me localiser'}
       </button>
       {geo === 'refus' && (
         <div className="flavis" role="status">Position non disponible : autorisez la localisation dans le navigateur.</div>
@@ -228,12 +268,14 @@ export default function CarteCommerces({ commerces, mode, hauteur = 420 }: {
       <div ref={rail} className="flrail">
         {visibles.length === 0 && (
           <div className="flfiche" style={{ color: GRIS, fontSize: 13, justifyContent: 'center' }}>
-            {mode === 'public' ? 'Aucun commerce ne joue en ce moment. Revenez bientôt.' : 'Aucun commerce géolocalisé pour ce filtre.'}
+            {onglet === 'super' ? 'Aucun super event géolocalisé pour le moment.' : mode === 'public' ? 'Aucun commerce ne joue en ce moment. Revenez bientôt.' : 'Aucun commerce géolocalisé pour ce filtre.'}
           </div>
         )}
         {visibles.map(({ c, d }) => c.flash
           ? <FicheFlash key={c.cle} c={c} d={d} maintenant={maintenant} actif={choisi === c.cle}
               onClick={() => { setChoisi(c.cle); defilerVers(c.cle) }} />
+          : onglet === 'super'
+          ? <FicheSuperEvent key={c.cle} c={c} d={d} actif={choisi === c.cle} onClick={() => { setChoisi(c.cle); defilerVers(c.cle) }} />
           : <FicheCommerce key={c.cle} c={c} d={d} mode={mode} actif={choisi === c.cle}
               onClick={() => { setChoisi(c.cle); defilerVers(c.cle) }} />)}
       </div>
@@ -261,14 +303,34 @@ function FicheFlash({ c, d, maintenant, actif, onClick }: { c: CommerceCarte; d:
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden style={{ flexShrink: 0 }}><path d={ECLAIR} /></svg>
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>Offre flash · {c.nom ?? o.commerce}</span>
       </div>
-      <div style={{ fontSize: 22, fontWeight: 800, lineHeight: 1.15, color: NAVY, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{o.texte}</div>
+      <div style={{ fontSize: 22, fontWeight: 800, lineHeight: 1.15, color: NAVY, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{libelleOffre(o)}</div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <span data-temps-restant style={{ ...puce, background: NAVY, color: '#fff', fontWeight: 800 }}>{tempsRestant(o.debut, o.fin, maintenant)}</span>
+        <span data-temps-restant style={{ ...puce, background: NAVY, color: '#fff', fontWeight: 800 }}>{chrono(o.fin, maintenant)}</span>
         {d !== null && <span style={{ ...puce, background: '#F6F3EE', color: NAVY, fontWeight: 700 }}>à {libelleDistance(d)}</span>}
-        {o.limite ? <span style={{ ...puce, background: '#F6F3EE', color: NAVY, fontWeight: 700 }}>Les {o.limite} premiers</span> : null}
+        {o.quantite && o.quantite_restante != null ? <span style={{ ...puce, background: '#F6F3EE', color: NAVY, fontWeight: 700 }}>{o.quantite_restante} restante{o.quantite_restante > 1 ? 's' : ''}</span> : o.limite ? <span style={{ ...puce, background: '#F6F3EE', color: NAVY, fontWeight: 700 }}>Les {o.limite} premiers</span> : null}
       </div>
-      <a href={iti.url} target={iti.cle === 'plans' ? undefined : '_blank'} rel="noopener noreferrer" onClick={e => e.stopPropagation()} data-j-y-vais
-        className="flbtn" style={{ marginTop: 'auto', background: ORANGE_FLASH, color: '#fff', height: 54, borderRadius: 27, fontSize: 16 }}>J’y vais</a>
+      <div style={{ display: 'flex', gap: 8, marginTop: 'auto' }}>
+        <a href={iti.url} target={iti.cle === 'plans' ? undefined : '_blank'} rel="noopener noreferrer" onClick={e => e.stopPropagation()} data-j-y-vais
+          className="flbtn" style={{ flex: 1.4, background: ORANGE_FLASH, color: '#fff', height: 54, borderRadius: 27, fontSize: 16 }}>J’y vais</a>
+        {c.href && <a href={c.href} onClick={e => e.stopPropagation()} data-fiche-lien className="flbtn" style={{ flex: 1, background: '#fff', color: NAVY, border: '1.5px solid #C9D3DF', height: 54, borderRadius: 27, fontSize: 15 }}>Voir</a>}
+      </div>
+    </div>
+  )
+}
+
+/** Fiche d'un super event (carte « Super events ») : nom, dates, stations, « Découvre » (fiche) et itinéraire. */
+function FicheSuperEvent({ c, d, actif, onClick }: { c: CommerceCarte; d: number | null; actif: boolean; onClick: () => void }) {
+  const iti = itineraires(c.lat, c.lng)[0]
+  return (
+    <div data-cle={c.cle} data-fiche-super-event onClick={onClick} className="flfiche"
+      style={{ gap: 8, padding: '14px 16px', borderRadius: 20, border: actif ? `2px solid ${COULEUR_TYPE.super_event}` : '1px solid #E2DED8', boxShadow: '0 4px 14px rgba(27,58,92,.12)' }}>
+      <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '.08em', textTransform: 'uppercase', color: COULEUR_TYPE.super_event }}>Super event{c.en_cours ? ' · en cours' : ' · à venir'}</div>
+      <div style={{ fontSize: 20, fontWeight: 800, lineHeight: 1.15, color: NAVY }}>{c.nom}</div>
+      <div style={{ fontSize: 13, color: GRIS }}>{[c.periode, c.nb_stations ? `${c.nb_stations} station${c.nb_stations > 1 ? 's' : ''}` : '', d !== null ? libelleDistance(d) : ''].filter(Boolean).join(' · ')}</div>
+      <div style={{ display: 'flex', gap: 8, marginTop: 'auto' }}>
+        {c.href && <a href={c.href} onClick={e => e.stopPropagation()} className="flbtn" style={{ flex: 1.4, background: COULEUR_TYPE.super_event, color: '#fff', height: 48, borderRadius: 24, fontSize: 15 }}>Découvre</a>}
+        <a href={iti.url} target={iti.cle === 'plans' ? undefined : '_blank'} rel="noopener noreferrer" onClick={e => e.stopPropagation()} className="flbtn" style={{ flex: 1, background: '#fff', color: NAVY, border: '1.5px solid #C9D3DF', height: 48, borderRadius: 24, fontSize: 14 }}>Itinéraire</a>
+      </div>
     </div>
   )
 }
@@ -327,6 +389,7 @@ function FicheCommerce({ c, d, mode, actif, onClick }: { c: CommerceCarte; d: nu
           <a key={i.cle} href={i.url} target={i.cle === 'plans' ? undefined : '_blank'} rel="noopener noreferrer" onClick={e => e.stopPropagation()}
             className="flbtn" aria-label={`Itinéraire avec ${i.libelle}`} style={{ background: '#fff', color: NAVY, border: '1.5px solid #C9D3DF', flex: 1 }}>{i.libelle}</a>
         ))}
+        {mode === 'public' && c.href && <a href={c.href} onClick={e => e.stopPropagation()} data-fiche-lien className="flbtn" style={{ background: '#fff', color: NAVY, border: '1.5px solid #C9D3DF', flex: 1 }}>Fiche</a>}
         {mode === 'sa' && c.pro_id && (
           <a href={`/dashboard/pros?pro=${encodeURIComponent(c.pro_id)}`} onClick={e => e.stopPropagation()}
             className="flbtn" style={{ color: '#3B5CC4', border: '1.5px solid #3B5CC4', background: '#fff' }}>Fiche</a>
@@ -342,18 +405,22 @@ const CSS = `
 .flfiltres{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:6px;overflow-x:auto;z-index:2;scrollbar-width:none}
 .flfiltres::-webkit-scrollbar{display:none}
 .flfiltres button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;cursor:pointer;font:inherit;font-size:12.5px;font-weight:800;box-shadow:0 2px 8px rgba(27,58,92,.15)}
+.flbascule{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:6px;z-index:3}
+.flbascule button{flex:1;min-height:44px;border-radius:99px;border:2px solid #1B3A5C;font:inherit;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(27,58,92,.15)}
+.flfiltres-bas{top:62px}
+.flcarte-bas .maplibregl-ctrl-top-right{top:110px}
 .flpt{width:9px;height:9px;border-radius:99px;display:inline-block}
 .flmoi-btn{position:absolute;right:10px;bottom:222px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:99px;border:0;background:#1B3A5C;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(27,58,92,.35)}
 .flavis{position:absolute;left:10px;right:10px;bottom:270px;z-index:2;background:#fff;border-radius:10px;padding:8px 10px;font-size:12px;color:#1B3A5C;box-shadow:0 2px 8px rgba(27,58,92,.15)}
 .flrail{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 12px 12px;scrollbar-width:none}
 .flrail::-webkit-scrollbar{display:none}
-.flfiche{flex:0 0 min(300px,84%);min-height:168px;scroll-snap-align:center;background:#fff;border-radius:14px;padding:11px 12px;cursor:pointer;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
+.flfiche{flex:0 0 min(300px,84%);min-width:0;max-width:84vw;overflow:hidden;min-height:168px;scroll-snap-align:center;background:#fff;border-radius:14px;padding:11px 12px;cursor:pointer;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
 .flbtn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 8px;border-radius:10px;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap;box-sizing:border-box}
 .flencours{background:#1D9E75;color:#fff;border-radius:99px;padding:1px 6px;font-size:9.5px;letter-spacing:.03em}
 .flrep-vif{animation:flrepouls 1.8s ease-out infinite}
 @keyframes flrepouls{0%{box-shadow:0 0 0 0 rgba(181,71,30,.55),0 3px 8px rgba(0,0,0,.35)}100%{box-shadow:0 0 0 16px rgba(181,71,30,0),0 3px 8px rgba(0,0,0,.35)}}
 @media (prefers-reduced-motion:reduce){.flrep-vif{animation:none}}
-.flrep-flash{position:absolute;left:26px;top:-22px;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 8px;border-radius:20px;background:#EA580C;color:#fff;font:800 14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;border:3px solid #fff;box-sizing:border-box;box-shadow:0 2px 6px rgba(0,0,0,.3);white-space:nowrap;pointer-events:none}
+.flrep-flash{position:absolute;left:50%;transform:translateX(-50%);top:-48px;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 8px;font-size:13px;border-radius:20px;background:#EA580C;color:#fff;font:800 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;border:3px solid #fff;box-sizing:border-box;box-shadow:0 2px 6px rgba(0,0,0,.3);white-space:nowrap;cursor:pointer}
 .flcarte-flash .flmoi-btn{bottom:262px}.flcarte-flash .flavis{bottom:310px}.flcarte-flash .maplibregl-ctrl-bottom-right,.flcarte-flash .maplibregl-ctrl-bottom-left{bottom:250px}
 .flmoi{width:18px;height:18px;border-radius:50%;background:#378ADD;border:3px solid #fff;box-shadow:0 0 0 6px rgba(55,138,221,.25);box-sizing:border-box}
 `

@@ -41,6 +41,8 @@ interface NavItem { key: string; label: string; sous: string; icon: string; rout
 const NAV: NavItem[] = [
   { key: 'operations', label: 'Mes animations', sous: 'Animations et super events', icon: 'calendar', route: '/pro' },
   /* 10/11/2026 : « Nouvelle animation » ouvre directement le configurateur ; rejoindre un super event a sa propre entrée. */
+  /* 13/12/2026 : Offres flash, visibles dès l'accueil (barre basse et menu). */
+  { key: 'flash', label: 'Offres flash', sous: 'Offre à durée limitée', icon: 'flash', route: '/pro/flash' },
   { key: 'nouvelle', label: 'Nouvelle animation', sous: 'Configurer mon jeu', icon: 'join', route: '/pro/nouvelle' },
   { key: 'rejoindre', label: 'Rejoindre un Super Event', sous: 'Opérations collectives', icon: 'star', route: '/pro/rejoindre' },
   { key: 'scanner', label: 'Scanner un billet', sous: 'Remise des lots au téléphone', icon: 'scan', route: '/pro/scanner' },
@@ -70,13 +72,14 @@ const ICONS: Record<string, string> = {
   join: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
   doc: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  flash: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
   scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/>',
   more: '<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
 }
 const C = CHARTE_PRO
 /* Libelles de la barre basse mobile (5 entrees sur 390 px). */
-const LIBELLE_COURT: Record<string, string> = { operations: 'Animations', nouvelle: 'Nouvelle', scanner: 'Scanner', donnees: 'Contacts', compte: 'Profil' }
+const LIBELLE_COURT: Record<string, string> = { operations: 'Animations', flash: 'Flash', nouvelle: 'Nouvelle', scanner: 'Scanner', donnees: 'Contacts', compte: 'Profil' }
 
 function Icon({ k }: { k: string }) {
   return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: ICONS[k] ?? '' }} />
@@ -99,7 +102,7 @@ export default function ProShell({ proName, proId, active, children }: { proName
   }, [proId])
   const navVisible = NAV.filter(n => n.key === 'rejoindre' ? droits.rejoindre_super_event : (n.key !== 'nouvelle' || peutOuvrirNouvelle(droits)))
   /* Barre basse mobile : 5 entrées au plus (390 px) ; « Rejoindre » reste dans le menu et sur l'accueil. */
-  const navBas = navVisible.filter(n => n.key !== 'rejoindre')
+  const navBas = navVisible.filter(n => n.key !== 'rejoindre' && n.key !== 'donnees')
 
   /* ACCES CONDITIONNE AU PAIEMENT (31/10) : un compte cree par « Ma premiere fois » reste
      « en_attente » jusqu'a la validation du paiement (virement valide par le SA, SEPA par le

@@ -7,7 +7,7 @@
  */
 import { useEffect, useState } from 'react'
 import CarteCommerces from '@/components/carte/CarteCommerces'
-import { fetchCarteCommercesPublique, avecOffresFlash, type CommerceCarte } from '@/lib/carteReseau'
+import { fetchCarteCommercesPublique, fetchSuperEventsCarte, avecOffresFlash, type CommerceCarte } from '@/lib/carteReseau'
 import { fetchOffresFlashCarte, type OffreFlashCarte } from '@/lib/offresFlash'
 import { estDemo } from '@/lib/demo'
 
@@ -22,16 +22,18 @@ const DEMO: CommerceCarte[] = [
 /** Offre flash de démonstration (sur « Commerce démo A »), clairement étiquetée. */
 function flashDemo(): OffreFlashCarte {
   const t = Date.now()
-  return { id: 'demo-flash', cle: 'demo-a', commerce: 'Commerce démo A', adresse: 'Adresse démo', lat: 43.7232, lng: 7.1125, type: 'invendus', texte: 'Démo : viennoiseries -50 %', debut: new Date(t - 20 * 60000).toISOString(), fin: new Date(t + 72 * 60000).toISOString(), limite: null }
+  return { id: 'demo-flash', cle: 'demo-a', commerce: 'Commerce démo A', adresse: 'Adresse démo', lat: 43.7232, lng: 7.1125, type: 'invendus', texte: 'Démo : viennoiseries -50 %', produit: 'Démo : viennoiseries', prix: '-50 %', quantite: 12, quantite_restante: 8, debut: new Date(t - 20 * 60000).toISOString(), fin: new Date(t + 72 * 60000).toISOString(), limite: null }
 }
 
 export default function CarteCommercesPublique() {
   const [l, setL] = useState<CommerceCarte[] | null>(null)
+  const [se, setSe] = useState<CommerceCarte[]>([])
   /* Offres flash (09/12/2026) : ajoutées aux commerces ; rechargées toutes les 2 minutes (fin automatique). */
   useEffect(() => {
     let vivant = true
-    const charger = () => Promise.all([fetchCarteCommercesPublique(), fetchOffresFlashCarte()]).then(([r, f]) => {
+    const charger = () => Promise.all([fetchCarteCommercesPublique(), fetchOffresFlashCarte(), fetchSuperEventsCarte()]).then(([r, f, s]) => {
       if (!vivant) return
+      setSe(s)
       const d = estDemo()
       setL(avecOffresFlash(d ? r.concat(DEMO) : r, d ? f.concat(flashDemo()) : f))
     })
@@ -49,7 +51,7 @@ export default function CarteCommercesPublique() {
       <div style={{ flex: 1, minHeight: 0, padding: '0 8px 8px', maxWidth: 1200, width: '100%', margin: '0 auto', boxSizing: 'border-box' }}>
         {l === null
           ? <div style={{ fontSize: 13, color: '#5a6b80', padding: 16 }}>Chargement…</div>
-          : <CarteCommerces commerces={l} mode="public" hauteur="100%" />}
+          : <CarteCommerces commerces={l} superEvents={se} mode="public" hauteur="100%" />}
       </div>
     </main>
   )

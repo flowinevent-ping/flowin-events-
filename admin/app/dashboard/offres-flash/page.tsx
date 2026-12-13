@@ -4,12 +4,13 @@
  * OFFRES FLASH (Super Admin, maquette validée par Romain le 09/12/2026).
  * En cours / Terminées ; par offre : 3 interrupteurs Carte / Appli / Parcours et l'état En ligne / À valider
  * (un toucher bascule ; « À valider » coupe la diffusion). Fin automatique à l'heure : une offre dont l'heure de fin est passée va dans « Terminées ».
+ * 13/12 : produit, catégorie, quantités restantes, favoris prévenus, temps restant (sql/2026-12-13-offres-flash-v2.sql). Vues : non disponibles (aucune mesure en base).
  * Table : sql/2026-12-09-offres-flash.sql (écriture réservée au Super Admin par RLS).
  */
 import { useEffect, useMemo, useState } from 'react'
 import { estDemo } from '@/lib/demo'
 import {
-  CANAUX, horaire, enCours, libelleLimite,
+  CANAUX, horaire, enCours, libelleLimite, libelleOffre, chrono, LIBELLE_CATEGORIE,
   listerToutesOffres, modifierOffre, type OffreFlash, type Canal,
 } from '@/lib/offresFlash'
 
@@ -93,8 +94,8 @@ export default function PageOffresFlash() {
           return (
             <div key={o.id} data-offre={o.id} className="flash-ligne" style={{ background: '#F6F3EE', borderRadius: 16, padding: 14, opacity: occupe === o.id ? .6 : 1 }}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 800, fontSize: 15, overflowWrap: 'anywhere' }}>{o.texte}</div>
-                <div style={{ fontSize: 13, color: GRIS }}>{o.commerce}{o.limite ? ` · ${libelleLimite(o.limite).toLowerCase()}` : ''}</div>
+                <div style={{ fontWeight: 800, fontSize: 15, overflowWrap: 'anywhere' }}>{libelleOffre(o)}</div>
+                <div style={{ fontSize: 13, color: GRIS }}>{[o.commerce, o.categorie ? (LIBELLE_CATEGORIE[o.categorie] || o.categorie) : '', o.quantite ? `${o.quantite_restante ?? o.quantite} restante${(o.quantite_restante ?? o.quantite) > 1 ? 's' : ''} sur ${o.quantite}` : '', o.limite ? libelleLimite(o.limite).toLowerCase() : '', o.prevenir_favoris ? 'favoris prévenus' : '', !fini ? chrono(o.fin, maintenant) : ''].filter(Boolean).join(' · ')}</div>
               </div>
               <div style={{ fontSize: 14, fontWeight: 700 }}>{horaire(o.debut, o.fin, new Date(maintenant))}</div>
               <div role="group" aria-label="Diffusion" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>

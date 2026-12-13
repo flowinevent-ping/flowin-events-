@@ -36,6 +36,13 @@ export interface CommerceCarte {
   debut?: string | null
   /** Offre flash en ligne du commerce (09/12/2026, RPC offres_flash_carte), la plus proche de sa fin. */
   flash?: OffreFlashCarte | null
+  /** Fiche à ouvrir au toucher d'un point (public) : /commerce/<cle> ou /super-event/<id>. */
+  href?: string
+  /** Partenaire Flowin (par défaut) ou autre commerce (données déjà en base seulement). */
+  reseau?: 'partenaire' | 'autre'
+  /** Super event : période lisible et nombre de stations. */
+  periode?: string
+  nb_stations?: number
 }
 
 /** Ajoute les offres flash aux commerces (même clé md5(pro_id)) ; un commerce absent de la carte est ajouté. */
@@ -47,7 +54,7 @@ export function avecOffresFlash(l: CommerceCarte[], offres: OffreFlashCarte[]): 
   Object.keys(parCle).forEach(k => {
     if (vus[k]) return
     const o = parCle[k]
-    r.push({ cle: k, nom: o.commerce, adresse: o.adresse, lat: o.lat, lng: o.lng, logo: null, type: 'animation', jeux: [], flash: o })
+    r.push({ cle: k, nom: o.commerce, adresse: o.adresse, lat: o.lat, lng: o.lng, logo: null, type: 'animation', jeux: [], flash: o, href: `/commerce/${k}`, reseau: 'partenaire' })
   })
   return r
 }
@@ -81,7 +88,7 @@ function propre(data: unknown): CommerceCarte[] {
     /* 13/12 : jamais un compte de recette (nom commençant par TEST) sur la carte publique ; même règle que le Super Admin (estTest). */
     /* Recette locale seulement : NEXT_PUBLIC_CARTE_AFFICHER_TEST=1 (jamais defini en production) montre les comptes TEST. */
     .filter(c => process.env.NEXT_PUBLIC_CARTE_AFFICHER_TEST === '1' || !/^\s*test\b/i.test(String(c.nom || '')))
-    .map(c => ({ ...c, jeux: Array.isArray(c.jeux) ? c.jeux : [], type: (c.type === 'animation' || c.type === 'super_event' || c.type === 'les_deux') ? c.type : 'animation' }))
+    .map(c => ({ ...c, href: c.pro_id ? undefined : `/commerce/${c.cle}`, reseau: 'partenaire' as const, jeux: Array.isArray(c.jeux) ? c.jeux : [], type: (c.type === 'animation' || c.type === 'super_event' || c.type === 'les_deux') ? c.type : 'animation' }))
 }
 
 export async function fetchCarteReseauSA(): Promise<CommerceCarte[]> {
@@ -98,4 +105,25 @@ export async function fetchCarteCommercesPublique(): Promise<CommerceCarte[]> {
   const { data, error } = await supabase.rpc('carte_commerces_publique')
   if (error) { console.error('[carte_commerces_publique]', error.message); return [] }
   return propre(data)
+}
+
+
+/** Super events en cours et à venir, un point par super event : moyenne des positions de ses stations (events.lat/lng).
+ *  Aucune donnée inventée : un super event sans station géolocalisée n'est pas sur la carte. */
+export async function fetchSuperEventsCarte(): Promise<CommerceCarte[]> {
+  const { chargerSuperEventsPublics, periodeLongue } = await import('@/lib/superEventsPublic')
+  const liste = await chargerSuperEventsPublics().catch(() => [])
+  if (!liste.length) return []
+  const ev = await supabase.from('events').select('super_event_id,lat,lng').in('super_event_id', liste.map(s => s.id)).not('lat', 'is', null).not('lng', 'is', null)
+  const par: Record<string, { lat: number; lng: number }[]> = {}
+  ;((ev.data ?? []) as { super_event_id: string; lat: number; lng: number }[]).forEach(e => { (par[e.super_event_id] = par[e.super_event_id] || []).push({ lat: e.lat, lng: e.lng }) })
+  const r: CommerceCarte[] = []
+  liste.forEach(s => {
+    const pts = par[s.id]
+    if (!pts || !pts.length) return
+    const lat = pts.reduce((a, b) => a + b.lat, 0) / pts.length, lng = pts.reduce((a, b) => a + b.lng, 0) / pts.length
+    r.push({ cle: s.id, nom: s.nom, adresse: s.ville, lat, lng, logo: null, type: 'super_event', jeux: [], en_cours: s.etat === 'en_cours',
+      href: `/super-event/${encodeURIComponent(s.id)}`, periode: periodeLongue(s.date_d, s.date_f), nb_stations: s.nb })
+  })
+  return r
 }

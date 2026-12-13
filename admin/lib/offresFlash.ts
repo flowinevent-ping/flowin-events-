@@ -25,6 +25,13 @@ export interface OffreFlash {
   statut: StatutFlash
   created_at: string
   commerce?: string
+  /** v2 (13/12/2026) */
+  produit?: string | null
+  categorie?: string | null
+  quantite?: number | null
+  quantite_restante?: number | null
+  prix?: string | null
+  prevenir_favoris?: boolean
 }
 
 /** Offre visible sur la carte publique (RPC offres_flash_carte). `cle` = md5(pro_id), comme la carte des commerces. */
@@ -40,6 +47,42 @@ export interface OffreFlashCarte {
   debut: string
   fin: string
   limite: number | null
+  produit?: string | null
+  categorie?: string | null
+  quantite?: number | null
+  quantite_restante?: number | null
+  prix?: string | null
+}
+
+/** Catégories proposées au pro (puces). */
+export const CATEGORIES_FLASH: { id: string; label: string }[] = [
+  { id: 'boulangerie', label: 'Boulangerie' },
+  { id: 'vetements', label: 'Vêtements' },
+  { id: 'bar-cafe', label: 'Bar, café' },
+  { id: 'restaurant', label: 'Restaurant' },
+  { id: 'autre', label: 'Autre' },
+]
+export const LIBELLE_CATEGORIE: Record<string, string> = Object.fromEntries(CATEGORIES_FLASH.map(c => [c.id, c.label]))
+
+/** Durées proposées (minutes). 24 h au plus. */
+export const DUREES_FLASH: { min: number; label: string }[] = [
+  { min: 30, label: '30 min' },
+  { min: 90, label: '1 h 30' },
+  { min: 180, label: '3 h' },
+]
+
+/** Compte à rebours « 01:12:08 » (ou « 08:41 » sous l'heure). */
+export function chrono(fin: string, maintenant = Date.now()): string {
+  const s = Math.max(0, Math.floor((new Date(fin).getTime() - maintenant) / 1000))
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60
+  const d = (n: number) => String(n).padStart(2, '0')
+  return h ? `${d(h)}:${d(m)}:${d(x)}` : `${d(m)}:${d(x)}`
+}
+
+/** Libellé court d'une offre : « Croissants -50 % ». */
+export function libelleOffre(o: { produit?: string | null; prix?: string | null; texte: string }): string {
+  if (o.produit) return o.prix ? `${o.produit} ${o.prix}` : o.produit
+  return o.texte
 }
 
 export const TYPES_FLASH: { id: TypeFlash; label: string }[] = [
@@ -110,15 +153,27 @@ export async function listerMesOffres(proId: string): Promise<{ liste: OffreFlas
   return { liste: (data ?? []) as OffreFlash[], indisponible: false }
 }
 
-export async function lancerOffre(o: { pro_id: string; type: TypeFlash; texte: string; debut: Date; fin: Date; limite: number | null }): Promise<{ ok: boolean; erreur?: string }> {
+export async function lancerOffre(o: { pro_id: string; type: TypeFlash; produit: string; categorie: string; quantite: number | null; prix: string; debut: Date; fin: Date; prevenir: boolean }): Promise<{ ok: boolean; erreur?: string }> {
+  const produit = o.produit.trim(), prix = o.prix.trim()
   const { error } = await supabase.from('offres_flash').insert({
-    pro_id: o.pro_id, type: o.type, texte: o.texte.trim(), debut: o.debut.toISOString(), fin: o.fin.toISOString(), limite: o.limite,
+    pro_id: o.pro_id, type: o.type, texte: (prix ? `${produit} ${prix}` : produit).slice(0, 120), produit, categorie: o.categorie || null,
+    quantite: o.quantite, prix: prix || null, prevenir_favoris: o.prevenir, debut: o.debut.toISOString(), fin: o.fin.toISOString(),
   })
   if (!error) return { ok: true }
   if (absente(error.message)) return { ok: false, erreur: 'Bientôt disponible : activation en cours.' }
   if (/limite/i.test(error.message)) return { ok: false, erreur: '3 offres flash en cours au plus.' }
   if (/row-level security|42501/i.test(error.message)) return { ok: false, erreur: 'Connecte-toi à ton espace pour lancer une offre.' }
   return { ok: false, erreur: 'Offre non enregistrée. Réessaie.' }
+}
+
+export async function prolongerOffre(id: string, minutes: number): Promise<boolean> {
+  const { data, error } = await supabase.rpc('prolonger_offre_flash', { p_id: id, p_minutes: minutes })
+  return !error && !!data
+}
+
+export async function ajusterRestante(id: string, restante: number): Promise<boolean> {
+  const { data, error } = await supabase.rpc('ajuster_offre_flash', { p_id: id, p_restante: restante })
+  return !error && data === true
 }
 
 export async function arreterOffre(id: string): Promise<boolean> {
@@ -147,7 +202,23 @@ export async function modifierOffre(id: string, champs: Partial<Pick<OffreFlash,
 /* ── Carte publique ──────────────────────────────────────────────────────── */
 
 export async function fetchOffresFlashCarte(): Promise<OffreFlashCarte[]> {
-  const { data, error } = await supabase.rpc('offres_flash_carte')
+  let r = await supabase.rpc('offres_flash_carte_v2')
+  if (r.error) r = await supabase.rpc('offres_flash_carte')
+  const { data, error } = r
   if (error || !Array.isArray(data)) return []
   return (data as OffreFlashCarte[]).filter(o => typeof o.lat === 'number' && typeof o.lng === 'number' && isFinite(o.lat) && isFinite(o.lng))
+}
+
+
+/* ── Fiche commerce (RPC commerce_public) ────────────────────────────────── */
+
+export interface OffreFiche { id: string; type: TypeFlash; texte: string; produit: string | null; categorie: string | null; prix: string | null; quantite: number | null; restante: number | null; limite: number | null; debut: string; fin: string }
+export interface FicheCommercePublic {
+  cle: string; nom: string; categorie: string | null; adresse: string | null; lat: number | null; lng: number | null
+  logo: string | null; horaires: string | null; lien_jeu: string | null; lot: string | null; offres: OffreFiche[]; maintenant: string
+}
+export async function chargerCommerce(cle: string): Promise<FicheCommercePublic | null> {
+  const { data, error } = await supabase.rpc('commerce_public', { p_cle: cle })
+  if (error || !data) return null
+  return data as FicheCommercePublic
 }
