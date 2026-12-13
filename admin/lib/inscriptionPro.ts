@@ -37,7 +37,7 @@ export async function inscrirePro(
       if (connErr || !conn.user) {
         return { ok: false, erreur: 'Un compte existe déjà avec cet email. Connectez-vous (lien ci-dessous), ou utilisez « Mot de passe oublié » sur la page de connexion.' }
       }
-      const { data: dejaPro } = await supabase.from('pros').select('id').eq('auth_id', conn.user.id).order('created_at', { ascending: true }).limit(1)
+      const { data: dejaPro } = await supabase.from('pros').select('id').eq('auth_id', conn.user.id).limit(1)
       if (dejaPro && dejaPro.length) return { ok: true, proId: (dejaPro[0] as { id: string }).id, session: true }
       userId = conn.user.id; aSession = true
     } else {

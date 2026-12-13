@@ -341,7 +341,7 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
   const [sessionVerifiee, setSessionVerifiee] = useState(!visiteur)
   const p = pro ?? proSession ?? PRO_VIDE
   /* Interface a carte et « mode autonome » : Super Admin, ou pro DEJA valide par Flowin. Les autres naviguent, mais envoient une demande. */
-  const autonome = sa || (!visiteur && p.statut !== 'en_attente')
+  const autonome = sa || (!visiteur && (!PAIEMENT_ACTIF || p.statut !== 'en_attente'))
   const [type, setType] = useState<TypeOp | null>(typeInitial ?? null)
   const [etape, setEtape] = useState(typeInitial && typeInitial !== 'demande' ? 1 : 0)
   const estSuper = type === 'super'
@@ -548,7 +548,7 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
         const { data: s } = await supabase.auth.getSession()
         const uid = s.session?.user?.id
         if (uid) {
-          const { data } = await supabase.from('pros').select('*').eq('auth_id', uid).order('created_at', { ascending: true }).limit(1)
+          const { data } = await supabase.from('pros').select('*').eq('auth_id', uid).limit(1)
           const pr = ((data ?? [])[0] ?? null) as ProNouvelle | null
           if (pr && !fini) {
             setProSession(pr)
