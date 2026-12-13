@@ -21,3 +21,6 @@ Le connecteur Supabase de la session Super Admin refuse toute lecture et écritu
 
 ## Nettoyage de la recette du 13/12 (comptes TEST, à faire après la dernière recette)
 pro `pro-test-boulangerie-grand-jardin`, son utilisateur d'authentification et son e-mail ; event `ev-test-boulangerie-grand-jardin-u9dbj4`, lot, 6 `qr_stations`, ligne `crm_retours` « TEST Boulangerie Grand Jardin », demande de rattachement `se-fin-annee-2026` (à REFUSER, ne pas approuver) ; joueur `ab1b92eb-1621-4d08-a564-f3bbe93c1207`, sa participation `PQ-2026-3966`, son lot (id 284) et son utilisateur d'authentification `flowinevent+test-joueur-1312@gmail.com`.
+
+## Installés le 13/12 par la session Participant
+`2026-12-13-mail-participant.sql`, `2026-12-13-date-naissance.sql`, `2026-12-13-moi-participations.sql` (appliqués et vérifiés par SELECT). Fonction edge `mail-participant` déployée (sans jeton JWT, preuve de partie exigée).
