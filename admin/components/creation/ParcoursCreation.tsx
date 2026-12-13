@@ -766,7 +766,10 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
       /* Sans compte, l'envoi est impossible (le bouton est bloque) ; garde-fou si l'appel arrive quand meme. */
       if (!sa) {
         /* Point GPS calculé depuis l'adresse dès l'envoi : la station apparaît sur la carte sans intervention de Flowin. */
-        const coordsPro = rejoindre3 && persona === 'commerce' ? await geocoderAdresse(ligne.adresse, ligne.code_postal, ligne.ville).catch(() => null) : null
+        let coordsPro = rejoindre3 && persona === 'commerce' ? await geocoderAdresse(ligne.adresse, ligne.code_postal, ligne.ville).catch(() => null) : null
+        /* Repli (recette 13/12 : station créée sans coordonnées, donc absente de la carte) : la ville seule, puis le centre du super event. */
+        if (!coordsPro && rejoindre3 && persona === 'commerce') coordsPro = await geocoderAdresse(null, ligne.code_postal, ligne.ville).catch(() => null)
+        if (!coordsPro && rejoindre3 && persona === 'commerce' && se && se.lat != null && se.lng != null) coordsPro = { lat: Number(se.lat), lng: Number(se.lng) } as typeof coordsPro
         let { error } = await supabase.from('demandes_rattachement_super_event').insert({ ...ligne, ...extras, ...(coordsPro ? { lat: coordsPro.lat, lng: coordsPro.lng } : {}) })
         /* sql/13 pas encore applique : colonnes inconnues -> meme demande sans elles (le pack reste dans `offre`). */
         if (error && Object.keys(extras).length && (error.code === 'PGRST204' || error.code === '42703' || /column/i.test(error.message))) {
