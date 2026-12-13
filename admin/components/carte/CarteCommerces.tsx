@@ -289,7 +289,7 @@ function FicheCommerce({ c, d, mode, actif, onClick }: { c: CommerceCarte; d: nu
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 10.5, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: coul }}>
             {LIBELLE_TYPE[c.type]}
             {c.en_cours && <span className="flencours">En cours</span>}
-            {!c.en_cours && c.debut && <span data-debut style={{ textTransform: 'none', letterSpacing: 0, color: GRIS }}>Début le {new Date(c.debut + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</span>}
+            {c.debut && <span data-debut style={{ textTransform: 'none', letterSpacing: 0, color: GRIS }}>Début le {new Date(c.debut + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</span>}
           </div>
         </div>
         {d !== null && (

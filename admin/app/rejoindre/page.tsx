@@ -18,14 +18,14 @@ export default async function Page({ searchParams }: { searchParams: { se?: stri
   const supers = await chargerSupersOuverts()
   return (
     <div style={{ minHeight: '100dvh', background: C.fond, fontFamily: POLICE_PRO, color: C.texte }}>
-      <header style={{ background: '#fff', borderBottom: `1px solid ${C.bordure}`, height: 54, padding: '0 18px', display: 'flex', alignItems: 'center', gap: 12 }}>
+      <header style={{ background: '#fff', borderBottom: `1px solid ${C.bordure}`, height: 44, padding: '0 18px', display: 'flex', alignItems: 'center', gap: 12 }}>
         <Link href="/landing" style={{ textDecoration: 'none', fontSize: 20, fontWeight: 800, letterSpacing: '-.04em', color: C.encre }}>Flow<span style={{ color: C.bleu }}>in</span></Link>
         <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '.12em', color: C.accent }}>PRO</span>
         <span style={{ flex: 1 }} />
         <EntetePro />
       </header>
       <CaptureSource />
-      <main style={{ padding: '22px 16px 40px', maxWidth: 1180, margin: '0 auto' }}>
+      <main style={{ padding: '10px 16px 8px', maxWidth: 1180, margin: '0 auto' }}>
         <ParcoursCreation
           mode="visiteur" pro={null} banques={[]} supers={supers} packs={[]}
           typeInitial="rejoindre" seInitial={searchParams.se ?? null} reprise={searchParams.reprise === '1'}
