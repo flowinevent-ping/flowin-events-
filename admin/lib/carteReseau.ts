@@ -32,6 +32,8 @@ export interface CommerceCarte {
   lot?: string | null
   horaires?: string | null
   en_cours?: boolean | null
+  /** v3 (13/12) : date de début d'une station pas encore en cours (« Début le … »). */
+  debut?: string | null
   /** Offre flash en ligne du commerce (09/12/2026, RPC offres_flash_carte), la plus proche de sa fin. */
   flash?: OffreFlashCarte | null
 }
@@ -88,6 +90,8 @@ export async function fetchCarteReseauSA(): Promise<CommerceCarte[]> {
 }
 
 export async function fetchCarteCommercesPublique(): Promise<CommerceCarte[]> {
+  const v3 = await supabase.rpc('carte_commerces_publique_v3')
+  if (!v3.error) return propre(v3.data)
   const v2 = await supabase.rpc('carte_commerces_publique_v2')
   if (!v2.error) return propre(v2.data)
   const { data, error } = await supabase.rpc('carte_commerces_publique')

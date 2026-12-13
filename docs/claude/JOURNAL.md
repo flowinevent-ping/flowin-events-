@@ -150,3 +150,4 @@ Ce journal n'est pas une preuve de production : l'état vérifié est dans `ETAT
 - 2026-12-13 · SA · Fin de parcours joueur : carte « Créer mon compte » sur l'écran du ticket et du billet gagnant (mène à l'espace participant par lien e-mail).
 - 2026-12-13 · SA · Liste consolidée des installations en base en attente (docs/claude/SQL-A-INSTALLER-2026-12-13.md).
 - 2026-12-13 · SA · Règles et décisions du jour rangées dans univers/pro.md, univers/participant.md, REGLES.md et A-FAIRE (pilote sans validation, SIRET une fois, compte unique, offres flash, fin de parcours participant).
+- 2026-12-13 · Pro · Rejoindre un super event en 2 écrans (Station avec adresse complète et point GPS corrigeable, Lot en puces) + 2 QR à la fin ; repli GPS en base, carte publique « Début le … », /pro/super montre la station sans passage (SQL 2026-12-13-rejoindre-gps-repli.sql installé).

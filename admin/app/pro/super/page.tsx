@@ -49,7 +49,7 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
      nulle part tant que le SA n a pas valide (audit UX 21/10, Romain). Une
      fois validee, event_id est rempli et l operation apparait via opsSE
      ci-dessus -- on exclut donc 'validee' pour ne pas doublonner. */
-  const demandes = proId
+  const demandesBrutes = proId
     ? (await supabase
         .from('demandes_rattachement_super_event')
         .select('id,super_event_id,statut,created_at,note_sa')
@@ -57,18 +57,20 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
         .neq('statut', 'validee')
         .order('created_at', { ascending: false })).data ?? []
     : []
+  /* 13/12 : une demande restee « en_attente » pour un super event ou le pro a deja sa station n'a plus rien a dire. */
+  const demandes = demandesBrutes.filter(d => d.statut === 'refusee' || !opsSE.some(o => o.id === d.super_event_id && o.stations.length > 0))
   const nomSuper = (id: string) => (supersRes ?? []).find(s => s.id === id)?.nom ?? id
   const blocDemandes = demandes.length > 0 && (
     <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
       {demandes.map(d => (
         <div key={d.id} style={{ ...CARD, margin: 0, padding: '12px 16px', borderLeft: `3px solid ${d.statut === 'refusee' ? '#C23B3B' : '#C2410C'}` }}>
           <div style={{ fontWeight: 800, fontSize: 13.5 }}>
-            {d.statut === 'refusee' ? '✕ Demande refusée — ' : 'En attente de validation — '}{nomSuper(d.super_event_id)}
+            {d.statut === 'refusee' ? '✕ Demande refusée — ' : 'Demande enregistrée — '}{nomSuper(d.super_event_id)}
           </div>
           <div style={{ fontSize: 12, ...MUTED, marginTop: 2 }}>
             {d.statut === 'refusee'
               ? (d.note_sa || 'Votre demande de rattachement n’a pas été retenue.')
-              : 'Votre demande a bien été envoyée, Flowin la valide avant qu’elle apparaisse ici.'}
+              : 'Votre demande est enregistrée.'}
           </div>
         </div>
       ))}
@@ -121,7 +123,11 @@ export default async function ProSuperPage({ searchParams }: { searchParams: { p
   /* Canal de collecte hors parcours (landing) — meme RPC que le SA, filtre aux points du pro */
   const sondage = seId ? await fetchSondageLanding(seId) : null
   const nomsDuPro = new Set(choisi.stations.map(e => e.nom))
-  const myStations = allStations.filter(s => evIds.has(s.event_id))
+  /* 13/12 : la RPC ne renvoie que les stations avec au moins un passage ; une station tout juste activee (0 passage)
+     disparaissait donc (« Aucune station »). On part des events du pro et on y colle le bilan quand il existe. */
+  const nomsStation = new Map<string, string>((choisi.stations ?? []).map(e => [e.id, e.nom ?? e.id]))
+  const myStations = Array.from(evIds).map(id => allStations.find(s => s.event_id === id)
+    ?? { event_id: id, nom: nomsStation.get(id) ?? id, type: 'commerce' as const, scans: 0, visiteurs: 0, commencees: 0, terminees: 0, joueurs: 0 })
   /* Deux phases (19/11) : passages et tickets par phase, toutes stations, pour l'organisateur. */
   let phasesOrga: ReturnType<typeof lirePhases> | null = null
   let compteOrga: ReturnType<typeof compterParPhase> | null = null

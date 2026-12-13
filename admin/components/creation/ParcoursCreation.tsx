@@ -56,6 +56,7 @@ import { Ico, IcoModule } from '@/lib/proicons'
 import { uploaderLogo, redimensionnerImage } from '@/lib/upload'
 import { geocoderAdresse } from '@/lib/geocodage'
 import SuperEventMap from '@/app/se/_components/SuperEventMap'
+import { CENTRE_VENCE } from '@/components/carte/maplibre'
 import ConfigJeu from '@/components/dashboard/ConfigJeu'
 import ApercuJeu from '@/components/parcours/ApercuJeu'
 import BilletApercu from '@/components/parcours/BilletApercu'
@@ -108,6 +109,8 @@ const MAIL_FLOWIN = 'flowinevent@gmail.com'
 const BASE = BASE_CANONIQUE
 /** Banques ecrites pour une seule station NDS2026 : rangees a part (PR #67). */
 const BANQUES_STATION_NDS = ['bq-nds-bar', 'bq-nds-caisses', 'bq-nds-ecrans', 'bq-nds-tablette']
+const CONDITIONS_DEFAUT = 'Sur présentation du billet, une fois par personne.'
+const LOTS_COURANTS = ['1 produit offert', '1 boisson offerte', 'Un bon d’achat']
 const lotVide = (type: Lot['type'] = 'tirage'): Lot => ({ id: 'l' + Math.random().toString(36).slice(2, 8), nom: '', quantite: 5, valeur: 0, type, conditions: '' })
 const PRO_VIDE: ProNouvelle = { id: '', nom: null, secteur: null, adresse: null, code_postal: null, ville: null, email: null, tel: null, contact: null, partenaire_id: null, statut: null }
 
@@ -142,8 +145,8 @@ function IcoCoche() {
   return <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
 }
 /** Bande orange (couleur Super Event) : pastille « Rejoindre », logo, progression Station / Lot / Billets / Envoi (maquette 10/12 : aucun prix). */
-function BandeRejoindre({ etape, rubrique = 'Rejoindre' }: { etape: 1 | 2 | 3 | 4; rubrique?: string }) {
-  const noms = ['Station', 'Lot', 'Billets', 'Envoi']
+function BandeRejoindre({ etape, rubrique = 'Rejoindre' }: { etape: 1 | 2 | 3; rubrique?: string }) {
+  const noms = ['Station', 'Lot', 'Active']
   return (
     <div className="rj-bande">
       <div className="rj-plq"><span className="rj-rub">{rubrique}</span><span className="rj-plaque"><LogoSuperEvent taille={26} /></span></div>
@@ -159,12 +162,12 @@ function BandeRejoindre({ etape, rubrique = 'Rejoindre' }: { etape: 1 | 2 | 3 | 
   )
 }
 /** QR (lien public du super event) : le seul QR qui existe avant la validation ; celui de la station est cree a la validation. */
-function QrOperation({ url }: { url: string }) {
+function QrOperation({ url, taille = 170 }: { url: string; taille?: number }) {
   const [src, setSrc] = useState('')
   useEffect(() => { QRCode.toDataURL(url, { errorCorrectionLevel: 'M', margin: 1, width: 380 }).then(setSrc, () => setSrc('')) }, [url])
   return src
-    ? <img src={src} alt="QR du super event" width={170} height={170} style={{ display: 'block', margin: '0 auto' }} />
-    : <div style={{ width: 170, height: 170, margin: '0 auto', background: '#F4F6F9', borderRadius: 8 }} />
+    ? <img src={src} alt="QR du super event" width={taille} height={taille} style={{ display: 'block', margin: '0 auto' }} />
+    : <div style={{ width: taille, height: taille, margin: '0 auto', background: '#F4F6F9', borderRadius: 8 }} />
 }
 const RJ_CSS = `
 .rj{max-width:480px;margin:0 auto;min-height:calc(100dvh - 116px);display:flex;flex-direction:column;background:#F4F6F9;border-radius:0 0 26px 26px;color:#1B3A5C}
@@ -214,6 +217,9 @@ const RJ_CSS = `
 .rj-bas{justify-content:center;display:flex}
 .rj-modif{padding:0 4px}
 .rj-err{font-size:13px;color:#B45309;font-weight:700;line-height:1.4}
+.rj-puces{display:flex;flex-wrap:wrap;gap:8px}
+.rj-puce{min-height:44px;padding:8px 14px;border-radius:99px;border:1.5px solid #DCE3EC;background:#fff;color:#1B3A5C;font-weight:800;font-size:14px;font-family:inherit;cursor:pointer}
+.rj-puce.on{border-color:#C2410C;background:#FFF1E8;color:#9A3412}
 .rj-qr{background:#fff;border:2px solid #C2410C;border-radius:22px;padding:12px 14px 6px;box-shadow:0 14px 28px -16px rgba(194,65,12,.8)}
 .rj-qr small{display:block;font-size:14px;font-weight:800;margin-top:6px}
 .rj-statut{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;font-size:14px;color:#52647A;font-weight:700}
@@ -311,9 +317,6 @@ export function BlocAide() {
   )
 }
 
-/** Delai annonce apres une demande de rattachement -- le MEME partout
- *  (RejoindreClient, ecran final, encart coordonnees). */
-const DELAI_VALIDATION = 'sous 24–48 h'
 
 export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, packs, typeInitial, seInitial, prefill, prosCatalogue = [], onChangerPro, droits = DROITS_DEFAUT, reprise = false }: {
   mode?: ModeParcours
@@ -382,6 +385,12 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
   const [demo, setDemo] = useState(false)
   useEffect(() => { setDemo(estDemo()) }, [])
   const [stationGeo, setStationGeo] = useState<{ lat: number; lng: number } | null>(null)
+  /* 13/12 : point GPS de la station. Calcule depuis l'adresse ; le pro peut le replacer (glisser le repere) sans quitter le parcours. */
+  const [geoFini, setGeoFini] = useState(false)
+  const [pointManuel, setPointManuel] = useState<{ lat: number; lng: number } | null>(null)
+  const [corrigerPoint, setCorrigerPoint] = useState(false)
+  const [departPoint, setDepartPoint] = useState<{ lat: number; lng: number } | null>(null)
+  const [modifAdr, setModifAdr] = useState(false)
   /* VISITEUR : coordonnees saisies a la fin (2e chemin d'inscription). Vide = on reprend nom / ville deja saisis plus haut. */
   const [coNom, setCoNom] = useState('')
   const [coSecteur, setCoSecteur] = useState('')
@@ -441,7 +450,7 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
 
   /* 3. Lots */
   /* Rejoindre (maquette 10/12) : 1 lot identique par defaut, sans valeur en euros (aucun prix dans ce parcours). */
-  const [lots, setLots] = useState<Lot[]>(() => [typeInitial === 'rejoindre' ? { ...lotVide(), quantite: 1 } : lotVide()])
+  const [lots, setLots] = useState<Lot[]>(() => [typeInitial === 'rejoindre' ? { ...lotVide(), quantite: 1, conditions: CONDITIONS_DEFAUT } : lotVide()])
   const [lotCourant, setLotCourant] = useState(0)
   const [modeInstant, setModeInstant] = useState<'aleatoire' | 'tousLesX'>('aleatoire')
   const [probabilite, setProbabilite] = useState(15)
@@ -489,11 +498,13 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
     if (!act && sect === SECTEUR_AUTRE) setCategorieAutre(v => v || lireSecteurAutre(tags))
   }, [rejoindre3, p.id, p.secteur, p])
   useEffect(() => {
-    if (!rejoindre3 || demo || !se || se.lat == null || !ville.trim()) { setStationGeo(null); return }
+    if (!rejoindre3 || demo || !se || !ville.trim()) { setStationGeo(null); setGeoFini(false); return }
     let fini = false
-    const t = setTimeout(() => { geocoderAdresse(adresse.trim() || null, cp.trim() || null, ville.trim()).then(g => { if (!fini) setStationGeo(g) }).catch(() => {}) }, 400)
+    setGeoFini(false)
+    const t = setTimeout(() => { geocoderAdresse(adresse.trim() || null, cp.trim() || null, ville.trim()).then(g => { if (!fini) { setStationGeo(g); setGeoFini(true) } }).catch(() => { if (!fini) setGeoFini(true) }) }, 400)
     return () => { fini = true; clearTimeout(t) }
   }, [rejoindre3, demo, se, adresse, cp, ville])
+  const pointEff = pointManuel ?? stationGeo
 
   /* Proposition de super event a Flowin (pro) */
   const [dNom, setDNom] = useState('')
@@ -624,7 +635,8 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
     1: rejoindre3
       ? (!seId ? 'Choisissez le super event.'
         : !demo && !nomCommerce.trim() ? 'Complétez votre profil : le nom de votre commerce.'
-        : !demo && !ville.trim() ? 'Complétez votre profil : la ville.' : null)
+        : !demo && !ville.trim() ? 'Complétez votre profil : la ville.'
+        : !demo && persona === 'commerce' && geoFini && !pointEff ? 'Placez votre point sur la carte.' : null)
       : rejoindre
       ? (!seId ? 'Choisissez le super event.'
         : !nomCommerce.trim() ? 'Indiquez le nom.'
@@ -766,7 +778,9 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
       /* Sans compte, l'envoi est impossible (le bouton est bloque) ; garde-fou si l'appel arrive quand meme. */
       if (!sa) {
         /* Point GPS calculé depuis l'adresse dès l'envoi : la station apparaît sur la carte sans intervention de Flowin. */
-        const coordsPro = rejoindre3 && persona === 'commerce' ? await geocoderAdresse(ligne.adresse, ligne.code_postal, ligne.ville).catch(() => null) : null
+        const coordsPro = rejoindre3 && persona === 'commerce'
+          ? (pointManuel ?? stationGeo ?? await geocoderAdresse(ligne.adresse, ligne.code_postal, ligne.ville).catch(() => null) ?? (se && se.lat != null && se.lng != null ? { lat: se.lat, lng: se.lng } : null))
+          : null
         let { error } = await supabase.from('demandes_rattachement_super_event').insert({ ...ligne, ...extras, ...(coordsPro ? { lat: coordsPro.lat, lng: coordsPro.lng } : {}) })
         /* sql/13 pas encore applique : colonnes inconnues -> meme demande sans elles (le pack reste dans `offre`). */
         if (error && Object.keys(extras).length && (error.code === 'PGRST204' || error.code === '42703' || /column/i.test(error.message))) {
@@ -779,12 +793,13 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
         if (rejoindre3 && persona === 'commerce' && !PAIEMENT_ACTIF) {
           try {
             const { data: d } = await supabase.rpc('rejoindre_super_event_direct', { p_pro: proIdEnvoi, p_se: seId })
-            const r = (d ?? {}) as { ok?: boolean; event_id?: string | null }
+            const r = (d ?? {}) as { ok?: boolean; erreur?: string; event_id?: string | null }
             if (r.ok && r.event_id) {
               const infoQr = await enregistrerQr(r.event_id)
               setFait({ eventId: r.event_id, superId: seId, info: infoQr || undefined, active: true }); setEnvoi('')
               return
             }
+            if (!r.ok && r.erreur && /position/i.test(r.erreur)) { setEnvoi('echec'); setErreur('position introuvable : placez votre point sur la carte'); return }
           } catch { /* repli : demande en attente */ }
         }
         setFait({ eventId: null, superId: seId }); setEnvoi('')
@@ -935,18 +950,20 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
       return (
         <div className="rj" data-rejoindre-resultat>
           <style dangerouslySetInnerHTML={{ __html: RJ_CSS }} />
-          <BandeRejoindre etape={4} />
+          <BandeRejoindre etape={3} />
           <div className="rj-corps rj-centre">
-            <Celebration />
-            <h2 className="rj-t">{fait.active ? 'Votre station est active' : 'Demande envoyée'}</h2>
+            {!fait.active && <Celebration />}
+            <h2 className="rj-t">{fait.active ? 'Votre station est active' : 'Demande enregistrée'}</h2>
             <div className="rj-qr" data-qr-resultat>
-              <QrOperation url={fait.active && fait.eventId ? `${BASE}/parcours/${se?.module || GABARIT_MODULE}?ev=${encodeURIComponent(fait.eventId)}` : `${BASE}/se/${encodeURIComponent(seId)}`} />
-              <small>{fait.active ? `QR de votre station · ${se?.nom ?? 'l’opération'}` : `QR de ${se?.nom ?? 'l’opération'}`}</small>
+              <QrOperation taille={fait.active ? 112 : 170} url={fait.active && fait.eventId ? `${BASE}/parcours/${se?.module || GABARIT_MODULE}?ev=${encodeURIComponent(fait.eventId)}` : `${BASE}/se/${encodeURIComponent(seId)}`} />
+              <small>{fait.active ? 'QR de votre station : à afficher en boutique' : `QR de ${se?.nom ?? 'l’opération'}`}</small>
             </div>
-            <div className="rj-statut" data-statut-demande>
-              <span>Statut</span><b>{fait.active ? 'Active' : statutDemande(fait.cfg)}</b>
-              {!fait.active && <span className="rj-att">Votre station sera active à la validation, {DELAI_VALIDATION}</span>}
-            </div>
+            {fait.active && (
+              <div className="rj-qr" data-qr-reseaux>
+                <QrOperation taille={112} url={`${BASE}/se/${encodeURIComponent(seId)}`} />
+                <small>QR de {se?.nom ?? 'l’opération'} : à imprimer ou à mettre sur vos réseaux</small>
+              </div>
+            )}
           </div>
           <div className="rj-pied">
             <a className="rj-btn" data-suivre-demande href={p.id ? `/pro?pro=${encodeURIComponent(p.id)}` : '/pro'}>{fait.active ? 'Aller à mon espace' : 'Suivre ma demande'}</a>
@@ -986,7 +1003,7 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
     const urlBon = fait.eventId ? lienBonCommande({ proId: p.id, offre: offreAnim, quizFlowin: optQuizFlowin, customisation: optCustom, eventId: fait.eventId }) : ''
     const sousTitreFin = rejoindre
       ? (sa ? `${nomCommerce.trim() || p.nom || 'Le pro'} est rattaché à ${se?.nom ?? 'l’opération'} : sa station est sur la carte.`
-        : `Flowin valide votre participation à ${se?.nom ?? 'l’opération'} ${DELAI_VALIDATION} : votre station apparaîtra alors sur la carte.`)
+        : fait.active ? `Votre station est active sur ${se?.nom ?? 'l’opération'} : elle apparaît sur la carte.` : `Votre demande pour ${se?.nom ?? 'l’opération'} est enregistrée.`)
       : estSuper ? `${participants.length} pro${participants.length > 1 ? 's' : ''} participant${participants.length > 1 ? 's' : ''}, ${lotsNommes.reduce((n, l) => n + Math.max(1, Number(l.quantite) || 1), 0)} lot(s) au grand tirage.`
       /* lib/pro.ts creerAnimation : l event est enregistre et jouable tout de
          suite ; seule la DIFFUSION demandee (QR imprime, reseaux) attend Flowin
@@ -1013,7 +1030,7 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
             )}
             {rejoindre && (
               <div style={{ border: `1.5px solid ${C.bordure}`, borderRadius: 18, padding: '6px 16px', marginBottom: 16, background: '#fff' }}>
-                {[['Super event', se?.nom ?? '—'], ['Jeu', libelleModule(moduleActif || GABARIT_MODULE)], ['Statut', sa ? 'Station créée' : `En attente de validation (${DELAI_VALIDATION})`]].map(([k, v]) => (
+                {[['Super event', se?.nom ?? '—'], ['Jeu', libelleModule(moduleActif || GABARIT_MODULE)], ['Statut', sa || fait.active ? 'Station active' : 'Demande enregistrée']].map(([k, v]) => (
                   <div key={k} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '11px 0', borderTop: k === 'Événement' ? 'none' : `1px solid ${C.bordure}` }}>
                     <span style={{ ...MUTED, fontSize: 13 }}>{k}</span><b style={{ fontSize: 14 }}>{v}</b>
                   </div>
@@ -1200,30 +1217,28 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
     const retourReprise = `/rejoindre?se=${encodeURIComponent(seId)}&reprise=1`
     const nomAff = nomCommerce.trim() || (demo ? 'Commerce Démo' : '')
     const villeAff = ville.trim() || (demo ? 'Ville Démo' : '')
+    const adresseComplete = [adresse.trim(), [cp.trim(), ville.trim()].filter(Boolean).join(' ')].filter(Boolean).join(', ') || villeAff
     const b1 = bloque[1]
-    const lieux = se && se.lat != null && se.lng != null
-      ? [{ id: se.id, nom: se.nom, lat: se.lat, lng: se.lng, module: se.module, couleur: ACCENT_SUPER }]
-        .concat(stationGeo ? [{ id: 'ma-station', nom: nomAff || 'Votre station', lat: stationGeo.lat, lng: stationGeo.lng, module: se.module, couleur: ACCENT_ANIM }] : [])
-      : []
-    /* Editeur de lot (maquette 10/12, ecran 4) : un type de lot a la fois, onglets si plusieurs. */
-    const iLot = Math.min(lotCourant, lots.length - 1)
-    const lotEd = lots[iLot]
-    const bLot = sansLots ? null : !lotsNommes.length ? 'Décrivez votre lot.' : null
-    const ajouterLot = () => { setLots(ls => ls.concat({ ...lotVide(), quantite: 1 })); setLotCourant(lots.length) }
-    const retirerLot = (id: string) => { setLots(ls => ls.length > 1 ? ls.filter(l => l.id !== id) : ls); setLotCourant(0) }
-    const adresseBillet = [adresse.trim(), [cp.trim(), ville.trim()].filter(Boolean).join(' ')].filter(Boolean).join(', ') || null
-    /* Billet reel (BilletApercu) rendu a 390 px puis reduit pour tenir dans l'ecran, sans defilement. */
-    const K_BILLET = 0.58
-    const H_BILLET = 800
-    const H_BILLET_VISITEUR = 300
+    /* Point GPS : calcule (carte fixe) ou a replacer (repere deplacable). Depart = point calcule, sinon centre du super event, sinon Vence. */
+    const editPoint = persona === 'commerce' && (corrigerPoint || (geoFini && !pointEff))
+    const depart = departPoint ?? pointEff ?? (se && se.lat != null && se.lng != null ? { lat: se.lat, lng: se.lng } : { lat: CENTRE_VENCE[1], lng: CENTRE_VENCE[0] })
+    const lieux = !se ? [] : editPoint
+      ? [{ id: 'ma-station', nom: nomAff || 'Votre station', lat: depart.lat, lng: depart.lng, module: se.module, couleur: ACCENT_ANIM }]
+      : (se.lat != null && se.lng != null ? [{ id: se.id, nom: se.nom, lat: se.lat, lng: se.lng, module: se.module, couleur: ACCENT_SUPER }] : [])
+          .concat(pointEff ? [{ id: 'ma-station', nom: nomAff || 'Votre station', lat: pointEff.lat, lng: pointEff.lng, module: se.module, couleur: ACCENT_ANIM }] : [])
+    const lotEd = lots[0]
+    const bLot = sansLots ? null : !lotsNommes.length ? 'Choisissez ou décrivez votre lot.' : null
+    const enregistrerAdresse = async () => {
+      setModifAdr(false); setPointManuel(null); setCorrigerPoint(false); setDepartPoint(null)
+      if (p.id) { try { await supabase.from('pros').update({ adresse: adresse.trim(), code_postal: cp.trim(), ville: ville.trim() }).eq('id', p.id) } catch { /* repli : la demande porte l'adresse */ } }
+    }
     return (
       <div className="rj" data-rejoindre-ecran={etape}>
         <style dangerouslySetInnerHTML={{ __html: RJ_CSS }} />
-        <BandeRejoindre etape={etape === 3 ? 3 : etape === 2 ? 2 : 1} rubrique={etape === 3 ? 'Mes billets' : 'Rejoindre'} />
+        <BandeRejoindre etape={etape === 2 ? 2 : 1} />
         {etape === 1 && (
           <>
             <div className="rj-corps">
-              <div><BoutonVideo video="superEvent" libelle="Voir la vidéo : le Super Event en 40 s" /></div>
               {!se ? (
                 <>
                   <h2 className="rj-t">Quel super event ?</h2>
@@ -1240,25 +1255,46 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
                     <h2 className="rj-t">{se.nom}</h2>
                     <p className="rj-s">{se.date_d ? libelleDates(se.date_d, se.date_f) : '[dates à compléter]'}{supers.length > 1 && <> · <button type="button" className="rj-lien" onClick={() => setSeId('')}>Changer</button></>}</p>
                   </div>
-                  {lieux.length > 0 && <div className="rj-carte"><SuperEventMap lieux={lieux} height={150} /></div>}
                   {peutEnvoyer ? (
-                    <div className="rj-ok" data-identite-reprise>
-                      <span className="rj-coche"><IcoCoche /></span>
-                      <div><b>{nomAff || '—'}</b><small>{villeAff || '—'} · repris de votre profil</small></div>
-                      {p.id && <a className="rj-lien rj-modif" href={`/pro/compte?pro=${encodeURIComponent(p.id)}`}>Modifier</a>}
-                    </div>
+                    modifAdr ? (
+                      <div className="rj-ok" data-adresse-edition style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
+                        <input className="rj-in" aria-label="Adresse" value={adresse} placeholder="Rue et numéro" onChange={e => setAdresse(e.target.value)} />
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          <input className="rj-in" aria-label="Code postal" style={{ width: 96 }} inputMode="numeric" value={cp} placeholder="CP" onChange={e => setCp(e.target.value)} />
+                          <input className="rj-in" aria-label="Ville" value={ville} placeholder="Ville" onChange={e => setVille(e.target.value)} />
+                        </div>
+                        <button type="button" className="rj-lien" data-adresse-ok onClick={enregistrerAdresse}>OK</button>
+                      </div>
+                    ) : (
+                      <div className="rj-ok" data-identite-reprise>
+                        <span className="rj-coche"><IcoCoche /></span>
+                        <div><b>{nomAff || '—'}</b><small data-adresse-complete>{adresseComplete || '—'}</small></div>
+                        <button type="button" className="rj-lien rj-modif" data-modifier onClick={() => setModifAdr(true)}>Modifier</button>
+                      </div>
+                    )
                   ) : (
                     <div className="rj-ok rj-neutre" data-visiteur-info>
-                      <div><b>Vous parcourez sans compte</b><small>Un compte pro est nécessaire pour envoyer la demande.</small></div>
+                      <div><b>Vous parcourez sans compte</b><small>Un compte pro est nécessaire pour activer votre station.</small></div>
+                    </div>
+                  )}
+                  {lieux.length > 0 && persona === 'commerce' && (
+                    <div data-point-carte>
+                      <div className="rj-carte"><SuperEventMap key={editPoint ? 'edit' : 'fixe'} lieux={lieux} height={110} editable={editPoint} onMove={(_id, lat, lng) => setPointManuel({ lat, lng })} /></div>
+                      <p className="rj-s" style={{ marginTop: 6 }}>
+                        {editPoint
+                          ? <>Glissez le repère sur votre commerce. {!pointManuel && <button type="button" className="rj-lien" data-point-ici onClick={() => setPointManuel(depart)}>Mon point est ici</button>}{pointManuel && corrigerPoint && <button type="button" className="rj-lien" data-point-ok onClick={() => { setCorrigerPoint(false); setDepartPoint(null) }}>OK</button>}</>
+                          : <>Position {pointManuel ? 'choisie par vous' : 'calculée depuis votre adresse'}. <button type="button" className="rj-lien" data-corriger-point onClick={() => { setDepartPoint(pointEff); setCorrigerPoint(true) }}>Corriger mon point</button></>}
+                      </p>
                     </div>
                   )}
                 </>
               )}
-              {tenteEtape['1'] && b1 && <div className="rj-err" role="alert">{b1}{peutEnvoyer && p.id ? <> <a className="rj-lien" href={`/pro/compte?pro=${encodeURIComponent(p.id)}`}>Mon profil</a></> : null}</div>}
+              {tenteEtape['1'] && b1 && <div className="rj-err" role="alert">{b1}</div>}
             </div>
             <div className="rj-pied">
               <button className="rj-btn" data-suivant onClick={() => { if (b1) { setTenteEtape(t => ({ ...t, '1': true })); return } setEtape(2); window.scrollTo({ top: 0 }) }}>Suivant</button>
               {!visiteur && <button type="button" className="rj-lien rj-bas" onClick={() => { setType(null); setEtape(0) }}>Changer de choix</button>}
+              <div style={{ textAlign: 'center' }}><BoutonVideo video="superEvent" libelle="Voir la vidéo (40 s)" /></div>
             </div>
           </>
         )}
@@ -1276,84 +1312,31 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
                 </>
               ) : lotEd ? (
                 <>
-                  {lots.length > 1 && (
-                    <div className="rj-onglets" role="tablist" aria-label="Vos lots">
-                      {lots.map((l, k) => (
-                        <button key={l.id} type="button" role="tab" aria-selected={k === iLot} className={`rj-onglet${k === iLot ? ' on' : ''}`} onClick={() => setLotCourant(k)}>Lot {k + 1}</button>
-                      ))}
-                    </div>
-                  )}
-                  <label className="rj-f"><span>Description du lot</span>
-                    <input className="rj-in" data-lot-description value={lotEd.nom} placeholder="Ex. : un panier garni" onChange={e => majLot(lotEd.id, 'nom', e.target.value)} />
-                  </label>
-                  <label className="rj-f"><span>Conditions d’utilisation</span>
-                    <textarea className="rj-in" data-lot-conditions rows={2} value={lotEd.conditions} placeholder="Ex. : sur présentation du billet" onChange={e => majLot(lotEd.id, 'conditions', e.target.value)} />
-                  </label>
-                  <div className="rj-f"><span>Nombre de lots identiques</span>
+                  <div className="rj-puces" data-lot-puces>
+                    {LOTS_COURANTS.map(x => (
+                      <button key={x} type="button" className={`rj-puce${lotEd.nom === x ? ' on' : ''}`} onClick={() => majLot(lotEd.id, 'nom', x)}>{x}</button>
+                    ))}
+                  </div>
+                  <input className="rj-in" data-lot-description aria-label="Autre lot" value={lotEd.nom} placeholder="Ou décrivez votre lot" onChange={e => majLot(lotEd.id, 'nom', e.target.value)} />
+                  <div className="rj-f"><span>Nombre de lots</span>
                     <div className="rj-qte" data-lot-quantite>
                       <button type="button" aria-label="Un lot de moins" disabled={lotEd.quantite <= 1} onClick={() => majLot(lotEd.id, 'quantite', Math.max(1, (Number(lotEd.quantite) || 1) - 1))}>−</button>
                       <strong aria-live="polite">{Math.max(1, Number(lotEd.quantite) || 1)}</strong>
                       <button type="button" aria-label="Un lot de plus" disabled={lotEd.quantite >= 99} onClick={() => majLot(lotEd.id, 'quantite', Math.min(99, (Number(lotEd.quantite) || 1) + 1))}>+</button>
                     </div>
                   </div>
-                  <button type="button" className="rj-ajout" data-ajouter-lot onClick={ajouterLot}>+ Ajouter un autre lot</button>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-                    {lots.length > 1 && <button type="button" className="rj-lien" onClick={() => retirerLot(lotEd.id)}>Retirer ce lot</button>}
-                    <button type="button" className="rj-lien" data-sans-lot-choix onClick={() => setPersona('annonceur')}>Sans lot, simplement visible</button>
-                  </div>
+                  <label className="rj-f"><span>Conditions</span>
+                    <input className="rj-in" data-lot-conditions value={lotEd.conditions} onChange={e => majLot(lotEd.id, 'conditions', e.target.value)} />
+                  </label>
+                  <button type="button" className="rj-lien" data-sans-lot-choix onClick={() => setPersona('annonceur')}>Sans lot, simplement visible</button>
                 </>
               ) : null}
               {tenteEtape['2'] && bLot && <div className="rj-err" role="alert">{bLot}</div>}
-            </div>
-            <div className="rj-pied">
-              <button className="rj-btn" data-valider-lot onClick={() => { if (bLot) { setTenteEtape(t => ({ ...t, '2': true })); return } setEtape(3); window.scrollTo({ top: 0 }) }}>{sansLots ? 'Valider' : 'Valider le lot'}</button>
-              <button type="button" className="rj-lien rj-bas" onClick={() => setEtape(1)}>← Retour</button>
-            </div>
-          </>
-        )}
-        {etape === 3 && (
-          <>
-            <div className="rj-corps" data-mes-billets>
-              {sansLots || !lotsNommes.length ? (
-                <>
-                  <h2 className="rj-t">Mes billets</h2>
-                  <p className="rj-s">Aucun billet : votre commerce est visible sur la carte, sans lot.</p>
-                </>
-              ) : (
-                <div className="rj-billets" aria-label="Vos billets">
-                  {lotsNommes.map((l, k) => {
-                    const n = Math.max(1, Number(l.quantite) || 1)
-                    return (
-                      <div key={l.id} className="rj-billet" data-billet={k + 1}>
-                        <div className="rj-stock" data-stock><span><b>{n}</b>{n > 1 ? 'billets en jeu' : 'billet en jeu'}</span>{lotsNommes.length > 1 && <span>{k + 1} / {lotsNommes.length}</span>}</div>
-                        {/* Visiteur sans compte : le pied (creer un compte / se connecter) est plus haut, le billet defile dans son cadre. */}
-                        <div className={`rj-reduit${peutEnvoyer ? '' : ' rj-defile'}`} data-billet-cadre style={{ ['--k' as string]: K_BILLET, ['--h' as string]: `${Math.round(H_BILLET * K_BILLET)}px`, ['--hv' as string]: `${H_BILLET_VISITEUR}px` } as React.CSSProperties}>
-                          <div className="rj-taille"><div>
-                            <BilletApercu
-                              commerce={nomAff || 'Votre commerce'}
-                              adresse={adresseBillet}
-                              logoCommerce={logoCommerce}
-                              lot={l.nom.trim()}
-                              valeur={null}
-                              conditions={l.conditions.trim() || null}
-                              operation={seId || null}
-                              operationNom={se?.nom ?? null}
-                              operationLogo={se?.logo_url ?? null}
-                              hauteur={H_BILLET}
-                            />
-                          </div>
-                          </div>
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
               {envoi === 'echec' && <div className="rj-err" role="alert">Enregistrement impossible{erreur ? ` : ${erreur.replace(/\.+$/, '')}` : ''}. Réessayez.</div>}
             </div>
             <div className="rj-pied">
               {peutEnvoyer ? (
-                <button className="rj-btn" data-publier disabled={envoi === 'envoi'} onClick={envoyer}>{envoi === 'envoi' ? 'Envoi…' : 'Envoyer ma demande'}</button>
+                <button className="rj-btn" data-publier disabled={envoi === 'envoi'} onClick={() => { if (bLot) { setTenteEtape(t => ({ ...t, '2': true })); return } envoyer() }}>{envoi === 'envoi' ? 'Envoi…' : 'Envoyer'}</button>
               ) : !sessionVerifiee ? (
                 <button className="rj-btn" disabled>Un instant…</button>
               ) : (
@@ -1363,7 +1346,7 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
                   <a className="rj-lien rj-bas" onClick={sauverBrouillon} href={`/pro/connexion?retour=${encodeURIComponent(retourReprise)}`}>J’ai déjà un compte</a>
                 </div>
               )}
-              <button type="button" className="rj-lien rj-bas" onClick={() => setEtape(2)}>← Retour</button>
+              <button type="button" className="rj-lien rj-bas" onClick={() => setEtape(1)}>← Retour</button>
             </div>
           </>
         )}
@@ -1898,7 +1881,7 @@ export default function ParcoursCreation({ mode = 'pro', pro, banques, supers, p
                 <div data-compte-requis data-coordonnees role="region" aria-label="Vos coordonnées" style={{ border: `2px solid ${ACCENT_SUPER}`, borderRadius: 16, padding: '14px 16px', marginTop: 16, background: '#FFF7ED' }}>
                   <div style={{ fontSize: 15, fontWeight: 800 }}>Dernière étape : vos coordonnées</div>
                   <div style={{ fontSize: 13, lineHeight: 1.55, marginTop: 4, marginBottom: 12 }}>
-                    Flowin vous rappelle {DELAI_VALIDATION} pour valider votre participation. Vos coordonnées créent aussi votre <b>espace pro gratuit</b> pour suivre la demande. Rien n’est enregistré avant « Envoyer ma demande à Flowin ».
+                    Vos coordonnées créent aussi votre <b>espace pro gratuit</b> pour suivre la demande. Rien n’est enregistré avant « Envoyer ma demande à Flowin ».
                   </div>
                   <Champ label="Nom de la structure *"><input data-co="nom" style={CHAMP} value={coNomEff} onChange={e => setCoNom(e.target.value)} autoComplete="organization" /></Champ>
                   <Champ label="Secteur *">
