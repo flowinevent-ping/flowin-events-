@@ -266,11 +266,11 @@ export default function ProShell({ proName, proId, active, children }: { proName
           {sansPro === null && acces === 'verif' && <div style={{ fontSize: 14, color: C.attenue }}>Vérification de votre accès…</div>}
           {sansPro === null && acces === 'bloque' && !pageLibre && <AccesBloque proId={proId} />}
           {sansPro === null && (acces === 'ok' || (acces === 'bloque' && pageLibre)) && children}
+          {/* 13/12 : « Installe Flowin » en carte, seulement après la mise en ligne ou l'inscription (?bienvenue). */}
+          {sansPro === null && acces === 'ok' && <ProInstallation />}
         </div>
       </main>
       {barreBasse}
-      {/* 10/12 : « Installe Flowin » (téléphone, hors application installée, clés pro séparées). */}
-      {sansPro === null && acces === 'ok' && <ProInstallation />}
       <TablesMobiles />
     </div>
   )

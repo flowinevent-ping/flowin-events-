@@ -62,7 +62,7 @@ export default async function ProAccueilPage({ searchParams }: Props) {
         <div style={{ ...CARD, border: `1.5px solid ${C.violet}`, background: C.violetClair }}>
           <div style={{ fontSize: 18, fontWeight: 900 }}>Bienvenue dans votre espace Flowin</div>
           <div style={{ fontSize: 13.5, ...MUTED, margin: '4px 0 12px', lineHeight: 1.55 }}>
-            Votre fiche est en cours de validation par l’équipe Flowin. En attendant, préparez la suite :
+            Votre espace est prêt. Préparez la suite :
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {peutCreer && <Link href={`/pro/nouvelle${q}${et}type=animation`} style={{ ...BTN, padding: '10px 18px', fontSize: 14, textDecoration: 'none' }}>1. Créer ma première animation</Link>}
