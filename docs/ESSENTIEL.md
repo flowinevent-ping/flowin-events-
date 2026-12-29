@@ -4,7 +4,7 @@
 **Projet** : Flowin Event (BAITA EURL). Next.js 14 dans `admin/`, dashboard SA vanilla `admin/public/dashboard.html` + miroir `static/`, Supabase, Vercel. Flowin Révision = autre projet, hors périmètre.
 
 **Début de session** : lire ton fichier dans `docs/claude/univers/` et tes lignes de `docs/claude/kit/A-FAIRE.md` (+ notes ouvertes). Doute sur l'entrée : `kit/ROUTAGE.md`. Ne rien lire d'autre ; le détail s'ouvre à la demande.
-**Une session = un bloc de travail sur UNE entrée** : plusieurs demandes d'affilée jusqu'à ~60 % du contexte, puis état écrit dans le fichier de l'entrée et nouvelle session. Pas de session vide.
+**Une session = un bloc de travail sur UNE entrée** : plusieurs demandes d'affilée jusqu'à ~60 % du contexte, puis point écrit dans le fichier de l'entrée et bloc suivant créé automatiquement. Demande hors sujet : la transmettre au fil du bon thème. Ne jamais archiver, supprimer, renommer ni ranger une conversation sans l'ordre de Romain. Fils et règles : `docs/claude/univers/CONVERSATIONS.md`.
 
 **Règles fixes**
 1. Aucun secret dans un commit.

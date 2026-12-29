@@ -1,4 +1,5 @@
 # Sessions et agents
+Liste des conversations, dernier fil de chaque thème et règles des blocs : `../univers/CONVERSATIONS.md`.
 12 sessions « Flowin Event · <Entrée> », sans message de démarrage. Consigne intégrée : « Au premier message, lis `docs/claude/univers/COMMUN.md` (section utile), le fichier de ton entrée, la section utile de `docs/claude/REGLES.md` et tes lignes de `docs/claude/kit/A-FAIRE.md`. Ne relis rien d'autre. Garde-fous : ceux de ton entrée. En fin de bloc : réécris le fichier de l'entrée et rapport de 10 lignes. »
 
 | Session | Fichier | Agents rattachés (`.claude/agents/`) |
