@@ -21,4 +21,5 @@ Aucun prix public. Étude au cas par cas : `paiement.md`.
 | Participants, consentement | `donnees-securite.md` |
 
 ## À faire et notes
+Présentation à montrer à un organisateur : `/presentation-organisateur.html` (29/12, 10 cartes, mobile et ordinateur), à valider par Romain. Base : `nds-parcours-client.html`. La plaquette `/plaquette-super-event.html` est rejetée par Romain (pas assez simple, hors charte du jeu).
 Deux phases non vérifiées de bout en bout. Lot organisateur validable par le SA seul. E-mail de tirage Super Event encore écrit pour NDS. Détail : `kit/A-FAIRE.md`.
