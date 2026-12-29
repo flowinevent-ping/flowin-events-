@@ -56,6 +56,10 @@ export const PUBLICS: { v: Public; label: string }[] = [
 ]
 
 export const OUTILS: Outil[] = [
+  { statut: 'validé', id: 'presentation-organisateur', titre: 'Présentation organisateur', public: ['organisateur'], type: 'plaquette', suivi: false,
+    description: 'À faire défiler sur téléphone ou ordinateur : bénéfices, vrais écrans Nuits du Sud, rapport, QR code d’inscription.',
+    chemin: '/presentation-organisateur.html',
+    message: 'Bonjour, voici la présentation de Flowin Event pour votre événement :' },
   { statut: 'validé', id: 'film-v4-f1-commerce', titre: 'Film Animation · commerce', public: ['commerce'], type: 'animation', suivi: true, canalDefaut: 'video-commerce',
     description: 'Pour les commerçants : vos clients reviennent ? Fin : « Je crée mon jeu » (inscription pro).',
     chemin: '/animations/film-v4-f1-commerce.html',
