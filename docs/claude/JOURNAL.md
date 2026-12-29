@@ -163,3 +163,4 @@ Ce journal n'est pas une preuve de production : l'état vérifié est dans `ETAT
 - 2026-12-29 · Organisateur · Présentation organisateur V2 (retours de Romain) : habillage Flowin, exemple unique Nuits du Sud, captures du vrai jeu, camemberts du rapport (642 joueurs, 1 025 parties, 250 réponses au sondage), QR de souscription ; sélecteur de couleurs supprimé.
 - 2026-12-29 · Organisateur · Présentation organisateur V3 (retours de Romain) : typographie de la V1 (Bricolage Grotesque, Plus Jakarta Sans), bénéfices en titre, carte « trois plans », preuves chiffrées, démos animées (quiz, sondage, barres).
 - 2026-12-29 · Organisateur · Présentation organisateur rangée dans Outils et communication (première du catalogue, validée par Romain).
+- 2026-12-29 · Organisateur · Présentation organisateur : ouverture refaite (logo Flowin, écrans du jeu, plus de photo de foule), affichage agrandi sur grand écran, image de partage.
