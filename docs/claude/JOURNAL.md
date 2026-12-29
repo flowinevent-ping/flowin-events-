@@ -166,3 +166,4 @@ Ce journal n'est pas une preuve de production : l'état vérifié est dans `ETAT
 - 2026-12-29 · Organisateur · Présentation organisateur : ouverture refaite (logo Flowin, écrans du jeu, plus de photo de foule), affichage agrandi sur grand écran, image de partage.
 - 2026-12-29 · Commun · Règle d'archivage des anciennes conversations supprimée de `kit/REPRISE-SESSION.md` et remplacée par l'interdiction d'y toucher sans l'ordre de Romain.
 - 2026-12-29 · Commun · Fils par thème comme dans Flow : `univers/CONVERSATIONS.md` créé (dernier fil de chaque thème, règles), maquettes en ligne ajoutées à `kit/MAQUETTES.md`, « Organisateur bloc 2 » ouverte.
+- 2026-12-29 · Contenu · Blender 5.3 utilisable en session cloud (`bpy`, sans interface) : scène 3D `admin/scripts/blender/ouverture.py`. ElevenLabs et outil vidéo chinois : en attente de Romain (comptes, clés, nom de l'outil).
