@@ -164,3 +164,4 @@ Ce journal n'est pas une preuve de production : l'état vérifié est dans `ETAT
 - 2026-12-29 · Organisateur · Présentation organisateur V3 (retours de Romain) : typographie de la V1 (Bricolage Grotesque, Plus Jakarta Sans), bénéfices en titre, carte « trois plans », preuves chiffrées, démos animées (quiz, sondage, barres).
 - 2026-12-29 · Organisateur · Présentation organisateur rangée dans Outils et communication (première du catalogue, validée par Romain).
 - 2026-12-29 · Organisateur · Présentation organisateur : ouverture refaite (logo Flowin, écrans du jeu, plus de photo de foule), affichage agrandi sur grand écran, image de partage.
+- 2026-12-29 · Commun · Règle d'archivage des anciennes conversations supprimée de `kit/REPRISE-SESSION.md` et remplacée par l'interdiction d'y toucher sans l'ordre de Romain.
