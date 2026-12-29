@@ -16,7 +16,7 @@ Sessions nommées « Flowin Event · <Entrée> ». Un point = une seule session.
 | Moteur automatique, file d'approbation | Automatisation | `kit/AUTOMATISATION.md` |
 | Je ne sais pas, plusieurs sujets en vrac | Entrée | `univers/entree.md` |
 
-L'entrée classe, écrit, indique la session ; elle ne corrige rien et ne réveille pas les autres.
+Toute session qui reçoit une demande hors de son thème l'écrit dans `A-FAIRE.md`, la transmet à la conversation EN COURS du bon thème (`univers/CONVERSATIONS.md`) et donne le lien à Romain. L'Entrée fait de même et ne corrige rien.
 
 ## Test à blanc (3 défauts réalistes)
 1. « Le bouton Ouvrir du scanner ne répond pas sur iPhone » : un seul profil, **Pro**.
