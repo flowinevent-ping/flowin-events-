@@ -21,5 +21,5 @@ Aucun prix public. Étude au cas par cas : `paiement.md`.
 | Participants, consentement | `donnees-securite.md` |
 
 ## À faire et notes
-Présentation à montrer à un organisateur : `/presentation-organisateur.html` (29/12, 10 cartes, mobile et ordinateur), à valider par Romain. Base : `nds-parcours-client.html`. La plaquette `/plaquette-super-event.html` est rejetée par Romain (pas assez simple, hors charte du jeu).
+Présentation à montrer à un organisateur : `/presentation-organisateur.html` (V2 du 29/12, 12 cartes, mobile et ordinateur). Images dans `admin/public/presentation-organisateur/` : captures du vrai jeu (`/parcours/nds2026?ev=ev-nds-bar&preview=1`). Un seul exemple, Nuits du Sud ; pas de sélecteur de thèmes. QR final : `/pro/premiere-fois?src=presentation-organisateur` ; ce formulaire dit encore « Vous et votre commerce » (à adapter aux organisateurs). La plaquette `/plaquette-super-event.html` est rejetée par Romain (pas assez simple, hors charte du jeu).
 Deux phases non vérifiées de bout en bout. Lot organisateur validable par le SA seul. E-mail de tirage Super Event encore écrit pour NDS. Détail : `kit/A-FAIRE.md`.
